@@ -1,5 +1,5 @@
 // Offline support: network first, fall back to cache.
-const CACHE = 'kharcha-v1';
+const CACHE = 'kharcha-v2';
 const FILES = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

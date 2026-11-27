@@ -132,6 +132,12 @@ body.no-tabs #tabbar{display:none}
 .edrow .nm{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;padding:8px 0}
 .edrow .bd{width:96px;border:0;background:var(--chip);border-radius:10px;padding:8px 10px;text-align:right;outline:none;font-size:16px}
 .edrow .x{color:var(--danger);font-size:22px;width:28px}
+.edmid{flex:1;min-width:0}
+.edmid .nm{width:100%;padding:4px 0 2px}
+.edlinks{font-size:12.5px;color:var(--sub)}
+.edlinks button{color:var(--blue);font-size:12.5px}
+.edlinks .rm{color:var(--danger)}
+.paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
 .paybtn{margin-top:10px;font-size:14px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:6px 12px;border-radius:99px}
@@ -183,13 +189,16 @@ const ACC_ICON={bank:'🏦',cash:'💵',card:'💳'};
 const ACC_TYPE={bank:'Bank / UPI',cash:'Cash',card:'Credit card'};
 
 /* ---------- state ---------- */
-const DEFAULT_CATS=[['🏠','Rent'],['🛒','Groceries'],['🍔','Food & Dining'],['🚕','Travel'],['💡','Bills & Utilities'],['🛍️','Shopping'],['🎬','Entertainment'],['💊','Health'],['📦','Others']];
-function fresh(){return{v:1,setup:false,income:0,
-  categories:DEFAULT_CATS.map(([e,n])=>({id:uid(),emoji:e,name:n,budget:0})),
+const DEFAULT_CATS=[['🏠','Rent',1],['💡','Bills & Utilities',1],['🏦','EMI & Loans',1],['📺','Subscriptions',1],['🛒','Groceries'],['🍔','Food & Dining'],['🚕','Travel'],['🛍️','Shopping'],['🎬','Entertainment'],['💊','Health'],['📦','Others']];
+const FIXED_RE=/rent|bill|utilit|emi|loan|insurance|subscription|sip|fees|maid|wifi|broadband|recharge/i;
+function fresh(){return{v:2,setup:false,income:0,
+  categories:DEFAULT_CATS.map(([e,n,f])=>({id:uid(),emoji:e,name:n,budget:0,fixed:!!f})),
   accounts:[{id:uid(),name:'Bank (UPI)',type:'bank',opening:0},{id:uid(),name:'Cash',type:'cash',opening:0},{id:uid(),name:'Credit Card',type:'card',opening:0,limit:0,dueDay:5}],
   txns:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.categories))S=fresh();
+/* v1 → v2: mark fixed monthly categories */
+if((S.v||1)<2){S.categories.forEach(c=>{if(c.fixed===undefined)c.fixed=FIXED_RE.test(c.name)});S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device','danger')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -202,11 +211,15 @@ const totalBudget=()=>S.categories.reduce((a,c)=>a+(+c.budget||0),0);
 
 function stats(ym){
   const ex=S.txns.filter(t=>t.type==='expense'&&t.date.slice(0,7)===ym);
-  const byCat={};let spent=0;
-  for(const t of ex){byCat[t.catId]=(byCat[t.catId]||0)+t.amount;spent+=t.amount}
+  const byCat={};let spent=0,fixedSpent=0;
+  for(const t of ex){byCat[t.catId]=(byCat[t.catId]||0)+t.amount;spent+=t.amount;if(cat(t.catId).fixed)fixedSpent+=t.amount}
   const income=S.txns.filter(t=>t.type==='income'&&t.date.slice(0,7)===ym).reduce((a,t)=>a+t.amount,0);
-  return{ex,byCat,spent,income,budget:totalBudget()};
+  const fixedBudget=S.categories.filter(c=>c.fixed).reduce((a,c)=>a+(+c.budget||0),0);
+  const budget=totalBudget();
+  const varEx=ex.filter(t=>!cat(t.catId).fixed);
+  return{ex,varEx,byCat,spent,income,budget,fixedBudget,fixedSpent,varBudget:budget-fixedBudget,varSpent:spent-fixedSpent};
 }
+const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 function catSpent(catId,ym,excludeId){return S.txns.filter(t=>t.type==='expense'&&t.catId===catId&&t.date.slice(0,7)===ym&&t.id!==excludeId).reduce((a,t)=>a+t.amount,0)}
 /* bank/cash: balance you have. card: amount you owe. */
 function balance(a){
@@ -239,28 +252,29 @@ function ringSVG(p,color){
 function vHome(){
   const ym=ui.ym,st=stats(ym),isCur=ym===curYM();
   const dim=daysIn(ym),dayNum=+today().slice(8);
-  const left=st.budget-st.spent;
-  const p=st.budget?st.spent/st.budget:0;
+  // Daily limit uses ONLY daily-spending categories; monthly bills are tracked separately.
+  const left=st.varBudget-st.varSpent;
+  const p=st.varBudget?st.varSpent/st.varBudget:0;
   const col=p>=1?'var(--danger)':p>=.8?'var(--warn)':'var(--accent)';
   let heroMain,heroSub,pill='';
-  if(!st.budget){
-    heroMain=`<div class="lbl">Spent this month</div><div class="big">${inr(st.spent)}</div>`;
-    heroSub=`<div class="sub">No budget set yet — <a href="#" onclick="A.tab('budget');return false" style="color:var(--blue)">set one</a></div>`;
+  if(!st.varBudget){
+    heroMain=`<div class="lbl">Daily spending this month</div><div class="big">${inr(st.varSpent)}</div>`;
+    heroSub=`<div class="sub">No daily budget set — <a href="#" onclick="A.tab('budget');return false" style="color:var(--blue)">set one</a></div>`;
   }else if(isCur){
     const daysLeft=dim-dayNum+1;
-    const todaySpent=st.ex.filter(t=>t.date===today()).reduce((a,t)=>a+t.amount,0);
+    const todaySpent=st.varEx.filter(t=>t.date===today()).reduce((a,t)=>a+t.amount,0);
     const perDay=Math.max(0,(left+todaySpent)/daysLeft);
     const safe=perDay-todaySpent;
     heroMain=safe>=0?`<div class="lbl">Safe to spend today</div><div class="big">${inr(safe)}</div>`
                     :`<div class="lbl">Over today's limit</div><div class="big" style="color:var(--danger)">${inr(-safe)}</div>`;
-    heroSub=`<div class="sub">${left>=0?inr(left)+' left':inr(-left)+' over'} · ${daysLeft} day${daysLeft>1?'s':''} to go</div>`;
+    heroSub=`<div class="sub">${left>=0?inr(left)+' left':inr(-left)+' over'} for daily spending · ${daysLeft} day${daysLeft>1?'s':''} to go</div>`;
     const pace=dayNum/dim;
     pill=p>1?`<span class="pill danger">Over budget</span>`:p>pace+.08?`<span class="pill warn">Spending fast</span>`:`<span class="pill ok">On track</span>`;
   }else{
-    heroMain=`<div class="lbl">Spent in ${ymLabel(ym).split(' ')[0]}</div><div class="big">${inr(st.spent)}</div>`;
+    heroMain=`<div class="lbl">Daily spending in ${ymLabel(ym).split(' ')[0]}</div><div class="big">${inr(st.varSpent)}</div>`;
     heroSub=`<div class="sub">${left>=0?'Saved '+inr(left)+' vs budget':'Overspent by '+inr(-left)}</div>`;
   }
-  const cats=S.categories.filter(c=>st.byCat[c.id]||c.budget).sort((a,b)=>(st.byCat[b.id]||0)-(st.byCat[a.id]||0)).slice(0,4);
+  const cats=S.categories.filter(c=>!c.fixed&&(st.byCat[c.id]||c.budget)).sort((a,b)=>(st.byCat[b.id]||0)-(st.byCat[a.id]||0)).slice(0,4);
   const recent=[...S.txns].sort(sortTx).slice(0,5);
   return`
   <div class="top"><div><div class="sub" style="font-weight:600">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Kharcha</h1></div><button class="iconbtn" onclick="A.settings()" aria-label="Settings">⚙︎</button></div>
@@ -270,34 +284,54 @@ function vHome(){
       <div class="ring">${ringSVG(p,col)}<b><span>${Math.round(p*100)}%<small>used</small></span></b></div>
       <div style="min-width:0">${heroMain}${heroSub}${pill}</div>
     </div>
-    <div class="stats3"><div>Budget<b>${inr(st.budget)}</b></div><div>Spent<b>${inr(st.spent)}</b></div><div>Income<b>${inr(st.income||S.income)}</b></div></div>
+    <div class="stats3"><div>Daily budget<b>${inr(st.varBudget)}</b></div><div>Spent<b>${inr(st.varSpent)}</b></div><div>Per day<b>${inr(st.varBudget/dim)}</b></div></div>
   </div>
-  <h2>Categories <button onclick="A.tab('budget')">See all</button></h2>
-  <div class="list">${cats.length?cats.map(c=>catCard(c,st.byCat[c.id]||0)).join(''):`<div class="empty">Set category budgets in the Budget tab.</div>`}</div>
+  ${billsSection(ym,st)}
+  <h2>Daily spending <button onclick="A.tab('budget')">See all</button></h2>
+  <div class="list">${cats.length?cats.map(c=>catCard(c,st.byCat[c.id]||0)).join(''):`<div class="empty">Set daily-spending budgets in the Budget tab.</div>`}</div>
+  <div class="card" style="margin-top:14px"><div class="stats3" style="margin:0;padding:0;border:0"><div>Total budget<b>${inr(st.budget)}</b></div><div>Total spent<b>${inr(st.spent)}</b></div><div>Income<b>${inr(st.income||S.income)}</b></div></div></div>
   <h2>Daily spending</h2>
   <div class="card">${dailyChart(ym,st)}</div>
   <h2>Recent <button onclick="A.tab('txns')">See all</button></h2>
   <div class="list">${recent.length?recent.map(txRow).join(''):`<div class="empty">No transactions yet.<br>Tap <b style="color:var(--accent)">+</b> right after you pay.</div>`}</div>`;
 }
 
+function billsSection(ym,st){
+  const fx=S.categories.filter(c=>c.fixed);if(!fx.length)return'';
+  const isCur=ym===curYM(),td=+today().slice(8);
+  const rows=fx.map(c=>{
+    const b=+c.budget||0,s=st.byCat[c.id]||0,paid=b?s>=b*.98:s>0;
+    let status,right;
+    if(paid){status=`Paid ${inr(s)}`;right=`<span class="paid">✓ Paid</span>`}
+    else{
+      const overdue=isCur&&c.dueDay&&td>c.dueDay||(!isCur&&ym<curYM());
+      status=(c.dueDay?(overdue?`<span class="over">Overdue · was due ${ord(c.dueDay)}</span>`:`Due on ${ord(c.dueDay)}`):'Not paid yet')+(s?` · ${inr(s)} paid`:'');
+      right=b||!s?`<button class="paybtn" style="margin:0" onclick="A.payBill('${c.id}')">Pay${b?' '+inr(b-s):''}</button>`:'';
+    }
+    return`<div class="row"><span class="ic">${esc(c.emoji)}</span><span class="rt" onclick="A.editCat('${c.id}')" style="cursor:pointer"><b>${esc(c.name)}</b><small>${status}</small></span>${right}</div>`}).join('');
+  const done=fx.filter(c=>{const b=+c.budget||0,s=st.byCat[c.id]||0;return b?s>=b*.98:s>0}).length;
+  return`<h2>Monthly bills <span class="sub" style="font-weight:500">${done}/${fx.length} paid · ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)}</span></h2><div class="list">${rows}</div>`;
+}
+
 function dailyChart(ym,st){
   const n=daysIn(ym),d=new Array(n).fill(0);
-  st.ex.forEach(t=>d[+t.date.slice(8)-1]+=t.amount);
-  const avg=st.budget/n,max=Math.max(avg*1.3,...d,1);
+  st.varEx.forEach(t=>d[+t.date.slice(8)-1]+=t.amount);
+  const avg=st.varBudget/n,max=Math.max(avg*1.3,...d,1);
   const W=300,H=100,bw=W/n;const isCur=ym===curYM(),td=+today().slice(8);
   let bars='';
   d.forEach((v,i)=>{const h=v/max*(H-6);const c=v>avg?'var(--warn)':'var(--accent)';
     bars+=`<rect x="${i*bw+bw*.18}" y="${H-Math.max(h,v?2:0)}" width="${bw*.64}" height="${Math.max(h,v?2:0)}" rx="${bw*.25}" fill="${c}" ${isCur&&i+1>td?'opacity=".3"':''}/>`;
     if(!v)bars+=`<rect x="${i*bw+bw*.3}" y="${H-1.5}" width="${bw*.4}" height="1.5" rx=".75" fill="var(--track)"/>`});
   const ay=H-avg/max*(H-6);
-  return`<svg class="chart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">${st.budget?`<line x1="0" x2="${W}" y1="${ay}" y2="${ay}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width=".8"/>`:''}${bars}<text x="0" y="${H+12}" font-size="9" fill="var(--sub)">1</text><text x="${W}" y="${H+12}" font-size="9" fill="var(--sub)" text-anchor="end">${n}</text></svg>
-  <div class="sub" style="margin-top:6px">${st.budget?`Dashed line = daily budget (${inr(avg)}/day). Orange = over it.`:'Set a budget to see your daily limit.'}</div>`;
+  return`<svg class="chart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">${st.varBudget?`<line x1="0" x2="${W}" y1="${ay}" y2="${ay}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width=".8"/>`:''}${bars}<text x="0" y="${H+12}" font-size="9" fill="var(--sub)">1</text><text x="${W}" y="${H+12}" font-size="9" fill="var(--sub)" text-anchor="end">${n}</text></svg>
+  <div class="sub" style="margin-top:6px">${st.varBudget?`Daily spending only (bills excluded). Dashed line = ${inr(avg)}/day. Orange = over it.`:'Set a daily-spending budget to see your daily limit.'}</div>`;
 }
 
 function catCard(c,spent){
   const b=+c.budget||0,p=b?spent/b:0;
   return`<button class="catcard" onclick="A.editCat('${c.id}')"><div class="catline"><span class="ic">${esc(c.emoji)}</span><span class="rt"><b>${esc(c.name)}</b></span><span class="amt">${inr(spent)}${b?`<span class="sub" style="font-weight:400"> / ${inr(b)}</span>`:''}</span></div>
-  ${b?`<div class="bar"><i class="${tone(p)}" style="width:${Math.min(p,1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% used</span><span class="${p>1?'over':''}">${spent>b?inr(spent-b)+' over':inr(b-spent)+' left'}</span></div>`:`<div class="catmeta"><span>No budget set</span></div>`}</button>`;
+  ${b&&c.fixed?`<div class="bar"><i class="${p>1.02?'danger':''}" style="width:${Math.min(p,1)*100}%"></i></div><div class="catmeta"><span>${p>=.98?'<span class="paid" style="font-size:13px">✓ Paid</span>':c.dueDay?'Due on '+ord(c.dueDay):'Not paid yet'}</span><span>${p>=.98?'':inr(b-spent)+' due'}</span></div>`
+  :b?`<div class="bar"><i class="${tone(p)}" style="width:${Math.min(p,1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% used</span><span class="${p>1?'over':''}">${spent>b?inr(spent-b)+' over':inr(b-spent)+' left'}</span></div>`:`<div class="catmeta"><span>No budget set</span></div>`}</button>`;
 }
 
 const sortTx=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0);
@@ -335,9 +369,12 @@ function vBudget(){
   <div class="card"><div class="stats3" style="margin:0;padding:0;border:0"><div>Budget<b>${inr(tb)}</b></div><div>Spent<b>${inr(st.spent)}</b></div><div>${tb-st.spent>=0?'Left':'Over'}<b style="${tb-st.spent<0?'color:var(--danger)':''}">${inr(Math.abs(tb-st.spent))}</b></div></div>
   <div class="bar"><i class="${tone(tb?st.spent/tb:0)}" style="width:${tb?Math.min(st.spent/tb,1)*100:0}%"></i></div>
   ${S.income?`<div class="sub" style="margin-top:10px">${unalloc>=0?`${inr(unalloc)} of your ${inr(S.income)} income is not allocated — that's your savings.`:`You've allocated ${inr(-unalloc)} more than your income.`}</div>`:''}</div>
-  <h2>Categories <button onclick="A.newCat()">+ Add</button></h2>
-  <div class="list">${S.categories.map(c=>catCard(c,st.byCat[c.id]||0)).join('')}</div>
-  <p class="note">Tap a category to change its monthly limit. Budgets repeat every month.</p>`;
+  <h2>Monthly bills <button onclick="A.newCat(true)">+ Add</button></h2>
+  <div class="list">${S.categories.filter(c=>c.fixed).map(c=>catCard(c,st.byCat[c.id]||0)).join('')||'<div class="empty">No fixed bills yet.</div>'}</div>
+  <p class="note">Paid once a month (rent, EMI, bills). ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)} paid. Not counted in your daily limit.</p>
+  <h2>Daily spending <button onclick="A.newCat(false)">+ Add</button></h2>
+  <div class="list">${S.categories.filter(c=>!c.fixed).map(c=>catCard(c,st.byCat[c.id]||0)).join('')||'<div class="empty">No daily categories yet.</div>'}</div>
+  <p class="note">${inr(st.varBudget)} spread over the month = ${inr(st.varBudget/daysIn(ui.ym))}/day. Tap a category to change its limit or move it.</p>`;
 }
 
 function vAccounts(){
@@ -366,9 +403,8 @@ function vOnboard(){
     <div class="form"><label><span>Income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
     <p class="note">Used to show how much you're saving. You can skip this.</p>
     <div style="margin-top:24px"><button class="btn" onclick="A.ob(1)">Next</button></div>`;
-  if(ui.ob===1)return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Allot your budget</h1><p class="sub">How much can each category take this month? Leave 0 if you don't want a limit.</p></div>
-    <div class="list" id="catEd">${S.categories.map(catEdRow).join('')}</div>
-    <button class="btn ghost" style="margin-top:10px" onclick="A.addCatRow()">+ Add category</button>
+  if(ui.ob===1)return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Allot your budget</h1><p class="sub">Monthly bills are paid once. Daily spending is spread across the month and sets your daily limit. Leave 0 for no limit.</p></div>
+    <div id="catEd">${catEdLists()}</div>
     <div class="card" style="margin-top:14px" id="catTotal">${catTotalHTML()}</div>
     <div style="margin-top:18px"><button class="btn" onclick="A.ob(2)">Next</button><button class="btn red" onclick="A.ob(0)">Back</button></div>`;
   return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Where does your money sit?</h1><p class="sub">Add each bank/UPI account, cash and credit card you pay from. Enter today's balance (or card outstanding).</p></div>
@@ -376,8 +412,13 @@ function vOnboard(){
     <button class="btn ghost" style="margin-top:10px" onclick="A.addAccRow()">+ Add account</button>
     <div style="margin-top:18px"><button class="btn" onclick="A.finish()">Start tracking</button><button class="btn red" onclick="A.ob(1)">Back</button></div>`;
 }
-const catEdRow=c=>`<div class="edrow" id="ce-${c.id}"><input class="emo" value="${esc(c.emoji)}" maxlength="4" onchange="A.setCat('${c.id}','emoji',this.value)"><input class="nm" value="${esc(c.name)}" placeholder="Category" onchange="A.setCat('${c.id}','name',this.value)"><input class="bd" inputmode="numeric" placeholder="₹0" value="${c.budget||''}" oninput="A.setCat('${c.id}','budget',this.value)"><button class="x" onclick="A.delCat('${c.id}',true)" aria-label="Remove">⊖</button></div>`;
-function catTotalHTML(){const t=totalBudget(),i=+S.income||0;return`<div style="display:flex;justify-content:space-between"><b>Total budget</b><b>${inr(t)}</b></div>${i?`<div class="sub" style="margin-top:4px">${t<=i?inr(i-t)+' left to save':inr(t-i)+' more than income'}</div>`:''}`}
+const catEdRow=c=>`<div class="edrow" id="ce-${c.id}"><input class="emo" value="${esc(c.emoji)}" maxlength="4" onchange="A.setCat('${c.id}','emoji',this.value)"><div class="edmid"><input class="nm" value="${esc(c.name)}" placeholder="Category name" onchange="A.setCat('${c.id}','name',this.value)"><div class="edlinks"><button onclick="A.toggleFixed('${c.id}')">${c.fixed?'Move to daily':'Move to bills'}</button> · <button class="rm" onclick="A.delCat('${c.id}',true)">Remove</button></div></div><input class="bd" inputmode="numeric" placeholder="₹0" value="${c.budget||''}" oninput="A.setCat('${c.id}','budget',this.value)"></div>`;
+function catEdLists(){
+  const sec=(fixed,title,sub)=>`<div class="lab">${title}</div><div class="list">${S.categories.filter(c=>!!c.fixed===fixed).map(catEdRow).join('')||`<div class="empty" style="padding:14px">None</div>`}</div><p class="note" style="margin-top:6px">${sub}</p><button class="btn ghost" style="margin-top:8px" onclick="A.addCatRow(${fixed})">+ Add ${fixed?'monthly bill':'daily category'}</button>`;
+  return sec(true,'📅 Monthly bills (paid once)','Rent, EMI, electricity, internet, subscriptions…')+sec(false,'🛒 Daily spending','Food, groceries, travel, shopping… these set your daily limit.');
+}
+function catTotalHTML(){const t=totalBudget(),f=S.categories.filter(c=>c.fixed).reduce((a,c)=>a+(+c.budget||0),0),v=t-f,i=+S.income||0,d=daysIn(curYM());
+  return`<div style="display:flex;justify-content:space-between"><span>Monthly bills</span><b>${inr(f)}</b></div><div style="display:flex;justify-content:space-between;margin-top:4px"><span>Daily spending</span><b>${inr(v)} <span class="sub" style="font-weight:400">≈ ${inr(v/d)}/day</span></b></div><div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--sep)"><b>Total budget</b><b>${inr(t)}</b></div>${i?`<div class="sub" style="margin-top:4px">${t<=i?inr(i-t)+' left to save':inr(t-i)+' more than income'}</div>`:''}`}
 function accEdCard(a){
   return`<div class="form" style="margin-bottom:10px" id="ae-${a.id}">
   <label><span>Name</span><input value="${esc(a.name)}" onchange="A.setAcc('${a.id}','name',this.value)"></label>
@@ -396,7 +437,7 @@ function renderAdd(){
   const d=draft,ym=(d.date||today()).slice(0,7);
   let body='';
   if(d.type==='expense'){
-    body=`<div class="lab">Category</div><div class="chips">${catsByUse().map(c=>{const b=+c.budget||0,l=b-catSpent(c.id,ym,d.id);return`<button class="chip ${d.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')">${esc(c.emoji)} ${esc(c.name)}${b?`<small style="${l<0?'color:var(--danger)':''}">${inr(l)}</small>`:''}</button>`}).join('')}</div>
+    body=`<div class="lab">Category</div><div class="chips">${catsByUse().map(c=>{const b=+c.budget||0,l=b-catSpent(c.id,ym,d.id);return`<button class="chip ${d.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')">${esc(c.emoji)} ${esc(c.name)}${b?(c.fixed?`<small>${l<=b*.02?'paid':inr(l)+' due'}</small>`:`<small style="${l<0?'color:var(--danger)':''}">${inr(l)}</small>`):''}</button>`}).join('')}</div>
     <div class="lab">Paid from</div>${accChips('accId')}`;
   }else if(d.type==='income'){
     body=`<div class="lab">Received in</div>${accChips('accId')}`;
@@ -421,7 +462,10 @@ function catSheet(id){
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Category</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="form"><label><span>Icon</span><input value="${esc(c.emoji)}" maxlength="4" onchange="A.setCat('${id}','emoji',this.value)"></label>
   <label><span>Name</span><input value="${esc(c.name)}" onchange="A.setCat('${id}','name',this.value)"></label>
-  <label><span>Monthly budget</span><input inputmode="numeric" placeholder="₹0" value="${c.budget||''}" oninput="A.setCat('${id}','budget',this.value)"></label></div>
+  <label><span>Type</span><select onchange="A.setCat('${id}','fixed',this.value==='1');A.editCat('${id}')"><option value="0" ${c.fixed?'':'selected'}>Daily spending</option><option value="1" ${c.fixed?'selected':''}>Monthly bill (fixed)</option></select></label>
+  <label><span>${c.fixed?'Monthly amount':'Monthly budget'}</span><input inputmode="numeric" placeholder="₹0" value="${c.budget||''}" oninput="A.setCat('${id}','budget',this.value)"></label>
+  ${c.fixed?`<label><span>Due on (day)</span><input inputmode="numeric" placeholder="e.g. 5" value="${c.dueDay||''}" onchange="A.setCat('${id}','dueDay',this.value)"></label>`:''}</div>
+  <p class="note">${c.fixed?'Monthly bills are not counted in your daily limit. Home shows them as Paid / Due.':'Daily spending categories are spread across the month to give your daily limit.'}</p>
   <p class="note">Spent in ${ymLabel(ui.ym)}: ${inr(spent)}</p>
   <div style="margin-top:20px"><button class="btn red" onclick="A.delCat('${id}')">Delete category</button></div>`);
 }
@@ -487,7 +531,8 @@ const A={
     const i=S.txns.findIndex(x=>x.id===t.id);if(i>=0)S.txns[i]=t;else S.txns.push(t);
     S.lastAccId=t.accId;save();A.close();render();
     if(t.type==='expense'){const c=cat(t.catId),b=+c.budget||0,after=before+amount;
-      if(!b)toast('Saved');
+      if(c.fixed)toast(b&&after<b*.98?`Saved · ${inr(b-after)} still due for ${c.name}`:`✓ ${c.name} marked paid`);
+      else if(!b)toast('Saved');
       else if(after>b)toast(`⚠️ ${c.name} is over budget by ${inr(after-b)}`,'danger');
       else if(after>=.8*b)toast(`Heads up: only ${inr(b-after)} left in ${c.name}`,'warn');
       else toast(`Saved · ${inr(b-after)} left in ${c.name}`);
@@ -496,16 +541,20 @@ const A={
   delTx(){if(!confirm('Delete this entry?'))return;S.txns=S.txns.filter(t=>t.id!==draft.id);save();A.close();render();toast('Deleted')},
   setIncome(v){S.income=Math.max(0,Math.round(+String(v).replace(/[^\d.]/g,''))||0);save();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()},
   setCat(id,k,v){const c=S.categories.find(x=>x.id===id);if(!c)return;
-    c[k]=k==='budget'?Math.max(0,Math.round(+String(v).replace(/[^\d.]/g,''))||0):(String(v).trim()||(k==='emoji'?'🏷️':'Category'));
+    if(k==='fixed')c.fixed=!!v;
+    else if(k==='dueDay'){const n=parseInt(v);c.dueDay=n>=1&&n<=31?n:null}
+    else c[k]=k==='budget'?Math.max(0,Math.round(+String(v).replace(/[^\d.]/g,''))||0):(String(v).trim()||(k==='emoji'?'🏷️':'Category'));
     save();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()},
-  addCatRow(){const c={id:uid(),emoji:'🏷️',name:'',budget:0};S.categories.push(c);save();$('#catEd').insertAdjacentHTML('beforeend',catEdRow(c));$('#ce-'+c.id+' .nm').focus()},
-  newCat(){const c={id:uid(),emoji:'🏷️',name:'New category',budget:0};S.categories.push(c);save();render();catSheet(c.id)},
+  toggleFixed(id){const c=S.categories.find(x=>x.id===id);if(!c)return;c.fixed=!c.fixed;save();const el=$('#catEd');if(el)el.innerHTML=catEdLists();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()},
+  addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
+  newCat(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:fixed?'New bill':'New category',budget:0,fixed:!!fixed};S.categories.push(c);save();render();catSheet(c.id)},
+  payBill(id){const c=cat(id),left=Math.max(0,(+c.budget||0)-catSpent(id,curYM()));A.add({catId:id,amt:left?String(left):''})},
   editCat:id=>catSheet(id),
   delCat(id,inline){const used=S.txns.some(t=>t.catId===id);
     if(S.categories.length<=1)return toast('Keep at least one category');
     if(!confirm(used?'This category has entries. Delete it anyway? Past entries will show as "Deleted category".':'Delete this category?'))return;
     S.categories=S.categories.filter(c=>c.id!==id);save();
-    if(inline){const el=$('#ce-'+id);el&&el.remove();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()}else{A.close();render()}},
+    if(inline){const el=$('#catEd');if(el)el.innerHTML=catEdLists();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()}else{A.close();render()}},
   setAcc(id,k,v,rerender){const a=S.accounts.find(x=>x.id===id);if(!a)return;
     if(k==='name')a.name=String(v).trim()||'Account';
     else if(k==='type')a.type=v;
