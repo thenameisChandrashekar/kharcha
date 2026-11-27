@@ -140,6 +140,21 @@ body.no-tabs #tabbar{display:none}
 .balwarn{font-size:13px;color:var(--sub);margin:6px 4px 0}
 .balwarn.bad{color:var(--danger);font-weight:500}
 .balwarn button{color:var(--blue);font-size:13px;text-decoration:underline}
+.smsbanner{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--text);border-radius:12px;padding:9px 12px;font-size:14px;margin:4px 0 2px}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;overflow:auto}
+#lock.on{display:block}
+.lockin{max-width:360px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 48px) 24px 24px;text-align:center}
+.lockin .logo{width:64px;height:64px;border-radius:15px}
+.lockin h2{justify-content:center;margin:14px 0 4px}
+.dots{display:flex;gap:16px;justify-content:center;margin:22px 0 10px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--sub)}
+.dots i.on{background:var(--text);border-color:var(--text)}
+.lockkeys{margin:22px 0 14px}
+.lockkeys button{height:64px;font-size:28px}
+.lockkeys button svg{width:30px;height:30px;color:var(--accent)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+textarea.smsin{width:100%;min-height:90px;border:0;border-radius:12px;background:var(--card);color:var(--text);font:15px/1.4 inherit;padding:10px 12px;outline:none;box-shadow:var(--shadow);resize:vertical}
 .paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
@@ -169,6 +184,7 @@ ol.howto li{margin:6px 0}
 <div id="scrim" onclick="A.close()"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
+<div id="lock"></div>
 <input type="file" id="importer" accept="application/json,.json" hidden>
 
 <script>
@@ -426,6 +442,7 @@ function accEdCard(a){
   return`<div class="form" style="margin-bottom:10px" id="ae-${a.id}">
   <label><span>Name</span><input value="${esc(a.name)}" onchange="A.setAcc('${a.id}','name',this.value)"></label>
   <label><span>Type</span><select onchange="A.setAcc('${a.id}','type',this.value,true)">${Object.entries(ACC_TYPE).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label><span>Last 4 digits</span><input inputmode="numeric" maxlength="4" placeholder="for bank SMS" value="${esc(a.last4||'')}" onchange="A.setAcc('${a.id}','last4',this.value)"></label>
   <label><span>${a.type==='card'?'Outstanding now':'Balance now'}</span><input inputmode="decimal" placeholder="₹0" value="${a.opening||''}" onchange="A.setAcc('${a.id}','opening',this.value)"></label>
   ${a.type==='card'?`<label><span>Credit limit</span><input inputmode="numeric" placeholder="₹0" value="${a.limit||''}" onchange="A.setAcc('${a.id}','limit',this.value)"></label>
   <label><span>Bill due day</span><input inputmode="numeric" placeholder="5" value="${a.dueDay||''}" onchange="A.setAcc('${a.id}','dueDay',this.value)"></label>`:''}
@@ -441,7 +458,7 @@ function accChips(field,exclude,showBal){return`<div class="chips">${S.accounts.
   let bal='';if(showBal){const v=avail(a,draft.id);bal=v===null?'':`<small style="${v<=0?'color:var(--danger)':''}">${inr(v)}${a.type==='card'?' avail':''}</small>`}
   return`<button class="chip ${draft[field]===a.id?'on':''}" onclick="A.pick('${field}','${a.id}')">${ACC_ICON[a.type]} ${esc(a.name)}${bal}</button>`}).join('')}</div>`}
 function balWarnHTML(){
-  if(!draft||draft.type==='income'||!draft.accId)return'';
+  if(!draft||draft.type==='income'||!draft.accId||draft.fromSms)return'';
   const a=S.accounts.find(x=>x.id===draft.accId);if(!a)return'';
   const v=avail(a,draft.id),amt=parseFloat(draft.amt)||0;
   if(v===null)return'';
@@ -462,6 +479,7 @@ function renderAdd(){
   $('#sheet').innerHTML=`<div class="grab"></div>
   <div class="shead"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit':'New'} entry</b><button onclick="A.saveTx()">Save</button></div>
   <div class="seg">${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<button class="${d.type===k?'on':''}" onclick="A.type('${k}')">${l}</button>`).join('')}</div>
+  ${d.fromSms?`<div class="smsbanner">📩 Filled from your bank SMS${d.fromSms.bal!=null?` · balance will sync to ${inr(d.fromSms.bal)}`:d.fromSms.lim!=null?` · available limit ${inr(d.fromSms.lim)}`:''}. Check the account, pick a category, save.</div>`:''}
   <div class="amtd ${d.amt?'':'zero'}" id="amtd">${amtHTML()}</div>
   ${body}
   <div class="fields"><div class="field"><input id="note" placeholder="Note (optional)" value="${esc(d.note)}" oninput="A.note(this.value)" maxlength="60"></div><div class="field" style="flex:none;width:140px"><input type="date" value="${d.date}" max="${today()}" onchange="A.date(this.value)"></div></div>
@@ -498,6 +516,18 @@ function settingsSheet(){
   const link=location.origin+location.pathname+'?add=1';
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Settings</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="form"><label><span>Monthly income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
+  <div class="lab" style="margin-top:22px">Security</div>
+  <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?'🔒 App lock: On':'🔓 Turn on app lock (PIN + Face ID)'}</button>
+  <div class="lab" style="margin-top:22px">Auto-fill from bank SMS (iPhone Shortcuts)</div>
+  <div class="card"><ol class="howto"><li>In <b>Accounts</b>, add the <b>last 4 digits</b> of each bank account and card.</li>
+  <li>Shortcuts → <b>Automation</b> → <b>+</b> → <b>Message</b> → <b>Message Contains</b> “debited”. Choose <b>Run Immediately</b>.</li>
+  <li>Add action <b>URL Encode</b> (input: <i>Shortcut Input</i>), then <b>Open URLs</b> with:</li></ol>
+  <code class="url">${esc(location.origin+location.pathname)}?sms=<i>[URL Encoded Text]</i></code>
+  <button class="btn ghost" onclick="A.copy('${esc(location.origin+location.pathname)}?sms=')">Copy link start</button>
+  <p class="note" style="margin:8px 0 0">Repeat for “credited” and “spent”. Each bank SMS then opens Kharcha with the amount, account and balance filled in.</p></div>
+  <div class="lab" style="margin-top:14px">Try it: paste a bank SMS</div>
+  <textarea class="smsin" id="smsin" placeholder="e.g. Rs.250.00 debited from A/c XX1234 to ZOMATO on 27-11-26. Avl Bal Rs 12,345.67"></textarea>
+  <button class="btn ghost" style="margin-top:8px" onclick="const v=$('#smsin').value;A.close();setTimeout(()=>handleSMS(v),350)">Read this SMS</button>
   <div class="lab" style="margin-top:22px">Log right after paying (iPhone Shortcuts)</div>
   <div class="card"><ol class="howto"><li>Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>.</li><li>Choose GPay, PhonePe, Paytm, your bank app… and select <b>Is Closed</b>. Set <b>Run Immediately</b>.</li><li>Add action <b>Open URLs</b> with this link:</li></ol>
   <code class="url">${esc(link)}</code><button class="btn ghost" onclick="A.copy('${esc(link)}')">Copy link</button></div>
@@ -543,14 +573,20 @@ const A={
     if(d.type==='expense'&&!d.catId)return toast('Pick a category');
     if(!d.accId)return toast('Pick an account');
     if(d.type==='transfer'&&(!d.toAccId||d.toAccId===d.accId))return toast('Pick where the money went');
-    if(d.type!=='income'){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
+    if(d.type!=='income'&&!d.fromSms){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
       if(v!==null&&amount>v)return toast(`Insufficient balance in ${a.name}: only ${inr(v)} available`,'danger');}
     const t={id:d.id||uid(),type:d.type,amount,accId:d.accId,date:d.date||today(),note:(d.note||'').trim(),ts:d.ts||Date.now()};
     if(t.type==='expense')t.catId=d.catId;
     if(t.type==='transfer')t.toAccId=d.toAccId;
     const before=t.type==='expense'?catSpent(t.catId,t.date.slice(0,7),d.id):0;
     const i=S.txns.findIndex(x=>x.id===t.id);if(i>=0)S.txns[i]=t;else S.txns.push(t);
+    let synced='';
+    if(d.fromSms){S.smsSeen=(S.smsSeen||[]).concat(d.fromSms.key).slice(-60);
+      const a=S.accounts.find(x=>x.id===t.accId);
+      if(a&&a.type!=='card'&&d.fromSms.bal!=null){a.opening=Math.round(((+a.opening||0)+d.fromSms.bal-balance(a))*100)/100;synced=' · balance synced'}
+      if(a&&a.type==='card'&&d.fromSms.lim!=null&&+a.limit){a.opening=Math.round(((+a.opening||0)+(+a.limit-d.fromSms.lim)-balance(a))*100)/100;synced=' · card synced'}}
     S.lastAccId=t.accId;save();A.close();render();
+    if(synced){toast(`Saved${synced}`);return}
     if(t.type==='expense'){const c=cat(t.catId),b=+c.budget||0,after=before+amount;
       if(c.fixed)toast(b&&after<b*.98?`Saved · ${inr(b-after)} still due for ${c.name}`:`✓ ${c.name} marked paid`);
       else if(!b)toast('Saved');
@@ -579,6 +615,7 @@ const A={
   setAcc(id,k,v,rerender){const a=S.accounts.find(x=>x.id===id);if(!a)return;
     if(k==='name')a.name=String(v).trim()||'Account';
     else if(k==='type')a.type=v;
+    else if(k==='last4')a.last4=String(v).replace(/\D/g,'').slice(-4);
     else if(k==='dueDay')a.dueDay=Math.min(31,Math.max(1,parseInt(v)||5));
     else a[k]=Math.round((+String(v).replace(/[^\d.\-]/g,'')||0)*100)/100;
     save();if(rerender){const el=$('#ae-'+id);if(el)el.outerHTML=accEdCard(a)}},
@@ -607,14 +644,120 @@ $('#importer').addEventListener('change',e=>{const f=e.target.files[0];if(!f)ret
     if(!confirm(`Replace current data with this backup (${d.txns.length} entries)?`))return;S=d;S.setup=true;save();A.close();render();toast('Backup restored')}
     catch(err){toast('That file is not a Kharcha backup','danger')}};r.readAsText(f);e.target.value=''});
 
+/* ---------- app lock (PIN + Face ID via passkey) ---------- */
+const FACE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M9 9v1.5M15 9v1.5M12 9v4h-1M9 16.5c1.8 1.4 4.2 1.4 6 0"/></svg>';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let locked=false,pinEntry='',hiddenAt=0,lockFails=0,lockUntil=0;
+const lockOn=()=>!!(S.lock&&S.lock.pinHash);
+async function checkPin(pin){return lockOn()&&await sha(S.lock.salt+pin)===S.lock.pinHash}
+function lockHTML(msg){
+  const keys=['1','2','3','4','5','6','7','8','9',S.lock.credId?'bio':'','0','⌫'];
+  return`<div class="lockin"><img class="logo" src="apple-touch-icon.png" alt=""><h2>Kharcha is locked</h2>
+  <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pinEntry.length?'on':''}"></i>`).join('')}</div>
+  <div class="sub" id="lockmsg">${msg||'Enter your PIN'}</div>
+  <div class="keys lockkeys">${keys.map(k=>k==='bio'?`<button onclick="L.bio()" aria-label="Unlock with Face ID">${FACE_SVG}</button>`:k?`<button onclick="L.key('${k}')">${k}</button>`:'<span></span>').join('')}</div>
+  ${S.lock.credId?`<button class="btn" onclick="L.bio()">Unlock with Face ID</button>`:''}</div>`;
+}
+function showLock(){if(!lockOn())return;locked=true;pinEntry='';const el=$('#lock');el.innerHTML=lockHTML();el.classList.add('on');if(S.lock.credId)L.bio(true)}
+function unlock(){locked=false;pinEntry='';lockFails=0;const el=$('#lock');el.classList.remove('on');el.innerHTML='';render();handleURL()}
+const L={
+  async key(k){
+    if(Date.now()<lockUntil)return;
+    if(k==='⌫')pinEntry=pinEntry.slice(0,-1);else if(pinEntry.length<4)pinEntry+=k;
+    $('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pinEntry.length?'on':''}"></i>`).join('');
+    if(pinEntry.length===4){
+      if(await checkPin(pinEntry))return unlock();
+      lockFails++;pinEntry='';const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');
+      d.innerHTML=[0,1,2,3].map(()=>'<i></i>').join('');
+      if(lockFails>=5){lockUntil=Date.now()+30000;lockFails=0;$('#lockmsg').textContent='Too many tries. Wait 30 seconds.'}
+      else $('#lockmsg').textContent='Wrong PIN, try again';
+    }
+  },
+  async bio(silent){
+    try{
+      await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(S.lock.credId),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});
+      unlock();
+    }catch(e){if(!silent){const m=$('#lockmsg');if(m)m.textContent="Face ID didn't work — use your PIN"}}
+  },
+  sheet(form){
+    const on=lockOn();
+    openSheet(`<div class="grab"></div><div class="shead"><button></button><b>App lock</b><button onclick="A.close()">Done</button></div>
+    ${on&&!form?`<div class="list"><div class="row"><span class="ic">🔒</span><span class="rt"><b>App lock is on</b><small>PIN${S.lock.credId?' + Face ID':''} · locks after 1 minute in background</small></span></div></div>
+      <div style="margin-top:14px">${S.lock.credId?`<button class="btn ghost" onclick="L.bioOff()">Turn off Face ID</button>`:`<button class="btn" onclick="L.enroll()">Also unlock with Face ID</button>`}
+      <button class="btn ghost" onclick="L.changePin()">Change PIN</button><button class="btn red" onclick="L.off()">Turn off app lock</button></div>`
+    :`<p class="sub" style="margin:0 4px 10px">Choose a 4-digit PIN. You can add Face ID next.</p>
+      <div class="form"><label><span>New PIN</span><input id="pin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label><span>Confirm PIN</span><input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
+      <div style="margin-top:14px"><button class="btn" onclick="L.savePin()">${on?'Save new PIN':'Turn on app lock'}</button></div>`}
+    <p class="note">Stops anyone else from opening Kharcha on your phone. Your data still stays only on this phone.</p>`);
+  },
+  async savePin(){
+    const a=$('#pin1').value,b=$('#pin2').value;
+    if(!/^\d{4}$/.test(a))return toast('PIN must be 4 digits','warn');
+    if(a!==b)return toast("PINs don't match",'warn');
+    const salt=b64(rnd(16));S.lock={...(S.lock||{}),salt,pinHash:await sha(salt+a)};save();toast('App lock is on');L.sheet();
+  },
+  async changePin(){const c=prompt('Enter your current PIN');if(c===null)return;if(!await checkPin(c))return toast('Wrong PIN','danger');L.sheet(true)},
+  async off(){const c=prompt('Enter your PIN to turn off app lock');if(c===null)return;if(!await checkPin(c))return toast('Wrong PIN','danger');delete S.lock;save();toast('App lock is off');A.close();render()},
+  bioOff(){delete S.lock.credId;save();toast('Face ID unlock turned off');L.sheet()},
+  async enroll(){
+    try{
+      if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast('Face ID is not available in this browser','warn');
+      const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Kharcha'},user:{id:rnd(16),name:'kharcha-lock',displayName:'Kharcha app lock'},
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+      S.lock.credId=b64(cred.rawId);save();toast('Face ID unlock is on');L.sheet();
+    }catch(e){toast(e.name==='NotAllowedError'?'Face ID setup was cancelled':'Could not set up Face ID','warn')}
+  },
+};
+
+/* ---------- bank SMS ---------- */
+const hashStr=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+function parseSMS(raw){
+  const t=String(raw||'').replace(/\s+/g,' ').trim();
+  if(!t||/\b(otp|one.?time.?password|verification code)\b/i.test(t))return null;
+  const num=x=>parseFloat(x.replace(/,/g,''));
+  const AMT=String.raw`(?:rs[.:]?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)`;
+  const am=t.match(new RegExp(AMT,'i'));if(!am)return null;
+  const DR=/\b(debited|spent|paid|sent|withdrawn|purchase|debit|dr)\b/i,CR=/\b(credited|received|deposited|refunded|refund|cr)\b/i;
+  const di=t.search(DR),ci=t.search(CR);
+  let type=di<0&&ci<0?null:di>=0&&(ci<0||di<ci)?'expense':'income';
+  if(!type)return null;
+  const tail=String.raw`\s*(?:is|of|:|-|=)?\s*(?:rs[.:]?|inr|₹)?\s*([\d,]+(?:\.\d{1,2})?)`;
+  const bal=t.match(new RegExp(String.raw`(?:avl\.?|avbl\.?|available|clr\.?|closing|total\s+avail\.?)\s*bal(?:ance)?\.?`+tail,'i'));
+  const lim=t.match(new RegExp(String.raw`(?:avl\.?|avbl\.?|available)\s*(?:credit\s*)?(?:lmt|limit)\.?`+tail,'i'));
+  const l4=t.match(/(?:a\/c|ac|acct|account|card)\s*(?:no\.?)?\s*(?:ending\s*(?:with|in)?)?\s*[xX*.]*\s*(\d{3,4})\b/i);
+  const mer=t.match(/(?:\bto\b|\bat\b|\btowards\b|\bvpa\b|\binfo:?)\s+([A-Za-z0-9][A-Za-z0-9 .&@_\-]{1,40}?)(?=\s+(?:on|ref\w*|upi|via|dated|avl|avbl|for|from|imps|neft)\b|[.,;]|$)/i);
+  const note=mer&&!/^(your|you|a\/c|ac|acct|account)\b/i.test(mer[1])?mer[1].trim().replace(/^vpa\s+/i,'').slice(0,40):'';
+  return{type,amount:num(am[1]),bal:bal?num(bal[1]):null,lim:lim?num(lim[1]):null,last4:l4?l4[1]:null,note};
+}
+function handleSMS(text){
+  const r=parseSMS(text);
+  if(!r){toast("That SMS doesn't look like a debit or credit",'warn');return}
+  const key=hashStr(String(text).replace(/\s+/g,' ').trim());
+  if((S.smsSeen||[]).includes(key)){toast('This SMS was already logged');return}
+  let a=r.last4?S.accounts.find(x=>x.last4&&(x.last4.endsWith(r.last4)||r.last4.endsWith(x.last4))):null;
+  if(!a&&r.lim!=null)a=S.accounts.find(x=>x.type==='card');
+  const o={type:r.type,amt:String(r.amount),note:r.note,fromSms:{key,bal:r.bal,lim:r.lim}};
+  if(a)o.accId=a.id;
+  A.add(o);
+  if(!a)toast(r.last4?`No account ends with ${r.last4} — pick one and add its last 4 digits in Accounts`:'Pick the account this SMS is for','warn');
+}
+
 /* open quick-add from a Shortcut link: ?add=1  (optional &amount=250) */
 function handleURL(){
   const p=new URLSearchParams(location.search);
-  if(p.has('add')&&S.setup){const amt=(p.get('amount')||'').replace(/[^\d.]/g,'');A.add(amt?{amt}:{})}
-  if(p.has('add'))history.replaceState(null,'',location.pathname);
+  if(p.has('sms')&&S.setup)handleSMS(p.get('sms'));
+  else if(p.has('add')&&S.setup){const amt=(p.get('amount')||'').replace(/[^\d.]/g,'');A.add(amt?{amt}:{})}
+  if(p.has('add')||p.has('sms'))history.replaceState(null,'',location.pathname);
 }
-render();handleURL();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.body.classList.contains('sheet-open')){if(ui.ym>curYM())ui.ym=curYM();render()}});
+if(lockOn())showLock();
+render();if(!locked)handleURL();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(lockOn()&&!locked&&Date.now()-hiddenAt>60000){A.close();showLock();return}
+  if(!locked&&!document.body.classList.contains('sheet-open')){if(ui.ym>curYM())ui.ym=curYM();render()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
