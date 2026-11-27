@@ -137,6 +137,9 @@ body.no-tabs #tabbar{display:none}
 .edlinks{font-size:12.5px;color:var(--sub)}
 .edlinks button{color:var(--blue);font-size:12.5px}
 .edlinks .rm{color:var(--danger)}
+.balwarn{font-size:13px;color:var(--sub);margin:6px 4px 0}
+.balwarn.bad{color:var(--danger);font-weight:500}
+.balwarn button{color:var(--blue);font-size:13px;text-decoration:underline}
 .paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
@@ -222,9 +225,9 @@ function stats(ym){
 const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 function catSpent(catId,ym,excludeId){return S.txns.filter(t=>t.type==='expense'&&t.catId===catId&&t.date.slice(0,7)===ym&&t.id!==excludeId).reduce((a,t)=>a+t.amount,0)}
 /* bank/cash: balance you have. card: amount you owe. */
-function balance(a){
+function balance(a,excl){
   const card=a.type==='card';let b=+a.opening||0;
-  for(const t of S.txns){
+  for(const t of S.txns){if(t.id===excl)continue;
     if(t.accId===a.id){
       if(t.type==='income')b+=card?-t.amount:t.amount;
       else b+=card?t.amount:-t.amount; // expense or transfer out
@@ -432,17 +435,29 @@ function accEdCard(a){
 /* ---------- quick add ---------- */
 function catsByUse(){const cut=isoDate(new Date(Date.now()-60*864e5)),n={};S.txns.forEach(t=>{if(t.type==='expense'&&t.date>=cut)n[t.catId]=(n[t.catId]||0)+1});return[...S.categories].sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))}
 const amtHTML=()=>`<span class="cur">₹</span>${draft.amt?esc(Number(draft.amt.split('.')[0]).toLocaleString('en-IN')+(draft.amt.includes('.')?'.'+draft.amt.split('.')[1]:'')):'0'}`;
-function accChips(field,exclude){return`<div class="chips">${S.accounts.filter(a=>a.id!==exclude).map(a=>`<button class="chip ${draft[field]===a.id?'on':''}" onclick="A.pick('${field}','${a.id}')">${ACC_ICON[a.type]} ${esc(a.name)}</button>`).join('')}</div>`}
+/* money available to spend from an account (null = no limit known) */
+function avail(a,excl){if(a.type==='card')return +a.limit?(+a.limit)-balance(a,excl):null;return balance(a,excl)}
+function accChips(field,exclude,showBal){return`<div class="chips">${S.accounts.filter(a=>a.id!==exclude).map(a=>{
+  let bal='';if(showBal){const v=avail(a,draft.id);bal=v===null?'':`<small style="${v<=0?'color:var(--danger)':''}">${inr(v)}${a.type==='card'?' avail':''}</small>`}
+  return`<button class="chip ${draft[field]===a.id?'on':''}" onclick="A.pick('${field}','${a.id}')">${ACC_ICON[a.type]} ${esc(a.name)}${bal}</button>`}).join('')}</div>`}
+function balWarnHTML(){
+  if(!draft||draft.type==='income'||!draft.accId)return'';
+  const a=S.accounts.find(x=>x.id===draft.accId);if(!a)return'';
+  const v=avail(a,draft.id),amt=parseFloat(draft.amt)||0;
+  if(v===null)return'';
+  if(amt>v)return`<div class="balwarn bad">⚠️ Insufficient balance — ${esc(a.name)} has only ${inr(v)}${a.type==='card'?' credit available':''}. <button onclick="A.editAcc('${a.id}')">Balance wrong? Update it</button></div>`;
+  return amt?`<div class="balwarn">After this: ${inr(v-amt)} ${a.type==='card'?'credit left':'left'} in ${esc(a.name)}</div>`:'';
+}
 function renderAdd(){
   const d=draft,ym=(d.date||today()).slice(0,7);
   let body='';
   if(d.type==='expense'){
     body=`<div class="lab">Category</div><div class="chips">${catsByUse().map(c=>{const b=+c.budget||0,l=b-catSpent(c.id,ym,d.id);return`<button class="chip ${d.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')">${esc(c.emoji)} ${esc(c.name)}${b?(c.fixed?`<small>${l<=b*.02?'paid':inr(l)+' due'}</small>`:`<small style="${l<0?'color:var(--danger)':''}">${inr(l)}</small>`):''}</button>`}).join('')}</div>
-    <div class="lab">Paid from</div>${accChips('accId')}`;
+    <div class="lab">Paid from</div>${accChips('accId',null,true)}<div id="balwarn">${balWarnHTML()}</div>`;
   }else if(d.type==='income'){
     body=`<div class="lab">Received in</div>${accChips('accId')}`;
   }else{
-    body=`<div class="lab">From</div>${accChips('accId')}<div class="lab">To</div>${accChips('toAccId',d.accId)}`;
+    body=`<div class="lab">From</div>${accChips('accId',null,true)}<div id="balwarn">${balWarnHTML()}</div><div class="lab">To</div>${accChips('toAccId',d.accId)}`;
   }
   $('#sheet').innerHTML=`<div class="grab"></div>
   <div class="shead"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit':'New'} entry</b><button onclick="A.saveTx()">Save</button></div>
@@ -472,6 +487,10 @@ function catSheet(id){
 function accSheet(id){
   const a=S.accounts.find(x=>x.id===id);if(!a)return;
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Account</b><button onclick="A.close();A.render()">Done</button></div>
+  <div class="lab">Correct the balance</div>
+  <div class="form"><label><span>${a.type==='card'?'Actual outstanding':'Actual balance'}</span><input inputmode="decimal" placeholder="${Math.round(balance(a))}" onchange="A.setActual('${id}',this.value)"></label></div>
+  <p class="note">Check your bank app and type the real figure; Kharcha adjusts itself. Now showing ${inr(balance(a))}.</p>
+  <div class="lab" style="margin-top:18px">Account details</div>
   <div id="accSheetBody">${accEdCard(a)}</div>
   <p class="note">"${a.type==='card'?'Outstanding':'Balance'} now" is the starting point; every entry you log adjusts it automatically.</p>`);
 }
@@ -517,13 +536,15 @@ const A={
     if(k==='⌫')a=a.slice(0,-1);
     else if(k==='.'){if(!a.includes('.'))a=(a||'0')+'.'}
     else{if(a==='0')a='';if(a.includes('.')&&a.split('.')[1].length>=2)return;if(a.split('.')[0].length>=8&&!a.includes('.'))return;a+=k}
-    draft.amt=a;const el=$('#amtd');el.innerHTML=amtHTML();el.classList.toggle('zero',!a)},
+    draft.amt=a;const el=$('#amtd');el.innerHTML=amtHTML();el.classList.toggle('zero',!a);const w=$('#balwarn');if(w)w.innerHTML=balWarnHTML()},
   saveTx(){
     const d=draft;const amount=Math.round(parseFloat(d.amt)*100)/100;
     if(!(amount>0))return toast('Enter an amount');
     if(d.type==='expense'&&!d.catId)return toast('Pick a category');
     if(!d.accId)return toast('Pick an account');
     if(d.type==='transfer'&&(!d.toAccId||d.toAccId===d.accId))return toast('Pick where the money went');
+    if(d.type!=='income'){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
+      if(v!==null&&amount>v)return toast(`Insufficient balance in ${a.name}: only ${inr(v)} available`,'danger');}
     const t={id:d.id||uid(),type:d.type,amount,accId:d.accId,date:d.date||today(),note:(d.note||'').trim(),ts:d.ts||Date.now()};
     if(t.type==='expense')t.catId=d.catId;
     if(t.type==='transfer')t.toAccId=d.toAccId;
@@ -563,7 +584,9 @@ const A={
     save();if(rerender){const el=$('#ae-'+id);if(el)el.outerHTML=accEdCard(a)}},
   addAccRow(){const a={id:uid(),name:'New account',type:'bank',opening:0};S.accounts.push(a);save();$('#accEd').insertAdjacentHTML('beforeend',accEdCard(a))},
   newAcc(){const a={id:uid(),name:'New account',type:'bank',opening:0};S.accounts.push(a);save();render();accSheet(a.id)},
-  editAcc:id=>accSheet(id),
+  editAcc:id=>{if(draft){A.close()}accSheet(id)},
+  setActual(id,v){const a=S.accounts.find(x=>x.id===id);const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(!a||isNaN(n))return;
+    a.opening=Math.round(((+a.opening||0)+(n-balance(a)))*100)/100;save();render();accSheet(id);toast(`${a.name} set to ${inr(n)}`)},
   delAcc(id,inline){if(S.accounts.length<=1)return toast('Keep at least one account');
     const used=S.txns.some(t=>t.accId===id||t.toAccId===id);
     if(!confirm(used?'This account has entries. Delete it anyway?':'Remove this account?'))return;
