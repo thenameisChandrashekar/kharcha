@@ -155,6 +155,56 @@ body.no-tabs #tabbar{display:none}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 textarea.smsin{width:100%;min-height:90px;border:0;border-radius:12px;background:var(--card);color:var(--text);font:15px/1.4 inherit;padding:10px 12px;outline:none;box-shadow:var(--shadow);resize:vertical}
+.acct{margin-bottom:14px}
+.addacc{display:block;width:100%;padding:13px;border-radius:14px;border:1.5px dashed var(--sep);color:var(--blue);font-weight:600;font-size:15px;margin-bottom:4px}
+.addrow{display:flex;gap:8px;margin-top:10px}.addrow .btn{margin:0!important;padding:12px 6px;font-size:15px}
+.swatches{display:flex;gap:8px;flex:1;justify-content:flex-end;padding:10px 0}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--sep)}
+.sw.on{border-color:var(--card);box-shadow:0 0 0 2px var(--accent)}
+/* credit card */
+.vcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:1.586;border-radius:18px;padding:18px 20px;color:#fff;text-align:left;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.22)}
+.vcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.28),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(0,0,0,.25),transparent 60%);pointer-events:none}
+.vcard::after{content:"";position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+.vcard>*{position:relative;z-index:1}
+.vc-top{display:flex;justify-content:space-between;align-items:baseline}
+.vc-top b{font-size:18px;letter-spacing:.2px}.vc-top span{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.75}
+.vc-mid{display:flex;align-items:center;justify-content:space-between}
+.vc-chip{width:46px;height:34px}.nfc{width:26px;height:26px;opacity:.85}
+.vc-num{font:600 19px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:2px;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.vc-bot small{display:block;font-size:10px;letter-spacing:1.5px;opacity:.75}
+.vc-bot b{font-size:20px;font-variant-numeric:tabular-nums}
+.vc-under{padding:8px 4px 0}
+/* passbook */
+.passbook{display:flex;width:100%;min-height:170px;border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.pb-spine{width:24px;flex:none;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 6px,transparent 6px 12px);background-size:2px 100%;background-repeat:no-repeat;background-position:11px 0;box-shadow:inset -6px 0 10px rgba(0,0,0,.35)}
+.pb-page{flex:1;min-width:0;padding:12px 14px 12px 38px;color:#2a2a2a;font-family:"Courier New",ui-monospace,Menlo,monospace;
+  background:linear-gradient(to right,transparent 28px,rgba(200,30,30,.35) 28px 29.5px,transparent 29.5px),repeating-linear-gradient(to bottom,transparent 0 23px,rgba(30,60,140,.13) 23px 24px),linear-gradient(#fcf8ec,#f4ecd6)}
+.pb-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid currentColor;padding-bottom:5px;margin-bottom:4px;font-family:-apple-system,system-ui,sans-serif}
+.pb-head b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb-head span{font-size:10.5px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.pb-rows{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.pb-rows td{height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-rows td:first-child{width:44px;color:#555}.pb-rows td:last-child{width:92px;text-align:right;font-weight:700}
+.pb-rows .dr{color:#b91c1c}.pb-rows .cr{color:#15803d}
+.pb-bal{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px dashed #999;margin-top:4px;padding-top:6px}
+.pb-bal span{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#555}.pb-bal b{font-size:22px}
+@media (prefers-color-scheme:dark){.pb-page{filter:brightness(.9)}}
+/* wallet */
+.wallet{position:relative;display:block;width:100%;height:178px;text-align:left}
+.notes{position:absolute;left:18px;right:70px;top:0;height:80px}
+.notes i{position:absolute;bottom:0;width:62%;height:70px;border-radius:5px;font-style:normal;font:700 15px/1 -apple-system,system-ui,sans-serif;padding:8px 10px;color:rgba(0,0,0,.55);box-shadow:0 2px 6px rgba(0,0,0,.2);
+  background-image:radial-gradient(circle at 78% 55%,rgba(255,255,255,.45) 0 13px,transparent 14px),linear-gradient(to right,transparent 52%,rgba(0,0,0,.1) 52% 54%,transparent 54%)}
+.n500{left:0;background-color:#bdb8a8;transform:rotate(-7deg)}
+.n200{left:20%;background-color:#f1c24f;transform:rotate(3deg);bottom:6px!important}
+.n100{left:40%;background-color:#b9a7dc;transform:rotate(9deg)}
+.wl-body{position:absolute;left:0;right:0;bottom:0;height:128px;border-radius:18px;background:linear-gradient(160deg,#8a5a2e,#5a3618 70%,#4a2c13);box-shadow:0 12px 24px rgba(60,30,10,.35),inset 0 2px 0 rgba(255,255,255,.12)}
+.wl-stitch{position:absolute;inset:8px;border:2px dashed rgba(255,214,160,.45);border-radius:12px}
+.wl-text{position:absolute;left:24px;top:22px;right:90px;color:#f6d79a}
+.wl-text small{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;opacity:.85}
+.wl-text b{display:block;font-size:30px;letter-spacing:-.5px;text-shadow:0 1px 0 rgba(0,0,0,.4);margin:2px 0}
+.wl-text span{font-size:13px;opacity:.8}
+.wl-strap{position:absolute;right:0;top:34px;width:78px;height:58px;border-radius:14px 0 0 14px;background:linear-gradient(160deg,#6b4220,#45280f);box-shadow:-3px 3px 8px rgba(0,0,0,.3)}
+.wl-strap i{position:absolute;left:16px;top:18px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3dca6,#b08a3e);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
@@ -426,22 +476,56 @@ function vBudget(){
   <p class="note">${inr(st.varBudget)} spread over the month = ${inr(st.varBudget/daysIn(ui.ym))}/day. Tap a category to change its limit or move it.</p>`;
 }
 
+const CARD_THEMES=[['#1f2937','#4b5563'],['#0b3a8c','#2563eb'],['#4c1d95','#a855f7'],['#7f1d1d','#e11d48'],['#064e3b','#10b981'],['#78350f','#d97706'],['#0a0a0a','#3f3f46']];
+const BOOK_THEMES=['#1e3a8a','#7f1d1d','#14532d','#134e4a','#4c1d95','#3f3f46'];
+const ddmm=ds=>{const[,m,d]=ds.split('-');return d+'-'+m};
+function accTx(a,n){return S.txns.filter(t=>t.accId===a.id||t.toAccId===a.id).sort(sortTx).slice(0,n)}
 function vAccounts(){
   const own=S.accounts.filter(a=>a.type!=='card').reduce((s,a)=>s+balance(a),0);
   const owe=S.accounts.filter(a=>a.type==='card').reduce((s,a)=>s+balance(a),0);
-  return`<div class="top"><h1>Accounts</h1><button class="iconbtn" onclick="A.newAcc()" aria-label="Add account">＋</button></div>
-  <div class="card"><div class="stats3" style="margin:0;padding:0;border:0;grid-template-columns:1fr 1fr 1fr"><div>You have<b>${inr(own)}</b></div><div>Card dues<b style="${owe>0?'color:var(--danger)':''}">${inr(owe)}</b></div><div>Net<b>${inr(own-owe)}</b></div></div></div>
-  ${['bank','cash','card'].map(type=>{const list=S.accounts.filter(a=>a.type===type);if(!list.length)return'';
-    return`<h2>${type==='bank'?'Bank & UPI':type==='cash'?'Cash':'Credit cards'}</h2><div class="list">${list.map(accCard).join('')}</div>`}).join('')}
-  <p class="note">Card spends count against your budget when you swipe. Paying the card bill is a transfer, so it's never counted twice.</p>`;
+  const sec=(type,title,addLabel)=>{const list=S.accounts.filter(a=>a.type===type);
+    return`<h2>${title}</h2>${list.map(a=>`<div class="acct">${type==='card'?cardVisual(a):type==='bank'?passbookVisual(a):walletVisual(a)}</div>`).join('')}
+    <button class="addacc" onclick="A.newAcc('${type}')">＋ ${addLabel}</button>`};
+  return`<div class="top"><h1>Accounts</h1></div>
+  <div class="card"><div class="stats3" style="margin:0;padding:0;border:0"><div>You have<b>${inr(own)}</b></div><div>Card dues<b style="${owe>0?'color:var(--danger)':''}">${inr(owe)}</b></div><div>Net<b>${inr(own-owe)}</b></div></div></div>
+  ${sec('card','Credit cards','Add credit card')}
+  ${sec('bank','Bank accounts','Add bank account')}
+  ${sec('cash','Cash','Add cash wallet')}
+  <p class="note">Tap any card, passbook or wallet to edit it or correct its balance. Card spends count against your budget when you swipe; paying the bill is a transfer, so nothing is counted twice.</p>`;
 }
-function accCard(a){
+function cardVisual(a){
+  const b=balance(a),lim=+a.limit||0,p=lim?b/lim:0,due=nextDue(+a.dueDay||5),[c1,c2]=CARD_THEMES[(a.color??0)%CARD_THEMES.length];
+  return`<button class="vcard" style="background:linear-gradient(135deg,${c1},${c2})" onclick="A.editAcc('${a.id}')">
+    <div class="vc-top"><b>${esc(a.name)}</b><span>CREDIT</span></div>
+    <div class="vc-mid"><svg class="vc-chip" viewBox="0 0 46 34"><rect x="1" y="1" width="44" height="32" rx="6" fill="#e7c873" stroke="#b8963e"/><path d="M1 12h14M1 22h14M31 12h14M31 22h14M15 1v32M31 1v32M15 17h16" stroke="#b8963e" stroke-width="1.4" fill="none"/></svg>
+      <svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg></div>
+    <div class="vc-num">•••• •••• •••• ${esc(a.last4||'····')}</div>
+    <div class="vc-bot"><div><small>OUTSTANDING</small><b>${inr(b)}</b></div><div style="text-align:right"><small>DUE</small><b>${due.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</b></div></div>
+  </button>
+  ${lim?`<div class="vc-under"><div class="bar"><i class="${tone(p/.9)}" style="width:${Math.min(Math.max(p,0),1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% of ${inr(lim)} limit used</span><span>${inr(lim-b)} available</span></div></div>`:''}
+  ${b>0?`<button class="paybtn" onclick="A.payCard('${a.id}')">Pay bill ${inr(b)}</button>`:''}`;
+}
+function passbookVisual(a){
+  const b=balance(a),col=BOOK_THEMES[(a.color??0)%BOOK_THEMES.length];
+  const rows=accTx(a,3).map(t=>{const out=t.type==='expense'||(t.type==='transfer'&&t.accId===a.id);
+    const part=t.note||(t.type==='expense'?cat(t.catId).name:t.type==='income'?'Deposit':out?'To '+acc(t.toAccId).name:'From '+acc(t.accId).name);
+    return`<tr><td>${ddmm(t.date)}</td><td>${esc(part)}</td><td class="${out?'dr':'cr'}">${out?'Dr':'Cr'} ${inr(t.amount).replace('₹','')}</td></tr>`}).join('');
+  return`<button class="passbook" onclick="A.editAcc('${a.id}')">
+    <div class="pb-spine" style="background-color:${col}"></div>
+    <div class="pb-page">
+      <div class="pb-head" style="color:${col}"><b>${esc(a.name)}</b><span>SAVINGS A/C ${a.last4?'••'+esc(a.last4):''}</span></div>
+      <table class="pb-rows">${rows||'<tr><td colspan="3" style="opacity:.6">No entries yet</td></tr>'}</table>
+      <div class="pb-bal"><span>BALANCE</span><b style="${b<0?'color:#b91c1c':''}">${inr(b)}</b></div>
+    </div></button>`;
+}
+function walletVisual(a){
   const b=balance(a);
-  if(a.type!=='card')return`<button class="acccard" onclick="A.editAcc('${a.id}')"><div class="catline"><span class="ic">${ACC_ICON[a.type]}</span><span class="rt"><b>${esc(a.name)}</b><small>${ACC_TYPE[a.type]}</small></span><span class="amt" style="${b<0?'color:var(--danger)':''}">${inr(b)}</span></div></button>`;
-  const lim=+a.limit||0,p=lim?b/lim:0,due=nextDue(+a.dueDay||5);
-  return`<div class="acccard"><div class="catline" onclick="A.editAcc('${a.id}')" style="cursor:pointer"><span class="ic">💳</span><span class="rt"><b>${esc(a.name)}</b><small>Due ${due.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small></span><span class="amt" style="${b>0?'color:var(--danger)':''}">${inr(b)}</span></div>
-  ${lim?`<div class="bar"><i class="${tone(p/.9)}" style="width:${Math.min(Math.max(p,0),1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% of ${inr(lim)} limit</span><span>${inr(lim-b)} available</span></div>`:''}
-  ${b>0?`<button class="paybtn" onclick="A.payCard('${a.id}')">Pay bill</button>`:''}</div>`;
+  return`<button class="wallet" onclick="A.editAcc('${a.id}')">
+    <div class="notes"><i class="n500">₹500</i><i class="n200">₹200</i><i class="n100">₹100</i></div>
+    <div class="wl-body"><div class="wl-stitch"></div>
+      <div class="wl-text"><small>CASH IN HAND</small><b style="${b<0?'color:#fca5a5':''}">${inr(b)}</b><span>${esc(a.name)}</span></div>
+      <div class="wl-strap"><i></i></div>
+    </div></button>`;
 }
 
 /* ---------- onboarding ---------- */
@@ -459,7 +543,7 @@ function vOnboard(){
     <div style="margin-top:18px"><button class="btn" onclick="A.ob(2)">Next</button><button class="btn red" onclick="A.ob(0)">Back</button></div>`;
   return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Where does your money sit?</h1><p class="sub">Add each bank/UPI account, cash and credit card you pay from. Enter today's balance (or card outstanding).</p></div>
     <div id="accEd">${S.accounts.map(accEdCard).join('')}</div>
-    <button class="btn ghost" style="margin-top:10px" onclick="A.addAccRow()">+ Add account</button>
+    <div class="addrow"><button class="btn ghost" onclick="A.addAccRow('card')">+ Credit card</button><button class="btn ghost" onclick="A.addAccRow('bank')">+ Bank</button><button class="btn ghost" onclick="A.addAccRow('cash')">+ Cash</button></div>
     <div style="margin-top:18px"><button class="btn" onclick="A.finish()">Start tracking</button><button class="btn red" onclick="A.ob(1)">Back</button></div>`;
 }
 const catEdRow=c=>`<div class="edrow" id="ce-${c.id}"><input class="emo" value="${esc(c.emoji)}" maxlength="4" onchange="A.setCat('${c.id}','emoji',this.value)"><div class="edmid"><input class="nm" value="${esc(c.name)}" placeholder="Category name" onchange="A.setCat('${c.id}','name',this.value)"><div class="edlinks"><button onclick="A.toggleFixed('${c.id}')">${c.fixed?'Move to daily':'Move to bills'}</button> · <button class="rm" onclick="A.delCat('${c.id}',true)">Remove</button></div></div><input class="bd" inputmode="numeric" placeholder="₹0" value="${c.budget||''}" oninput="A.setCat('${c.id}','budget',this.value)"></div>`;
@@ -473,7 +557,8 @@ function accEdCard(a){
   return`<div class="form" style="margin-bottom:10px" id="ae-${a.id}">
   <label><span>Name</span><input value="${esc(a.name)}" onchange="A.setAcc('${a.id}','name',this.value)"></label>
   <label><span>Type</span><select onchange="A.setAcc('${a.id}','type',this.value,true)">${Object.entries(ACC_TYPE).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label><span>Last 4 digits</span><input inputmode="numeric" maxlength="4" placeholder="for bank SMS" value="${esc(a.last4||'')}" onchange="A.setAcc('${a.id}','last4',this.value)"></label>
+  ${a.type!=='cash'?`<label><span>Last 4 digits</span><input inputmode="numeric" maxlength="4" placeholder="for bank SMS" value="${esc(a.last4||'')}" onchange="A.setAcc('${a.id}','last4',this.value)"></label>`:''}
+  ${a.type!=='cash'&&S.setup?`<label><span>Colour</span><span class="swatches">${(a.type==='card'?CARD_THEMES.map(([x,y])=>`linear-gradient(135deg,${x},${y})`):BOOK_THEMES).map((bg,i)=>`<button class="sw ${(a.color??0)===i?'on':''}" style="background:${bg}" onclick="A.setAcc('${a.id}','color',${i},true)" aria-label="Colour ${i+1}"></button>`).join('')}</span></label>`:''}
   <label><span>${a.type==='card'?'Outstanding now':'Balance now'}</span><input inputmode="decimal" placeholder="₹0" value="${a.opening||''}" onchange="A.setAcc('${a.id}','opening',this.value)"></label>
   ${a.type==='card'?`<label><span>Credit limit</span><input inputmode="numeric" placeholder="₹0" value="${a.limit||''}" onchange="A.setAcc('${a.id}','limit',this.value)"></label>
   <label><span>Bill due day</span><input inputmode="numeric" placeholder="5" value="${a.dueDay||''}" onchange="A.setAcc('${a.id}','dueDay',this.value)"></label>`:''}
@@ -535,7 +620,7 @@ function catSheet(id){
 }
 function accSheet(id){
   const a=S.accounts.find(x=>x.id===id);if(!a)return;
-  openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Account</b><button onclick="A.close();A.render()">Done</button></div>
+  openSheet(`<div class="grab"></div><div class="shead"><button></button><b>${a.type==='card'?'Credit card':a.type==='cash'?'Cash wallet':'Bank account'}</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="lab">Correct the balance</div>
   <div class="form"><label><span>${a.type==='card'?'Actual outstanding':'Actual balance'}</span><input inputmode="decimal" placeholder="${Math.round(balance(a))}" onchange="A.setActual('${id}',this.value)"></label></div>
   <p class="note">Check your bank app and type the real figure; Kharcha adjusts itself. Now showing ${inr(balance(a))}.</p>
@@ -654,12 +739,16 @@ const A={
   setAcc(id,k,v,rerender){const a=S.accounts.find(x=>x.id===id);if(!a)return;
     if(k==='name')a.name=String(v).trim()||'Account';
     else if(k==='type')a.type=v;
+    else if(k==='color')a.color=+v;
     else if(k==='last4')a.last4=String(v).replace(/\D/g,'').slice(-4);
     else if(k==='dueDay')a.dueDay=Math.min(31,Math.max(1,parseInt(v)||5));
     else a[k]=Math.round((+String(v).replace(/[^\d.\-]/g,'')||0)*100)/100;
     save();if(rerender){const el=$('#ae-'+id);if(el)el.outerHTML=accEdCard(a)}},
-  addAccRow(){const a={id:uid(),name:'New account',type:'bank',opening:0};S.accounts.push(a);save();$('#accEd').insertAdjacentHTML('beforeend',accEdCard(a))},
-  newAcc(){const a={id:uid(),name:'New account',type:'bank',opening:0};S.accounts.push(a);save();render();accSheet(a.id)},
+  addAccRow(type='bank'){const n=S.accounts.filter(x=>x.type===type).length;const a={id:uid(),name:type==='card'?'Credit Card '+(n+1):type==='cash'?'Wallet '+(n+1):'Bank Account '+(n+1),type,opening:0,color:n};if(type==='card'){a.limit=0;a.dueDay=5}S.accounts.push(a);save();$('#accEd').insertAdjacentHTML('beforeend',accEdCard(a))},
+  newAcc(type='bank'){const n=S.accounts.filter(x=>x.type===type).length;
+    const a={id:uid(),name:type==='card'?'Credit Card '+(n+1):type==='cash'?'Wallet '+(n+1):'Bank Account '+(n+1),type,opening:0,color:n};
+    if(type==='card'){a.limit=0;a.dueDay=5}
+    S.accounts.push(a);save();render();accSheet(a.id)},
   editAcc:id=>{if(draft){A.close()}accSheet(id)},
   setActual(id,v){const a=S.accounts.find(x=>x.id===id);const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(!a||isNaN(n))return;
     a.opening=Math.round(((+a.opening||0)+(n-balance(a)))*100)/100;save();render();accSheet(id);toast(`${a.name} set to ${inr(n)}`)},
