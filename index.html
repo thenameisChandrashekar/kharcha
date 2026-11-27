@@ -218,7 +218,37 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.categories))S=fresh();
 /* v1 → v2: mark fixed monthly categories */
 if((S.v||1)<2){S.categories.forEach(c=>{if(c.fixed===undefined)c.fixed=FIXED_RE.test(c.name)});S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device','danger')}}
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device','danger')}schedulePush()}
+/* ---------- cloud backup (Firebase, Google sign-in) ---------- */
+let syncT=null,cloudState='off',cloudUser=null;
+const cloudReady=()=>!!(window.Cloud&&window.FIREBASE_CONFIG);
+function cloudData(){const d={...S};delete d.lock;return d}
+function storeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function schedulePush(){if(!cloudReady()||!cloudUser)return;clearTimeout(syncT);syncT=setTimeout(pushNow,1200)}
+async function pushNow(){
+  if(!cloudReady()||!cloudUser)return;
+  try{cloudState='syncing';const json=JSON.stringify(cloudData());
+    if(json.length>900000)toast('Backup is getting large — export a backup and tell Claude to split it','warn');
+    await Cloud.push(json,S.updatedAt||Date.now());S.syncedAt=Date.now();storeLocal();cloudState='synced'}
+  catch(e){cloudState='error';console.warn(e)}
+}
+function adopt(remote){const lock=S.lock;S=remote;if(lock)S.lock=lock;S.syncedAt=Date.now();storeLocal();ui.tab='home';ui.ym=curYM();A.close();render()}
+async function syncWithCloud(interactive){
+  if(!cloudReady()||!cloudUser)return;
+  try{
+    cloudState='syncing';const r=await Cloud.pull();
+    const remote=r&&r.data?JSON.parse(r.data):null;
+    if(!remote||!Array.isArray(remote.categories)){if(S.setup)await pushNow();else cloudState='synced';return}
+    const rU=remote.updatedAt||0,lU=S.updatedAt||0,unsynced=lU>(S.syncedAt||0);
+    if(!S.setup){adopt(remote);toast(`Welcome back! Restored ${remote.txns.length} entries`);cloudState='synced';return}
+    if(rU>lU){
+      if(unsynced&&S.txns.length&&!confirm(`Your cloud backup (${remote.txns.length} entries) is newer than this phone's data (${S.txns.length} entries).\n\nOK = use the cloud backup\nCancel = keep this phone's data and overwrite the cloud`)){await pushNow();return}
+      adopt(remote);if(interactive)toast('Synced from cloud');cloudState='synced';return}
+    if(lU>rU)await pushNow();else cloudState='synced';
+    if(interactive)toast('Backed up ✓');
+  }catch(e){cloudState='error';console.warn(e);if(interactive)toast('Sync failed: '+(e.code||e.message),'danger')}
+}
+window.onCloudUser=u=>{cloudUser=u;cloudState=u?'syncing':'signedout';if(u)syncWithCloud(false).then(()=>{if(!locked&&!document.body.classList.contains('sheet-open'))render()});else if(!locked)render()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const ui={tab:'home',ym:curYM(),ob:0,q:'',f:'all'};
@@ -421,7 +451,8 @@ function vOnboard(){
     <div class="lab">Your monthly income (take-home)</div>
     <div class="form"><label><span>Income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
     <p class="note">Used to show how much you're saving. You can skip this.</p>
-    <div style="margin-top:24px"><button class="btn" onclick="A.ob(1)">Next</button></div>`;
+    <div style="margin-top:24px"><button class="btn" onclick="A.ob(1)">Next</button></div>
+    ${window.FIREBASE_CONFIG?`<div class="lab" style="margin-top:28px;text-align:center">Used Kharcha before?</div><button class="btn ghost" onclick="A.signIn()">${cloudUser?'Signed in as '+esc(cloudUser.email):'Sign in with Google to restore'}</button>`:''}`;
   if(ui.ob===1)return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Allot your budget</h1><p class="sub">Monthly bills are paid once. Daily spending is spread across the month and sets your daily limit. Leave 0 for no limit.</p></div>
     <div id="catEd">${catEdLists()}</div>
     <div class="card" style="margin-top:14px" id="catTotal">${catTotalHTML()}</div>
@@ -516,6 +547,10 @@ function settingsSheet(){
   const link=location.origin+location.pathname+'?add=1';
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Settings</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="form"><label><span>Monthly income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
+  ${window.FIREBASE_CONFIG?`<div class="lab" style="margin-top:22px">Cloud backup</div>
+  ${cloudUser?`<div class="list"><div class="row"><span class="ic">☁️</span><span class="rt"><b>${esc(cloudUser.email||'Signed in')}</b><small>${cloudState==='error'?'<span class="over">Last sync failed</span>':S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not synced yet'}</small></span></div></div>
+    <button class="btn ghost" style="margin-top:10px" onclick="A.syncNow()">Sync now</button><button class="btn red" onclick="A.signOut()">Sign out</button>`
+  :`<button class="btn" onclick="A.signIn()">Sign in with Google</button><p class="note">Backs up everything to your Google account. Delete or reinstall the app, sign in again, and it all comes back.</p>`}`:''}
   <div class="lab" style="margin-top:22px">Security</div>
   <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?'🔒 App lock: On':'🔓 Turn on app lock (PIN + Face ID)'}</button>
   <div class="lab" style="margin-top:22px">Auto-fill from bank SMS (iPhone Shortcuts)</div>
@@ -549,6 +584,10 @@ const A={
   search(v){ui.q=v;$('#txlist').innerHTML=txList()},
   filter(f){ui.f=f;render()},
   settings:settingsSheet,
+  async signIn(){if(!cloudReady())return toast('Cloud backup is still loading — check your internet','warn');
+    try{await Cloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Sign-in failed: '+(e.code||e.message),'danger')}},
+  async signOut(){if(!confirm('Sign out of cloud backup? Your data stays on this phone.'))return;await Cloud.signOut();A.close();render();toast('Signed out')},
+  async syncNow(){await syncWithCloud(true);if(document.body.classList.contains('sheet-open'))settingsSheet()},
   close(){document.body.classList.remove('sheet-open');draft=null},
   add(opts={}){
     if(!S.setup)return;
@@ -756,9 +795,44 @@ if(lockOn())showLock();
 render();if(!locked)handleURL();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
+  if(cloudUser&&Date.now()-hiddenAt>30000)syncWithCloud(false);
   if(lockOn()&&!locked&&Date.now()-hiddenAt>60000){A.close();showLock();return}
   if(!locked&&!document.body.classList.contains('sheet-open')){if(ui.ym>curYM())ui.ym=curYM();render()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+/* Firebase web config (public identifiers, not secrets). Access is protected by Firestore security rules. */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCGwfMtrjsGkYYP8x8QikOeZw631pmQQ2Q",
+  authDomain: "kharcha-app-64d56.firebaseapp.com",
+  projectId: "kharcha-app-64d56",
+  storageBucket: "kharcha-app-64d56.firebasestorage.app",
+  messagingSenderId: "442963922485",
+  appId: "1:442963922485:web:b3d01fdf7af9d6a68c6b7c"
+};
+</script>
+<script type="module">
+if (window.FIREBASE_CONFIG) try {
+  const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const { initializeApp } = await import(base + 'firebase-app.js');
+  const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = await import(base + 'firebase-auth.js');
+  const { getFirestore, doc, getDoc, setDoc } = await import(base + 'firebase-firestore.js');
+  const app = initializeApp(window.FIREBASE_CONFIG);
+  const auth = getAuth(app), db = getFirestore(app);
+  const ref = () => doc(db, 'users', auth.currentUser.uid);
+  window.Cloud = {
+    async signIn() {
+      const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await signInWithPopup(auth, p); }
+      catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) await signInWithRedirect(auth, p); else throw e; }
+    },
+    signOut: () => signOut(auth),
+    async pull() { const d = await getDoc(ref()); return d.exists() ? d.data() : null; },
+    push: (json, updatedAt) => setDoc(ref(), { data: json, updatedAt, email: auth.currentUser.email || '' }),
+  };
+  getRedirectResult(auth).catch(() => {});
+  onAuthStateChanged(auth, u => window.onCloudUser && window.onCloudUser(u));
+} catch (e) { console.warn('Cloud backup unavailable (offline?)', e); }
 </script>
 </body>
 </html>

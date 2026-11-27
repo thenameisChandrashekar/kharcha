@@ -1,5 +1,5 @@
-// Offline support: network first, fall back to cache.
-const CACHE = 'kharcha-v4';
+// Offline support: network first, fall back to cache. Only the app's own files and the Firebase SDK are cached.
+const CACHE = 'kharcha-v5';
 const FILES = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,9 +12,12 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const sdk = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+  if (url.origin !== self.location.origin && !sdk) return; // never touch Firebase/Google API traffic
   e.respondWith(
     fetch(e.request)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
