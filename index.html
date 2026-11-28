@@ -885,13 +885,17 @@ function parseUPI(text){
   const q=new URLSearchParams(t.slice(t.indexOf('?')+1)),pa=(q.get('pa')||'').trim();
   if(!/^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,64}$/.test(pa))return null;
   const am=parseFloat(q.get('am')||'');
-  return{pa,pn:(q.get('pn')||'').trim().slice(0,60),am:am>0?am:null,tn:(q.get('tn')||'').trim().slice(0,60),cu:q.get('cu')||'INR',params:[...q.entries()]};
+  return{pa,pn:(q.get('pn')||'').trim().slice(0,60),am:am>0?am:null,tn:(q.get('tn')||'').trim().slice(0,60),cu:q.get('cu')||'INR',params:[...q.entries()],raw:t.slice(t.indexOf('?')+1)};
 }
+/* keep the QR's own parameters byte-for-byte (UPI apps reject re-encoded VPAs like name%40bank); only set the amount */
 function upiLink(u,amount,app){
   const base=(UPI_APPS.find(a=>a[0]===app)||UPI_APPS[4])[2];
-  const p=new URLSearchParams();u.params.forEach(([k,v])=>{if(!['am','cu'].includes(k.toLowerCase()))p.append(k,v)});
-  p.set('am',(Math.round(amount*100)/100).toFixed(2));p.set('cu','INR');if(!p.get('pn')&&u.pn)p.set('pn',u.pn);
-  return base+'?'+p.toString().replace(/\+/g,'%20');
+  let segs=(u.raw||'').split('&').filter(x=>x&&!/^(am|cu)=/i.test(x));
+  if(!segs.length)segs=['pa='+u.pa];
+  segs=segs.map(x=>/^pa=/i.test(x)?'pa='+u.pa:x.replace(/\+/g,'%20'));
+  if(!segs.some(x=>/^pn=/i.test(x))&&u.pn)segs.push('pn='+encodeURIComponent(u.pn));
+  segs.push('am='+(Math.round(amount*100)/100).toFixed(2),'cu=INR');
+  return base+'?'+segs.join('&');
 }
 function guessCatFor(name){const k=guessIcon(name||'');if(k==='grid')return null;const c=S.categories.find(c=>c.icon===k&&!c.fixed)||S.categories.find(c=>c.icon===k);return c?c.id:null}
 let scan={stream:null,raf:0,busy:false,canvas:null,detector:null};
@@ -927,7 +931,8 @@ function askPaid(){
   const p=window._pendingPay;if(!p)return;window._pendingPay=null;const t=S.txns.find(x=>x.id===p.id);if(!t)return;
   openSheet(`<div class="grab"></div><div class="paidq"><div class="pq-ic">${kIcon('wallet',64)}</div><h2 style="justify-content:center">Did the payment go through?</h2>
   <p class="sub" style="text-align:center">${inr(t.amount)} to ${esc(p.name)} via ${esc(p.app)}</p>
-  <button class="btn" onclick="A.paidYes()">✓ Yes, paid</button><button class="btn ghost" onclick="A.paidNo('${t.id}')">No, it failed — remove entry</button></div>`);
+  <button class="btn" onclick="A.paidYes()">✓ Yes, paid</button>
+  <button class="btn ghost" onclick="A.copy('${esc(p.pa||'')}')">Copy UPI ID ${esc(p.pa||'')} to pay manually</button><button class="btn ghost" onclick="A.paidNo('${t.id}')">No, it failed — remove entry</button></div>`);
 }
 
 /* ---------- full-screen add entry ---------- */
@@ -1962,7 +1967,7 @@ const A={
   saveAndPay(){
     const d=draft;if(!d||!d.upi)return;const u=d.upi,app=d.payApp||'any',appName=(UPI_APPS.find(a=>a[0]===app)||UPI_APPS[4])[1];
     const before=window._lastSaved;A.saveTx();const t=window._lastSaved;if(!t||t===before)return;
-    window._pendingPay={id:t.id,name:u.pn||u.pa,app:appName,at:Date.now()};
+    window._pendingPay={id:t.id,name:u.pn||u.pa,pa:u.pa,app:appName,at:Date.now()};
     const link=upiLink(u,t.amount,app);
     setTimeout(()=>{let left=false;const onHide=()=>{left=true};document.addEventListener('visibilitychange',onHide,{once:true});
       location.href=link;
