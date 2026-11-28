@@ -599,6 +599,27 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.5}
 input.editing::placeholder{color:var(--sub);opacity:.42}
 .form label:focus-within{background:color-mix(in srgb,var(--brand) 7%,transparent)}
 .edrow:focus-within .bd,.edrow .bd:focus{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent)}
+
+/* ===== Scan & Pay ===== */
+.scanpill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px;color:#3b2a00;background:radial-gradient(70% 70% at 35% 28%,#FFF3C4,#F4C542 50%,#D99A12);box-shadow:0 6px 16px rgba(201,143,14,.45),inset 0 1px 1px rgba(255,255,255,.7)}
+#sheet.scanfull{background:#000;color:#fff}#sheet.scanfull .shead b{color:#fff}#sheet.scanfull .shead button{color:var(--gold)}
+.scanwrap{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px}
+.scanbox{position:relative;flex:1;min-height:0;border-radius:24px;overflow:hidden;background:#111}
+.scanbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanframe{position:absolute;left:50%;top:50%;width:68%;aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.45);border-radius:22px}
+.scanframe i{position:absolute;width:34px;height:34px;border:4px solid var(--gold)}
+.scanframe i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:20px 0 0 0}.scanframe i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-radius:0 20px 0 0}
+.scanframe i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-radius:0 0 0 20px}.scanframe i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 20px 0}
+.scanline{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent);box-shadow:0 0 12px var(--mint);animation:scanmv 2.2s ease-in-out infinite}
+@keyframes scanmv{0%,100%{top:10%}50%{top:88%}}
+.scanmsg{text-align:center;font-size:15px;line-height:1.35;color:#eaeaea;padding:0 10px}.scanmsg b{color:var(--gold)}
+.scanapps{text-align:center;font-size:12.5px;color:#9a9a9a;padding-bottom:4px}
+.upibar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 40%,transparent);flex:none}
+.upibar small{display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--brand-ink)}.upibar b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upibar span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upiapps{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}.upiapps::-webkit-scrollbar{display:none}
+.upiapps button{flex:none;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-b)}
+.upiapps button.on{background:var(--brandg);color:#fff;box-shadow:none}
+.paidq{display:flex;flex-direction:column;gap:10px;padding:10px 4px 6px;text-align:center}.pq-ic{display:flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -856,6 +877,59 @@ function art3d(name,w=160,h=120){const big=name==='welcome';
   return`<div class="art3d" style="width:${w}px;height:${h}px">${(ART3D[name]||[]).map(([k,s,x,y,r],i)=>{const src=['bank','card','wallet','piggy','chart','coins'].includes(k)&&s>48?`i-${k}@2.webp`:`i-${k}.webp`;
     return`<img src="${src}" alt="" style="width:${s}px;height:${s}px;left:${x}%;top:${y}%;transform:translate(-${x}%,0) rotate(${r}deg);animation-delay:${i*.6}s" decoding="async" draggable="false">`}).join('')}</div>`}
 
+const SCAN_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"/></svg>';
+/* ---------- Scan & Pay (UPI QR) — payment always completes inside the user's own UPI app ---------- */
+const UPI_APPS=[['gpay','GPay','gpay://upi/pay'],['phonepe','PhonePe','phonepe://pay'],['paytm','Paytm','paytmmp://pay'],['bhim','BHIM','bhim://upi/pay'],['any','Any UPI app','upi://pay']];
+function parseUPI(text){
+  const t=String(text||'').trim();if(!/^upi:\/\/pay\?/i.test(t))return null;
+  const q=new URLSearchParams(t.slice(t.indexOf('?')+1)),pa=(q.get('pa')||'').trim();
+  if(!/^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,64}$/.test(pa))return null;
+  const am=parseFloat(q.get('am')||'');
+  return{pa,pn:(q.get('pn')||'').trim().slice(0,60),am:am>0?am:null,tn:(q.get('tn')||'').trim().slice(0,60),cu:q.get('cu')||'INR',params:[...q.entries()]};
+}
+function upiLink(u,amount,app){
+  const base=(UPI_APPS.find(a=>a[0]===app)||UPI_APPS[4])[2];
+  const p=new URLSearchParams();u.params.forEach(([k,v])=>{if(!['am','cu'].includes(k.toLowerCase()))p.append(k,v)});
+  p.set('am',(Math.round(amount*100)/100).toFixed(2));p.set('cu','INR');if(!p.get('pn')&&u.pn)p.set('pn',u.pn);
+  return base+'?'+p.toString().replace(/\+/g,'%20');
+}
+function guessCatFor(name){const k=guessIcon(name||'');if(k==='grid')return null;const c=S.categories.find(c=>c.icon===k&&!c.fixed)||S.categories.find(c=>c.icon===k);return c?c.id:null}
+let scan={stream:null,raf:0,busy:false,canvas:null,detector:null};
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='jsqr.min.js';s.onload=res;s.onerror=()=>rej(new Error('Scanner could not load — check internet once'));document.head.appendChild(s)})}
+function stopScan(){cancelAnimationFrame(scan.raf);if(scan.stream)scan.stream.getTracks().forEach(t=>t.stop());scan.stream=null;scan.busy=false}
+async function decodeFrom(src,w,h){
+  if(scan.detector){try{const r=await scan.detector.detect(src);if(r&&r[0])return r[0].rawValue}catch(e){}}
+  if(!window.jsQR)return null;const c=scan.canvas||(scan.canvas=document.createElement('canvas'));const s=Math.min(1,720/Math.max(w,h));
+  c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'});return r?r.data:null;
+}
+function scanSheetHTML(msg){
+  return`<div class="scanwrap"><div class="shead compact"><button onclick="A.scanClose()">Cancel</button><b>Scan & Pay</b><button onclick="A.scanUpload()">Gallery</button></div>
+  <div class="scanbox"><video id="scanvid" playsinline muted autoplay></video><div class="scanframe"><i></i><i></i><i></i><i></i><span class="scanline"></span></div></div>
+  <div class="scanmsg" id="scanmsg">${msg||'Point at any UPI QR code — shops, friends, GPay / PhonePe / Paytm stickers'}</div>
+  <div class="scanapps">Pays through ${UPI_APPS.slice(0,4).map(a=>a[1]).join(' · ')} or any UPI app</div>
+  <input type="file" id="scanfile" accept="image/*" hidden onchange="A.scanFile(this)"></div>`;
+}
+function gotQR(text){
+  const u=parseUPI(text);
+  if(!u){const m=$('#scanmsg');if(m)m.textContent='That QR isn’t a UPI payment code — try another';sfx('warn');return false}
+  stopScan();$('#sheet').classList.remove('scanfull');sfx('save');if(navigator.vibrate)navigator.vibrate(30);
+  const name=u.pn||u.pa;
+  A.add({type:'expense',amt:u.am?String(u.am):'',note:name,catId:guessCatFor(name+' '+u.tn),upi:u,payApp:prefs.upiApp||'gpay',fixedAmt:!!u.am});
+  return true;
+}
+function upiBarHTML(d){
+  if(!d.upi)return'';const u=d.upi;
+  return`<div class="upibar"><span class="upi-ic">${kIcon('phone',34)}</span><div class="rt"><small>PAYING TO</small><b>${esc(u.pn||u.pa)}</b><span>${esc(u.pa)}${d.fixedAmt?' · amount set by QR':''}</span></div></div>
+  <div class="upiapps">${UPI_APPS.map(([k,l])=>`<button class="${d.payApp===k?'on':''}" onclick="A.payApp('${k}')">${l}</button>`).join('')}</div>`;
+}
+function askPaid(){
+  const p=window._pendingPay;if(!p)return;window._pendingPay=null;const t=S.txns.find(x=>x.id===p.id);if(!t)return;
+  openSheet(`<div class="grab"></div><div class="paidq"><div class="pq-ic">${kIcon('wallet',64)}</div><h2 style="justify-content:center">Did the payment go through?</h2>
+  <p class="sub" style="text-align:center">${inr(t.amount)} to ${esc(p.name)} via ${esc(p.app)}</p>
+  <button class="btn" onclick="A.paidYes()">✓ Yes, paid</button><button class="btn ghost" onclick="A.paidNo('${t.id}')">No, it failed — remove entry</button></div>`);
+}
+
 /* ---------- full-screen add entry ---------- */
 const ACC_KICON={bank:'bank',cash:'wallet',card:'card',savings:'piggy',invest:'chart'};
 const accIco=(a,s=38)=>kIcon(ACC_KICON[a.type]||'grid',s);
@@ -889,14 +963,15 @@ function renderAdd(){
   }else if(d.type==='income')rows=accRow('accId','Received in');
   else rows=accRow('accId','From')+accRow('toAccId','To');
   sh.innerHTML=`<div class="addwrap">
-  <div class="shead compact"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit entry':'New entry'}</b>${d.id?`<button class="delx" onclick="A.delTx()">Delete</button>`:'<button></button>'}</div>
+  <div class="shead compact"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit entry':'New entry'}</b>${d.id?`<button class="delx" onclick="A.delTx()">Delete</button>`:`<button onclick="A.scan()" aria-label="Scan UPI QR">${SCAN_SVG} Scan</button>`}</div>
   <div class="seg">${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<button class="${d.type===k?'on':''}" onclick="A.type('${k}')">${l}</button>`).join('')}</div>
+  ${upiBarHTML(d)}
   ${d.fromSms?`<div class="smsbanner mini">📩 From bank SMS${d.fromSms.bal!=null?` · balance syncs to ${inr(d.fromSms.bal)}`:''}</div>`:''}
   <div class="amtd ${d.amt?'':'zero'}" id="amtd">${amtHTML()}</div>
   <div class="selrows">${rows}</div>
   <div class="fields compact"><div class="field"><input id="note" placeholder="Note (optional)" value="${esc(d.note)}" oninput="A.note(this.value)" maxlength="60"></div><div class="field datef"><input type="date" value="${d.date}" max="${today()}" onchange="A.date(this.value)"></div></div>
   <div class="keys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button onclick="A.key('${k}')">${k}</button>`).join('')}</div>
-  <button class="btn savebtn" onclick="A.saveTx()">Save ${d.type==='expense'?'expense':d.type}</button></div>`;
+  ${d.upi&&d.type==='expense'?`<button class="btn savebtn" onclick="A.saveAndPay()">Save & pay${d.amt?' '+inr(parseFloat(d.amt)||0):''} with ${esc((UPI_APPS.find(a=>a[0]===d.payApp)||UPI_APPS[4])[1])}</button>`:`<button class="btn savebtn" onclick="A.saveTx()">Save ${d.type==='expense'?'expense':d.type}</button>`}</div>`;
 }
 function pickHead(title){return`<div class="shead compact"><button onclick="A.view('main')">‹ Back</button><b>${title}</b><button></button></div>`}
 function catRowHTML(c,ym){const d=draft,b=budgetFor(c,ym),l=b-catSpent(c.id,ym,d.id),on=d.catId===c.id;
@@ -1083,7 +1158,7 @@ function vHome(){
   const recent=[...S.txns].sort(sortTx).slice(0,5);
   return`
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
-    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div></div>
+    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.scan()">${SCAN_SVG} Scan & Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
     <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
@@ -1805,7 +1880,7 @@ const A={
     try{window._signingIn=true;await Cloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Sign-in failed: '+(e.code||e.message),'danger')}},
   async signOut(){if(!confirm('Log out? Your data stays on this phone, and comes back from the cloud when you log in again.'))return;await Cloud.signOut();A.close();render();toast('Logged out')},
   async syncNow(){await syncWithCloud(true);if(cloudState!=='error')sfx('save');render()},
-  close(){if(document.body.classList.contains('sheet-open'))sfx('close');document.body.classList.remove('sheet-open');draft=null;if(S.setup&&!locked)render()},
+  close(){stopScan();$('#sheet').classList.remove('scanfull');if(document.body.classList.contains('sheet-open'))sfx('close');document.body.classList.remove('sheet-open');draft=null;if(S.setup&&!locked)render()},
   add(opts={}){
     if(!S.setup)return;
     const first=S.accounts.find(a=>a.id===S.lastAccId)||S.accounts[0];
@@ -1818,7 +1893,7 @@ const A={
   pick(f,id){sfx('select');if(f==='catId'){ui.catq='';draft.view='main'}draft[f]=id;if(f==='accId'&&draft.toAccId===id)draft.toAccId=null;renderAdd()},
   note(v){draft.note=v},
   date(v){draft.date=v||today();renderAdd()},
-  key(k){let a=draft.amt;
+  key(k){if(draft.fixedAmt)return toast('Amount is set by the QR code','warn');let a=draft.amt;
     if(k==='⌫')a=a.slice(0,-1);
     else if(k==='.'){if(!a.includes('.'))a=(a||'0')+'.'}
     else{if(a==='0')a='';if(a.includes('.')&&a.split('.')[1].length>=2)return;if(a.split('.')[0].length>=8&&!a.includes('.'))return;a+=k}
@@ -1843,7 +1918,7 @@ const A={
       const a=S.accounts.find(x=>x.id===t.accId);
       if(a&&a.type!=='card'&&d.fromSms.bal!=null){a.opening=Math.round(((+a.opening||0)+d.fromSms.bal-balance(a))*100)/100;synced=' · balance synced'}
       if(a&&a.type==='card'&&d.fromSms.lim!=null&&+a.limit){a.opening=Math.round(((+a.opening||0)+(+a.limit-d.fromSms.lim)-balance(a))*100)/100;synced=' · card synced'}}
-    S.lastAccId=t.accId;save();document.body.classList.remove('sheet-open');draft=null;render();
+    S.lastAccId=t.accId;window._lastSaved=t;save();document.body.classList.remove('sheet-open');draft=null;render();
     sfx(t.type==='income'?'income':t.type==='transfer'?'transfer':cat(t.catId).fixed?'bill':'pay');
     if(synced){toast(`Saved${synced}`);return}
     if(t.type==='expense'){const c=cat(t.catId),b=budgetFor(c,t.date.slice(0,7)),after=before+amount;
@@ -1866,6 +1941,35 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  async scan(){
+    if(draft)A.close();
+    openSheet(scanSheetHTML());$('#sheet').classList.add('full','scanfull');
+    try{
+      if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code'))scan.detector=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+      if(!scan.detector)await loadJsQR();
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
+      scan.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+      const v=$('#scanvid');if(!v){stopScan();return}v.srcObject=scan.stream;await v.play();
+      const tick=async()=>{if(!scan.stream)return;if(!scan.busy&&v.readyState>=2){scan.busy=true;const r=await decodeFrom(v,v.videoWidth,v.videoHeight);scan.busy=false;if(r&&gotQR(r))return}scan.raf=requestAnimationFrame(tick)};tick();
+    }catch(e){const m=$('#scanmsg');if(m)m.innerHTML=e.name==='NotAllowedError'?'Camera permission was denied. Allow camera for this app in iPhone Settings → Safari → Camera, or tap <b>Gallery</b> to pick a QR screenshot.':'Camera not available here. Tap <b>Gallery</b> to pick a QR screenshot.'}
+  },
+  scanClose(){stopScan();$('#sheet').classList.remove('scanfull');A.close()},
+  scanUpload(){const f=$('#scanfile');if(f)f.click()},
+  async scanFile(inp){const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+    try{await loadJsQR();const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const r=await decodeFrom(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(img.src);
+      if(!r){const m=$('#scanmsg');if(m)m.textContent='No QR code found in that image';sfx('warn');return}gotQR(r)}catch(e){toast('Could not read that image','danger')}},
+  payApp(k){draft.payApp=k;prefs.upiApp=k;savePrefs();sfx('select');renderAdd()},
+  saveAndPay(){
+    const d=draft;if(!d||!d.upi)return;const u=d.upi,app=d.payApp||'any',appName=(UPI_APPS.find(a=>a[0]===app)||UPI_APPS[4])[1];
+    const before=window._lastSaved;A.saveTx();const t=window._lastSaved;if(!t||t===before)return;
+    window._pendingPay={id:t.id,name:u.pn||u.pa,app:appName,at:Date.now()};
+    const link=upiLink(u,t.amount,app);
+    setTimeout(()=>{let left=false;const onHide=()=>{left=true};document.addEventListener('visibilitychange',onHide,{once:true});
+      location.href=link;
+      setTimeout(()=>{document.removeEventListener('visibilitychange',onHide);if(!left&&!document.hidden){toast(`${appName} didn’t open — is it installed? Try another app`,'warn');askPaid()}},2200)},350);
+  },
+  paidYes(){A.close();sfx('pay');toast('Payment logged ✓')},
+  paidNo(id){S.txns=S.txns.filter(t=>t.id!==id);save();A.close();render();sfx('delete');toast('Entry removed')},
   catq(v){ui.catq=v;const el=$('#catpick');if(el)el.innerHTML=catListHTML()},
   view(v){draft.view=v;if(v==='cat'){ui.catq='';ui.ncOpen=null}renderAdd()},
   ncOpen(mode){ui.ncOpen=mode;ui.nc={name:'',fixed:false,touched:false};ncRefresh(mode);setTimeout(()=>{const i=$('#ncname');if(i){i.focus();i.scrollIntoView({block:'center'})}},60)},
@@ -2113,6 +2217,7 @@ if(lockOn())showLock();
 render();if(!locked)handleURL();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
+  if(window._pendingPay&&Date.now()-window._pendingPay.at>1500&&!locked){setTimeout(askPaid,400);return}
   if(cloudUser&&Date.now()-hiddenAt>30000)syncWithCloud(false);
   if(lockOn()&&!locked&&Date.now()-hiddenAt>60000){A.close();showLock();return}
   if(!locked&&!document.body.classList.contains('sheet-open')){if(ui.ym>curYM())ui.ym=curYM();render()}});
