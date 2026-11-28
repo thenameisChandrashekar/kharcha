@@ -84,7 +84,7 @@ body.no-tabs #tabbar{display:none}
 #tabbar #fab{flex:none;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;font-size:34px;font-weight:300;line-height:1;display:grid;place-items:center;margin:-22px 6px 0;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* sheet */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:520px;margin:0 auto;max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:520px;margin:0 auto;max-height:94vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
 .sheet-open #scrim{opacity:1;pointer-events:auto}
 .sheet-open #sheet{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sheet-open{overflow:hidden}
@@ -285,8 +285,7 @@ svg.vz{display:block;width:100%;height:auto}
 .txt{width:100%;border-collapse:collapse;font-size:12.5px}.txt th{text-align:left;color:#666;font-weight:600;border-bottom:2px solid #ddd;padding:6px 4px}
 .txt td{padding:5px 4px;border-bottom:1px solid #eee}.txt .pos{color:#16a34a}
 .kic{display:inline-grid;place-items:center;flex:none;border-radius:30%;position:relative;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35);vertical-align:middle}
-.kic::before{content:"";position:absolute;left:-20%;top:-60%;width:140%;height:100%;background:radial-gradient(ellipse at center,rgba(255,255,255,.38),transparent 65%)}
-.kic svg{position:relative;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.kic svg{display:block;overflow:visible}
 .ic{display:inline-grid;place-items:center;flex:none}
 .chip .kic{margin:-3px 2px -3px -4px}
 .legend .kic,.bva-h .kic,.txt .kic{margin-right:4px}
@@ -318,7 +317,7 @@ svg.vz{display:block;width:100%;height:auto}
 .catsearch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:0 12px;box-shadow:var(--shadow);margin-bottom:8px}
 .catsearch input{flex:1;border:0;background:none;outline:none;padding:11px 0;font-size:16px;color:var(--text)}
 .catsearch button{color:var(--sub);font-size:15px;padding:4px}
-.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:238px;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch;border-radius:12px}
+.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:238px;overflow-y:auto;padding:2px;border-radius:12px}
 .ctile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);border:2px solid transparent;min-width:0}
 .ctile span{font-size:11.5px;font-weight:500;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ctile small{font-size:10.5px;color:var(--sub);white-space:nowrap}.ctile small.over{color:var(--danger)}
@@ -359,7 +358,7 @@ svg.vz{display:block;width:100%;height:auto}
 .smsbanner.mini{padding:6px 10px;font-size:13px;margin:0;flex:none}
 .delx{color:var(--danger)!important;font-weight:500!important}
 .addwrap .catsearch{margin:0;flex:none}
-.pklist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding-bottom:6px}
+.pklist{flex:1;min-height:0;overflow-y:auto;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding-bottom:6px}
 .pklist.static{overflow:visible;flex:none}
 .pklab{position:sticky;top:0;z-index:1;background:var(--card);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--sub);padding:12px 16px 6px}
 .pkrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px 16px;text-align:left;min-height:56px}
@@ -379,6 +378,11 @@ svg.vz{display:block;width:100%;height:auto}
 .thbtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .banner .avbtn{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .themeseg{grid-template-columns:repeat(3,1fr)}
+.newcat{margin:8px 10px 6px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--blue) 7%,var(--card));border:1.5px solid color-mix(in srgb,var(--blue) 30%,transparent)}
+.nc-row{display:flex;align-items:center;gap:10px}
+.nc-row input{flex:1;min-width:0;border:0;border-radius:10px;background:var(--card);color:var(--text);padding:12px;font-size:16px;outline:none;box-shadow:var(--shadow)}
+.nc-seg{grid-template-columns:1fr 1fr;margin:10px 0}.nc-seg button{font-size:13.5px}
+.nc-btns{display:flex;gap:8px}.nc-btns .btn{margin:0!important;padding:11px}
 .paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
@@ -474,7 +478,7 @@ const ICONS={
   swap:{g:['#74c0fc','#1c7ed6'],d:'M4 8.5h14l-3.5-3.5M20 15.5H6l3.5 3.5'},
   grid:{g:['#868e96','#5c636a'],d:'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'},
 };
-const ICON_RULES=[[/milk|dairy/i,'milk'],[/vegetable|fruit|sabzi/i,'leaf'],[/newspaper|magazine/i,'news'],[/dth|cable|tata ?play/i,'tv'],[/pooja|puja|festival|diwali|temple/i,'diya'],[/wedding|marriage|function/i,'rings'],[/laundry|dry clean|iron/i,'laundry'],[/electronic|gadget|laptop/i,'laptop'],[/shoe|footwear|chappal/i,'shoe'],[/book|stationery/i,'book'],[/music/i,'music'],[/game|hobby/i,'game'],[/hotel|stay/i,'bed'],[/toll|parking|fastag/i,'road'],[/medicine|pharma|tablet/i,'pill'],[/lab|test/i,'flask'],[/baby|diaper/i,'bottle'],[/parent|family|home support/i,'family'],[/lent|lend|borrow/i,'coins'],[/bank charge|fee/i,'receipt'],[/rent|house|pg|hostel/i,'home'],[/electric|power|bescom|bill|utilit/i,'bolt'],[/water/i,'drop'],[/wifi|internet|broadband/i,'wifi'],[/mobile|recharge|phone/i,'phone'],[/gas|lpg|cylinder/i,'gas'],
+const ICON_RULES=[[/tailor|stitch|alteration|boutique/i,'shirt'],[/\bcar\b|bike|scooter|vehicle|car wash|puncture/i,'car'],[/barber|haircut|parlour|parlor|spa\b/i,'sparkle'],[/plant|garden|nursery/i,'leaf'],[/courier|parcel|post\b/i,'bag'],[/chai|tea\b|juice/i,'coffee'],[/bread|bakery|sweets|mithai/i,'food'],[/rapido|bike taxi/i,'car'],[/swiggy instamart|zepto|blinkit|bigbasket|dmart/i,'cart'],[/doctor|clinic|dentist|hospital/i,'heart'],[/salary|stipend/i,'wallet'],[/emi\b/i,'bank'],[/milk|dairy/i,'milk'],[/vegetable|fruit|sabzi/i,'leaf'],[/newspaper|magazine/i,'news'],[/dth|cable|tata ?play/i,'tv'],[/pooja|puja|festival|diwali|temple/i,'diya'],[/wedding|marriage|function/i,'rings'],[/laundry|dry clean|iron/i,'laundry'],[/electronic|gadget|laptop/i,'laptop'],[/shoe|footwear|chappal/i,'shoe'],[/book|stationery/i,'book'],[/music/i,'music'],[/game|hobby/i,'game'],[/hotel|stay/i,'bed'],[/toll|parking|fastag/i,'road'],[/medicine|pharma|tablet/i,'pill'],[/lab|test/i,'flask'],[/baby|diaper/i,'bottle'],[/parent|family|home support/i,'family'],[/lent|lend|borrow/i,'coins'],[/bank charge|fee/i,'receipt'],[/rent|house|pg|hostel/i,'home'],[/electric|power|bescom|bill|utilit/i,'bolt'],[/water/i,'drop'],[/wifi|internet|broadband/i,'wifi'],[/mobile|recharge|phone/i,'phone'],[/gas|lpg|cylinder/i,'gas'],
   [/subscri|netflix|ott|spotify|prime/i,'play'],[/emi|loan/i,'bank'],[/insur/i,'shield'],[/school|fee|tuition|college|educat/i,'cap'],[/maid|help|cook|driver/i,'user'],[/mainten|repair|society/i,'wrench'],
   [/grocer|kirana|vegetable/i,'cart'],[/food|dining|restaurant|swiggy|zomato|lunch|dinner/i,'food'],[/coffee|snack|tea|cafe/i,'coffee'],[/travel|cab|auto|uber|ola|taxi/i,'car'],[/fuel|petrol|diesel/i,'fuel'],
   [/metro|bus|train/i,'train'],[/trip|flight|holiday|vacation/i,'plane'],[/shop/i,'bag'],[/cloth|apparel|fashion/i,'shirt'],[/entertain|movie|cinema|ticket/i,'ticket'],[/health|medic|doctor|pharma/i,'heart'],
@@ -482,7 +486,7 @@ const ICON_RULES=[[/milk|dairy/i,'milk'],[/vegetable|fruit|sabzi/i,'leaf'],[/new
   [/donat|charity/i,'handheart'],[/party|drink|bar/i,'glass'],[/tax/i,'doc']];
 const guessIcon=name=>{for(const[r,k]of ICON_RULES)if(r.test(name))return k;return'grid'};
 function kIcon(key,size=36){const I=ICONS[key]||ICONS.grid;
-  return`<span class="kic" style="width:${size}px;height:${size}px;background:linear-gradient(140deg,${I.g[0]},${I.g[1]})"><svg viewBox="0 0 24 24" width="${Math.round(size*.6)}" height="${Math.round(size*.6)}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I.d}"/></svg></span>`}
+  return`<span class="kic" style="width:${size}px;height:${size}px;background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),linear-gradient(140deg,${I.g[0]},${I.g[1]})"><svg viewBox="0 0 24 24" width="${Math.round(size*.6)}" height="${Math.round(size*.6)}" aria-hidden="true"><path d="${I.d}" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}
 function catIco(c,size=36){if(c&&c.icon&&ICONS[c.icon])return kIcon(c.icon,size);
   return`<span class="ic" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.53)}px">${esc((c&&c.emoji)||'🏷️')}</span>`}
 const catMini=c=>catIco(c,20);
@@ -671,7 +675,7 @@ function catListHTML(){
       +(lib.length?`<div class="pklab">From Kharcha catalogue</div>${lib.map(([k,n,f])=>`<button class="pkrow" onclick="A.quickStd('${esc(n)}')">${kIcon(k,40)}<span class="rt"><b>${esc(n)}</b><small>${f?'Monthly bill':'Daily spending'} · tap to add</small></span><span class="addtag">Add</span></button>`).join('')}`:'');}
   const cut=isoDate(new Date(Date.now()-60*864e5)),n={};S.txns.forEach(t=>{if(t.type==='expense'&&t.date>=cut)n[t.catId]=(n[t.catId]||0)+1});
   const recent=S.categories.filter(c=>n[c.id]).sort((a,b)=>n[b.id]-n[a.id]).slice(0,5);
-  return(recent.length?`<div class="pklab">Recently used</div>${recent.map(c=>catRowHTML(c,ym)).join('')}`:'')
+  return newCatHTML('pick')+(recent.length?`<div class="pklab">Recently used</div>${recent.map(c=>catRowHTML(c,ym)).join('')}`:'')
     +`<div class="pklab">Daily spending</div>${S.categories.filter(c=>!c.fixed).map(c=>catRowHTML(c,ym)).join('')}`
     +`<div class="pklab">Monthly bills</div>${S.categories.filter(c=>c.fixed).map(c=>catRowHTML(c,ym)).join('')}`;
 }
@@ -691,13 +695,22 @@ function accPickerView(field){
   return`<div class="addwrap">${pickHead(title)}<div class="pklist">${groups||'<div class="empty">No accounts — add one in the Accounts tab.</div>'}</div></div>`;
 }
 
+/* ---------- create-your-own category form ---------- */
+function newCatHTML(mode){
+  if(ui.ncOpen!==mode)return`<button class="pkrow create" onclick="A.ncOpen('${mode}')"><span class="plus">＋</span><span class="rt"><b>Create a new category</b><small>Your own name, icon picked for you</small></span><span class="chev">›</span></button>`;
+  const nc=ui.nc||{name:'',fixed:false};
+  return`<div class="newcat"><div class="nc-row"><span id="ncprev">${kIcon(guessIcon(nc.name||''),44)}</span><input id="ncname" placeholder="Category name, e.g. Gym, Chai, Tailor" value="${esc(nc.name)}" oninput="A.ncName(this.value)" maxlength="30" autocomplete="off" enterkeyhint="done"></div>
+    <div class="seg nc-seg"><button id="ncD" class="${nc.fixed?'':'on'}" onclick="A.ncFixed('${mode}',false)">🛒 Daily spending</button><button id="ncM" class="${nc.fixed?'on':''}" onclick="A.ncFixed('${mode}',true)">📅 Monthly bill</button></div>
+    <div class="nc-btns"><button class="btn ghost" onclick="A.ncCancel('${mode}')">Cancel</button><button class="btn" onclick="A.ncCreate('${mode}')">${mode==='pick'?'Create & use':'Create'}</button></div></div>`;
+}
+function ncRefresh(mode){if(mode==='pick'){const e=$('#catpick');if(e)e.innerHTML=catListHTML()}else if(mode==='toggle')obRefresh();else{const e=$('#liblist');if(e)e.innerHTML=catalogRows('add',ui.libq||'')}}
 /* ---------- category catalogue (onboarding + Budget “Add”) ---------- */
 function catalogRows(mode,q){
   const ql=(q||'').trim().toLowerCase();
   const row=(k,n,f,g)=>{const got=!!hasCat(n);
     return`<button class="pkrow ${got?'on':''}" ${mode==='add'&&got?'disabled':''} onclick="${mode==='toggle'?`A.obToggle('${esc(n)}')`:`A.addStd('${k}','${esc(n)}',${f?1:0},'main')`}">${kIcon(k,40)}<span class="rt"><b>${esc(n)}</b><small>${f?'Monthly bill':'Daily spending'}</small></span><span class="chk ${got?'on':''}">${got?'✓':''}</span></button>`};
   const custom=S.categories.filter(c=>!STD_BY_NAME.has(stdKey(c.name))&&(!ql||c.name.toLowerCase().includes(ql)));
-  let html='';
+  let html=ql?'':newCatHTML(mode);
   if(ql&&!STD_BY_NAME.has(ql)&&!hasCat(q.trim()))html+=`<button class="pkrow create" onclick="A.catalogCreate('${mode}')"><span class="plus">＋</span><span class="rt"><b>Create “${esc(q.trim())}”</b><small>Your own category</small></span></button>`;
   if(custom.length)html+=`<div class="pklab">Your own</div>`+custom.map(c=>`<button class="pkrow on" ${mode==='add'?'disabled':''} onclick="${mode==='toggle'?`A.obRemove('${c.id}')`:''}">${catIco(c,40)}<span class="rt"><b>${esc(c.name)}</b><small>${c.fixed?'Monthly bill':'Daily spending'}</small></span><span class="chk on">✓</span></button>`).join('');
   CAT_GROUPS.forEach((g,gi)=>{const items=STD_CATS.filter(x=>x[3]===gi&&(!ql||x[1].toLowerCase().includes(ql)));if(items.length)html+=`<div class="pklab">${g}</div>`+items.map(x=>row(...x)).join('')});
@@ -1495,7 +1508,19 @@ const A={
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
   catq(v){ui.catq=v;const el=$('#catpick');if(el)el.innerHTML=catListHTML()},
-  view(v){draft.view=v;if(v==='cat')ui.catq='';renderAdd()},
+  view(v){draft.view=v;if(v==='cat'){ui.catq='';ui.ncOpen=null}renderAdd()},
+  ncOpen(mode){ui.ncOpen=mode;ui.nc={name:'',fixed:false,touched:false};ncRefresh(mode);setTimeout(()=>{const i=$('#ncname');if(i){i.focus();i.scrollIntoView({block:'center'})}},60)},
+  ncCancel(mode){ui.ncOpen=null;ncRefresh(mode)},
+  ncName(v){ui.nc.name=v;const pv=$('#ncprev');if(pv)pv.innerHTML=kIcon(guessIcon(v),44);
+    if(!ui.nc.touched){ui.nc.fixed=FIXED_RE.test(v);const d=$('#ncD'),m=$('#ncM');if(d&&m){d.classList.toggle('on',!ui.nc.fixed);m.classList.toggle('on',ui.nc.fixed)}}},
+  ncFixed(mode,f){ui.nc.fixed=f;ui.nc.touched=true;const d=$('#ncD'),m=$('#ncM');if(d&&m){d.classList.toggle('on',!f);m.classList.toggle('on',f)}},
+  ncCreate(mode){const raw=String((ui.nc&&ui.nc.name)||'').trim().replace(/\s+/g,' ');if(!raw)return toast('Type a name for the category','warn');
+    const nm=raw[0].toUpperCase()+raw.slice(1);let c=hasCat(nm);
+    if(!c){c={id:uid(),icon:guessIcon(nm),emoji:'',name:nm,budget:0,fixed:!!ui.nc.fixed};S.categories.push(c);save();sfx('save');toast(`Created “${nm}”`)}
+    else toast(`“${c.name}” already exists — selected it`);
+    ui.ncOpen=null;
+    if(mode==='pick'){draft.catId=c.id;draft.view='main';renderAdd()}
+    else{ncRefresh(mode);const e=$('#catEd');if(e){e.innerHTML=catEdLists();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()}}},
   pickAcc(f,id){draft[f]=id;if(f==='accId'&&draft.toAccId===id)draft.toAccId=null;draft.view='main';renderAdd()},
   quickStd(name){const x=STD_BY_NAME.get(stdKey(name));if(!x)return;let c=hasCat(x[1]);if(!c){c={id:uid(),icon:x[0],emoji:'',name:x[1],budget:0,fixed:!!x[2]};S.categories.push(c);save();sfx('save');toast(`Added “${x[1]}”`)}draft.catId=c.id;ui.catq='';draft.view='main';renderAdd()},
   setTheme(t){prefs.theme=t;savePrefs();applyTheme();render()},
