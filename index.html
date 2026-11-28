@@ -625,6 +625,11 @@ input.editing::placeholder{color:var(--sub);opacity:.42}
 .addwrap:has(.upibar) .amtd{font-size:38px}.addwrap:has(.upibar) .selrow{min-height:50px;padding:5px 12px}.addwrap:has(.upibar){gap:6px}
 @media (max-height:700px){.addwrap:has(.upibar) .fields.compact{display:none}}
 .upihint{flex:none;font-size:11.5px;color:var(--sub);padding:0 4px;margin-bottom:-2px}
+.paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.paytile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:20px;background:var(--glass);box-shadow:0 8px 24px rgba(4,38,28,.08),inset 0 0 0 1px var(--glass-b);border:2px solid transparent}
+.paytile.on{border-color:var(--brand)}.paytile b{font-size:15px}.paytile small{font-size:11.5px;color:var(--sub);margin-top:-4px}
+.papp{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 22px/1 ui-rounded,-apple-system,system-ui,sans-serif;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.15)}
+.viabar{flex:none;padding:8px 12px;border-radius:14px;font-size:13.5px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--text)}.viabar b{color:var(--brand-ink)}
 </style>
 </head>
 <body>
@@ -883,6 +888,25 @@ function art3d(name,w=160,h=120){const big=name==='welcome';
     return`<img src="${src}" alt="" style="width:${s}px;height:${s}px;left:${x}%;top:${y}%;transform:translate(-${x}%,0) rotate(${r}deg);animation-delay:${i*.6}s" decoding="async" draggable="false">`}).join('')}</div>`}
 
 const SCAN_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"/></svg>';
+
+/* ---------- Pay: pick an app → pay there → come back → Kharcha opens the entry ready to log ---------- */
+const PAY_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 7.5h18v11H3zM3 11h18M7 15h3"/><path d="M16 4.5l2.5 3"/></svg>';
+const PAY_APPS=[['gpay','GPay','gpay://',['#4285F4','#34A853']],['phonepe','PhonePe','phonepe://',['#7B3FE4','#5F259F']],['paytm','Paytm','paytmmp://',['#00BAF2','#012B72']],['bhim','BHIM','bhim://',['#F47B20','#13853E']]];
+function payAppTile(k,l,c){return`<span class="papp" style="background:linear-gradient(140deg,${c[0]},${c[1]})">${l.slice(0,1)}</span>`}
+function paySheetHTML(){
+  const last=prefs.payWith||'gpay';
+  return`<div class="grab"></div><div class="shead"><button onclick="A.close()">Cancel</button><b>How do you want to pay?</b><button></button></div>
+  <p class="sub" style="margin:0 4px 10px">The app opens — pay there as usual. When you come back, Kharcha is ready to log it.</p>
+  <div class="paygrid">${PAY_APPS.map(([k,l,,c])=>`<button class="paytile ${last===k?'on':''}" onclick="A.payWith('${k}')">${payAppTile(k,l,c)}<b>${l}</b><small>UPI</small></button>`).join('')}
+    <button class="paytile" onclick="A.payLog('cash')">${kIcon('wallet',46)}<b>Cash</b><small>just log</small></button>
+    <button class="paytile" onclick="A.payLog('card')">${kIcon('card',46)}<b>Card</b><small>just log</small></button></div>`;
+}
+function payAccFor(app){const id=(prefs.payAcc||{})[app];if(id&&S.accounts.some(a=>a.id===id))return id;
+  const t=app==='cash'?'cash':app==='card'?'card':'bank';const a=S.accounts.find(x=>x.type===t)||S.accounts[0];return a&&a.id}
+function resumePay(){const p=window._payFlow;if(!p)return;window._payFlow=null;
+  A.add({type:'expense',accId:payAccFor(p.app),note:'',viaApp:p.app,viaName:p.name});
+  toast(`Back from ${p.name} — enter the amount you paid`);}
+
 /* ---------- Scan & Pay (UPI QR) — payment always completes inside the user's own UPI app ---------- */
 /* UPI apps only accept payments that start inside the app itself, so Kharcha logs the expense and opens the app — the user scans/pays there */
 const UPI_APPS=[['gpay','GPay','gpay://'],['phonepe','PhonePe','phonepe://'],['paytm','Paytm','paytmmp://'],['bhim','BHIM','bhim://'],['none','Just log','']];
@@ -977,9 +1001,9 @@ function renderAdd(){
   }else if(d.type==='income')rows=accRow('accId','Received in');
   else rows=accRow('accId','From')+accRow('toAccId','To');
   sh.innerHTML=`<div class="addwrap">
-  <div class="shead compact"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit entry':'New entry'}</b>${d.id?`<button class="delx" onclick="A.delTx()">Delete</button>`:`<button onclick="A.scan()" aria-label="Scan UPI QR">${SCAN_SVG} Scan</button>`}</div>
+  <div class="shead compact"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit entry':'New entry'}</b>${d.id?`<button class="delx" onclick="A.delTx()">Delete</button>`:'<button></button>'}</div>
   <div class="seg">${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<button class="${d.type===k?'on':''}" onclick="A.type('${k}')">${l}</button>`).join('')}</div>
-  ${upiBarHTML(d)}
+  ${upiBarHTML(d)}${d.viaName?`<div class="viabar">✓ Paid with <b>${esc(d.viaName)}</b> — enter the amount and category</div>`:''}
   ${d.fromSms?`<div class="smsbanner mini">📩 From bank SMS${d.fromSms.bal!=null?` · balance syncs to ${inr(d.fromSms.bal)}`:''}</div>`:''}
   <div class="amtd ${d.amt?'':'zero'}" id="amtd">${amtHTML()}</div>
   <div class="selrows">${rows}</div>
@@ -1172,7 +1196,7 @@ function vHome(){
   const recent=[...S.txns].sort(sortTx).slice(0,5);
   return`
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
-    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.scan()">${SCAN_SVG} Scan & Pay</button></div>
+    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
     <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
@@ -1932,7 +1956,7 @@ const A={
       const a=S.accounts.find(x=>x.id===t.accId);
       if(a&&a.type!=='card'&&d.fromSms.bal!=null){a.opening=Math.round(((+a.opening||0)+d.fromSms.bal-balance(a))*100)/100;synced=' · balance synced'}
       if(a&&a.type==='card'&&d.fromSms.lim!=null&&+a.limit){a.opening=Math.round(((+a.opening||0)+(+a.limit-d.fromSms.lim)-balance(a))*100)/100;synced=' · card synced'}}
-    S.lastAccId=t.accId;window._lastSaved=t;save();document.body.classList.remove('sheet-open');draft=null;render();
+    S.lastAccId=t.accId;window._lastSaved=t;if(d.viaApp){prefs.payAcc=prefs.payAcc||{};prefs.payAcc[d.viaApp]=t.accId;savePrefs();if(!t.note){t.note='via '+d.viaName}}save();document.body.classList.remove('sheet-open');draft=null;render();
     sfx(t.type==='income'?'income':t.type==='transfer'?'transfer':cat(t.catId).fixed?'bill':'pay');
     if(synced){toast(`Saved${synced}`);return}
     if(t.type==='expense'){const c=cat(t.catId),b=budgetFor(c,t.date.slice(0,7)),after=before+amount;
@@ -1955,6 +1979,13 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  paySheet(){if(draft)A.close();openSheet(paySheetHTML())},
+  payWith(k){const a=PAY_APPS.find(x=>x[0]===k);if(!a)return;prefs.payWith=k;savePrefs();
+    window._payFlow={app:k,name:a[1],at:Date.now()};A.close();
+    let left=false;const onHide=()=>{left=true};document.addEventListener('visibilitychange',onHide,{once:true});
+    location.href=a[2];
+    setTimeout(()=>{document.removeEventListener('visibilitychange',onHide);if(!left&&!document.hidden){window._payFlow=null;toast(`${a[1]} didn’t open — is it installed?`,'warn')}},2500)},
+  payLog(k){A.close();setTimeout(()=>A.add({type:'expense',accId:payAccFor(k),viaApp:k,viaName:k==='cash'?'Cash':'Card'}),320)},
   async scan(){
     if(draft)A.close();
     openSheet(scanSheetHTML());$('#sheet').classList.add('full','scanfull');
@@ -2234,6 +2265,7 @@ if(lockOn())showLock();
 render();if(!locked)handleURL();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
+  if(window._payFlow&&Date.now()-window._payFlow.at>1500&&!locked){setTimeout(resumePay,350);return}
   if(window._pendingPay&&Date.now()-window._pendingPay.at>1500&&!locked){setTimeout(askPaid,400);return}
   if(cloudUser&&Date.now()-hiddenAt>30000)syncWithCloud(false);
   if(lockOn()&&!locked&&Date.now()-hiddenAt>60000){A.close();showLock();return}
