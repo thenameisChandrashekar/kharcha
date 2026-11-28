@@ -398,6 +398,31 @@ code.url{display:block;word-break:break-all;background:var(--chip);padding:10px 
 ol.howto{padding-left:20px;margin:6px 0;font-size:15px}
 ol.howto li{margin:6px 0}
 
+.pb2{display:block;width:100%;text-align:left;border-radius:20px;overflow:hidden;background:#fbf8ef;box-shadow:0 12px 28px rgba(30,20,60,.16),inset 0 0 0 1px rgba(0,0,0,.05)}
+.pb2.static{margin-bottom:4px}
+.pb2-cover{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(80% 120% at 100% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(135deg,var(--pbc),color-mix(in srgb,var(--pbc) 65%,#000));border-bottom:3px solid color-mix(in srgb,var(--pbc) 40%,#d4af37)}
+.pb2-logo{flex:none}.pb2-ttl{flex:1;min-width:0}.pb2-ttl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb2-ttl small{display:block;font-size:10px;letter-spacing:1.2px;opacity:.85;font-weight:700}
+.pb2-no{text-align:right}.pb2-no small{display:block;font-size:9.5px;letter-spacing:1.2px;opacity:.8;font-weight:700}.pb2-no b{font:700 12.5px/1.2 "Courier New",ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.pb2-page{position:relative;padding:8px 10px 10px;color:#2c3446;background:repeating-linear-gradient(to bottom,transparent 0 21px,rgba(40,70,140,.07) 21px 22px),linear-gradient(#fdfbf4,#f6f1e2)}
+.pb-wm{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-46%);color:color-mix(in srgb,var(--pbc) 55%,#9db4d6);opacity:.12;pointer-events:none}
+.pbt{position:relative;width:100%;border-collapse:collapse;table-layout:fixed;font:500 10.5px/1.25 "Courier New",ui-monospace,Menlo,monospace;letter-spacing:-.2px}
+.pbt th{font:700 8.5px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#5c667a;text-align:left;padding:4px 2px 5px;border-bottom:1.5px dashed #9aa3b4}
+.pbt td{padding:4px 2px;height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.pbt th:nth-child(1),.pbt td:nth-child(1){width:11%}.pbt th:nth-child(2),.pbt td:nth-child(2){width:31%}.pbt th:nth-child(3),.pbt td:nth-child(3),.pbt th:nth-child(4),.pbt td:nth-child(4){width:18%}.pbt th:nth-child(5),.pbt td:nth-child(5){width:22%}
+.pbt .n{text-align:right}.pbt .dr{color:#b42318}.pbt .cr{color:#127a3e}.pbt td:last-child{font-weight:700}
+.pbt tr.bf td{color:#5c667a;font-style:italic}.pbt .none{text-align:center;color:#8a93a3}
+.pb2-foot{position:relative;display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:7px;border-top:1.5px solid #9aa3b4}
+.pb2-foot span{font:700 9.5px/1 -apple-system,system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#5c667a}
+.pb2-foot b{font:800 17px/1 "Courier New",ui-monospace,Menlo,monospace;color:#1c2333}.pb2-foot b.neg{color:#b42318}
+.pb2-page.front{padding:14px}.kvgrid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.kv span{display:block;font:700 9px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:#6b7487}
+.kv b{display:block;font:700 13px/1.3 "Courier New",ui-monospace,Menlo,monospace;color:#1c2333;word-break:break-word}
+.pb-seal{position:absolute;right:12px;bottom:26px;width:82px;height:82px;color:#2f54c8;opacity:.55;transform:rotate(-12deg)}
+.pb-note{position:relative;font-size:11px;color:#6b7487;margin:14px 90px 0 0}
+.sheetpage{border-radius:18px;margin-bottom:12px;box-shadow:var(--shadow),inset 0 0 0 1px rgba(0,0,0,.05)}
+.pgno{position:relative;display:flex;justify-content:space-between;font:700 9.5px/1 -apple-system,system-ui,sans-serif;letter-spacing:1px;color:#6b7487;padding:2px 2px 6px}
+:root[data-theme="dark"] .pb2-page{filter:brightness(.92)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pb2-page{filter:brightness(.92)}}
 /* ===== Kharcha premium theme layer ===== */
 :root{--brand:#7c5cff;--brand2:#ff4fa3;--brandg:linear-gradient(135deg,#7c5cff 0%,#b44cff 55%,#ff4fa3 100%);--good:#22c55e;
   --bg:#f5f3fc;--card:rgba(255,255,255,.88);--chip:#eeebf8;--track:#e9e6f4;--key:rgba(255,255,255,.9);--text:#16131f;--sub:#7b7792;--sep:rgba(40,20,90,.08);
@@ -1056,18 +1081,65 @@ function cardVisual(a){
   ${lim?`<div class="vc-under"><div class="bar"><i class="${tone(p/.9)}" style="width:${Math.min(Math.max(p,0),1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% of ${inr(lim)} limit used</span><span>${inr(lim-b)} available</span></div></div>`:''}
   ${b>0?`<button class="paybtn" onclick="A.payCard('${a.id}')">Pay bill ${inr(b)}</button>`:''}`;
 }
+/* ---------- bank passbook (clean, printed-page style) ---------- */
+const pbDate=(ds,full)=>{const[y,m,d]=ds.split('-');return full?`${d}/${m}/${y}`:`${d}/${m}`};
+const pbAmt=n=>{const v=Math.round(n*100)/100;return v.toLocaleString('en-IN',Number.isInteger(v)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})};
+const maskAc=a=>a.last4?`XXXXXXX${a.last4}`:'XXXXXXXXXXX';
+/* every entry for this account in date order with running balance (like a printed passbook) */
+function passbookEntries(a){
+  const list=S.txns.filter(t=>t.accId===a.id||t.toAccId===a.id).slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.ts||0)-(y.ts||0));
+  let bal=+a.opening||0;
+  return list.map(t=>{
+    const inn=t.type==='income'||(t.type==='transfer'&&t.toAccId===a.id);
+    const part=(t.type==='expense'?`UPI/${t.note||cat(t.catId).name}`:t.type==='income'?`BY ${t.note||'DEPOSIT'}`:inn?`TRF FROM ${acc(t.accId).name}`:`TRF TO ${acc(t.toAccId).name}${t.note?' / '+t.note:''}`).toUpperCase();
+    bal+=inn?t.amount:-t.amount;
+    return{t,date:t.date,part,dr:inn?0:t.amount,cr:inn?t.amount:0,bal};
+  });
+}
+const PB_WM=`<svg class="pb-wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="50" y="64" font-size="40" font-weight="800" text-anchor="middle" fill="currentColor" font-family="ui-rounded,-apple-system,system-ui,sans-serif">₹</text></svg>`;
+function pbTable(rows,bf,bfDate){
+  return`<table class="pbt"><thead><tr><th>Date</th><th>Particulars</th><th class="n">Withdr.</th><th class="n">Deposit</th><th class="n">Balance</th></tr></thead><tbody>
+    ${bf!=null?`<tr class="bf"><td>${bfDate?pbDate(bfDate):''}</td><td>B/F</td><td></td><td></td><td class="n">${pbAmt(bf)}</td></tr>`:''}
+    ${rows.map(e=>`<tr><td>${pbDate(e.date)}</td><td class="pt">${esc(e.part)}</td><td class="n dr">${e.dr?pbAmt(e.dr):''}</td><td class="n cr">${e.cr?pbAmt(e.cr):''}</td><td class="n">${pbAmt(e.bal)}${e.bal<0?' DR':''}</td></tr>`).join('')}
+    ${rows.length?'':'<tr><td colspan="5" class="none">— No entries yet —</td></tr>'}</tbody></table>`;
+}
 function passbookVisual(a){
-  const b=balance(a),col=BOOK_THEMES[(a.color??0)%BOOK_THEMES.length];
-  const rows=accTx(a,3).map(t=>{const out=t.type==='expense'||(t.type==='transfer'&&t.accId===a.id);
-    const part=t.note||(t.type==='expense'?cat(t.catId).name:t.type==='income'?'Deposit':out?'To '+acc(t.toAccId).name:'From '+acc(t.accId).name);
-    return`<tr><td>${ddmm(t.date)}</td><td>${esc(part)}</td><td class="${out?'dr':'cr'}">${out?'Dr':'Cr'} ${inr(t.amount).replace('₹','')}</td></tr>`}).join('');
-  return`<button class="passbook" onclick="A.editAcc('${a.id}')">
-    <div class="pb-spine" style="background-color:${col}"></div>
-    <div class="pb-page">
-      <div class="pb-head" style="color:${col}"><b>${esc(a.name)}</b><span>SAVINGS A/C ${a.last4?'••'+esc(a.last4):''}</span></div>
-      <table class="pb-rows">${rows||'<tr><td colspan="3" style="opacity:.6">No entries yet</td></tr>'}</table>
-      <div class="pb-bal"><span>BALANCE</span><b style="${b<0?'color:#b91c1c':''}">${inr(b)}</b></div>
+  const col=BOOK_THEMES[(a.color??0)%BOOK_THEMES.length],ents=passbookEntries(a),last=ents.slice(-4),b=balance(a);
+  const bf=last.length?(ents.length>last.length?ents[ents.length-last.length-1].bal:(+a.opening||0)):(+a.opening||0);
+  return`<button class="pb2" onclick="A.editAcc('${a.id}')" style="--pbc:${col}">
+    <div class="pb2-cover"><span class="pb2-logo">${kIcon('bank',34)}</span><div class="pb2-ttl"><b>${esc(a.name)}</b><small>${esc((a.acType||'Savings Bank Account').toUpperCase())}</small></div><div class="pb2-no"><small>A/C NO.</small><b>${maskAc(a)}</b></div></div>
+    <div class="pb2-page">${PB_WM}
+      ${pbTable(last,bf,last.length?last[0].date:null)}
+      <div class="pb2-foot"><span>Balance as on ${pbDate(today(),true)}</span><b class="${b<0?'neg':''}">₹ ${pbAmt(Math.abs(b))}${b<0?' DR':''}</b></div>
     </div></button>`;
+}
+function passbookSheet(id){
+  const a=S.accounts.find(x=>x.id===id);if(!a)return;
+  const col=BOOK_THEMES[(a.color??0)%BOOK_THEMES.length],ents=passbookEntries(a),b=balance(a);
+  const holder=a.holder||(cloudUser&&cloudUser.displayName)||'Account holder';
+  const first=S.txns.filter(t=>t.accId===a.id||t.toAccId===a.id).map(t=>t.date).sort()[0];
+  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  // one printed page per month
+  const months=[...new Set(ents.map(e=>e.date.slice(0,7)))];let open=+a.opening||0;
+  const pages=months.map((ym,i)=>{const rows=ents.filter(e=>e.date.slice(0,7)===ym);const bf=open;open=rows[rows.length-1].bal;
+    return`<div class="pb2-page sheetpage">${PB_WM}<div class="pgno"><span>${ymLabel(ym).toUpperCase()}</span><span>PAGE ${i+1}</span></div>${pbTable(rows,bf,rows[0].date)}
+      <div class="pb2-foot"><span>Carried forward</span><b>₹ ${pbAmt(Math.abs(open))}${open<0?' DR':''}</b></div></div>`}).reverse().join('');
+  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.close()">Close</button><b>Passbook</b><button onclick="accSheet('${id}')">Edit</button></div>
+  <div class="pb2 static" style="--pbc:${col}">
+    <div class="pb2-cover"><span class="pb2-logo">${kIcon('bank',38)}</span><div class="pb2-ttl"><b>${esc(a.name)}</b><small>${esc((a.acType||'Savings Bank Account').toUpperCase())}</small></div><div class="pb2-no"><small>BALANCE</small><b>₹ ${pbAmt(b)}</b></div></div>
+    <div class="pb2-page front">${PB_WM}
+      <div class="kvgrid">
+        ${kv('Customer name',esc(holder))}${kv('Account no.',maskAc(a))}
+        ${kv('Account type',esc(a.acType||'Savings Bank Account'))}${kv('IFSC',esc(a.ifsc||'—'))}
+        ${kv('Branch',esc(a.branch||'—'))}${kv('First entry',first?pbDate(first,true):'—')}
+        ${kv('Opening balance','₹ '+pbAmt(+a.opening||0))}${kv('Entries',String(ents.length))}
+      </div>
+      <svg class="pb-seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="1.5"/><defs><path id="sealp" d="M50 50 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs><text font-size="9.5" font-weight="700" fill="currentColor" letter-spacing="2"><textPath href="#sealp">KHARCHA • PERSONAL PASSBOOK •</textPath></text><text x="50" y="47" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor">${esc(a.last4||'A/C')}</text><text x="50" y="59" font-size="7.5" text-anchor="middle" fill="currentColor">${pbDate(today(),true)}</text></svg>
+      <p class="pb-note">Your own record from Kharcha — not issued by your bank. Add IFSC & branch in Edit.</p>
+    </div>
+  </div>
+  <div class="lab" style="margin-top:14px">Entries</div>
+  ${pages||'<div class="card empty">No entries yet</div>'}`);
 }
 /* ---------- Indian currency art (stylised, original — no real banknote imagery) ---------- */
 const NOTE_C={500:['#e3e3d6','#a9a892','#4f4e3a'],200:['#fcd89c','#f0a23c','#8a4600'],100:['#e1d8f4','#a28fd6','#463482'],50:['#cdeff4','#62c2d3','#17646f'],20:['#e9efb6','#b7c457','#525f16'],10:['#f5cda5','#d98547','#66300f']};
@@ -1419,6 +1491,10 @@ function accEdCard(a){
   return`<div class="form" style="margin-bottom:10px" id="ae-${a.id}">
   <label><span>Name</span><input value="${esc(a.name)}" onchange="A.setAcc('${a.id}','name',this.value)"></label>
   <label><span>Type</span><select onchange="A.setAcc('${a.id}','type',this.value,true)">${Object.entries(ACC_TYPE).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${a.type==='bank'?`<label><span>Account holder</span><input placeholder="Name as in passbook" value="${esc(a.holder||'')}" onchange="A.setAcc('${a.id}','holder',this.value)"></label>
+  <label><span>Account type</span><select onchange="A.setAcc('${a.id}','acType',this.value)">${['Savings Bank Account','Salary Account','Current Account','NRE / NRO Account'].map(t=>`<option ${ (a.acType||'Savings Bank Account')===t?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label><span>IFSC</span><input placeholder="e.g. HDFC0001234" value="${esc(a.ifsc||'')}" autocapitalize="characters" onchange="A.setAcc('${a.id}','ifsc',this.value)"></label>
+  <label><span>Branch</span><input placeholder="e.g. Koramangala" value="${esc(a.branch||'')}" onchange="A.setAcc('${a.id}','branch',this.value)"></label>`:''}
   ${a.type==='bank'||a.type==='card'?`<label><span>Last 4 digits</span><input inputmode="numeric" maxlength="4" placeholder="for bank SMS" value="${esc(a.last4||'')}" onchange="A.setAcc('${a.id}','last4',this.value)"></label>`:''}
   ${(a.type==='bank'||a.type==='card')&&S.setup?`<label><span>Colour</span><span class="swatches">${(a.type==='card'?CARD_THEMES.map(([x,y])=>`linear-gradient(135deg,${x},${y})`):BOOK_THEMES).map((bg,i)=>`<button class="sw ${(a.color??0)===i?'on':''}" style="background:${bg}" onclick="A.setAcc('${a.id}','color',${i},true)" aria-label="Colour ${i+1}"></button>`).join('')}</span></label>`:''}
   ${a.type==='savings'||a.type==='invest'?`<label><span>Kind</span><input placeholder="${a.type==='savings'?'e.g. FD, RD, Emergency fund':'e.g. Mutual funds, Stocks, PPF, Gold'}" value="${esc(a.kind||'')}" onchange="A.setAcc('${a.id}','kind',this.value)"></label>`:''}
@@ -1740,6 +1816,7 @@ const A={
     else if(k==='type')a.type=v;
     else if(k==='color')a.color=+v;
     else if(k==='kind')a.kind=String(v).trim().slice(0,24);
+    else if(['holder','ifsc','branch','acType'].includes(k))a[k]=k==='ifsc'?String(v).trim().toUpperCase().slice(0,11):String(v).trim().slice(0,40);
     else if(k==='value')a.value=String(v).trim()===''?null:Math.round((+String(v).replace(/[^\d.\-]/g,'')||0)*100)/100;
     else if(k==='last4')a.last4=String(v).replace(/\D/g,'').slice(-4);
     else if(k==='dueDay')a.dueDay=Math.min(31,Math.max(1,parseInt(v)||5));
@@ -1750,7 +1827,7 @@ const A={
     const a={id:uid(),name:ACC_NEW[type]+(n?' '+(n+1):''),type,opening:0,color:n};
     if(type==='card'){a.limit=0;a.dueDay=5}
     S.accounts.push(a);save();render();accSheet(a.id)},
-  editAcc:id=>{if(draft){A.close()}const a=S.accounts.find(x=>x.id===id);if(a&&a.type==='savings')savingsSheet(id);else accSheet(id)},
+  editAcc:id=>{if(draft){A.close()}const a=S.accounts.find(x=>x.id===id);if(a&&a.type==='savings')savingsSheet(id);else if(a&&a.type==='bank'&&S.setup)passbookSheet(id);else accSheet(id)},
   setActual(id,v){const a=S.accounts.find(x=>x.id===id);const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(!a||isNaN(n))return;
     a.opening=Math.round(((+a.opening||0)+(n-balance(a)))*100)/100;save();render();accSheet(id);toast(`${a.name} set to ${inr(n)}`)},
   delAcc(id,inline){if(S.accounts.length<=1)return toast('Keep at least one account');
