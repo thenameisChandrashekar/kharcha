@@ -1,5 +1,5 @@
 // Offline support: network first, fall back to cache. Only the app's own files and the Firebase SDK are cached.
-const CACHE = 'kharcha-v9';
+const CACHE = 'kharcha-v10';
 const FILES = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
