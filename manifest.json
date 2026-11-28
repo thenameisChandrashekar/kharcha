@@ -1,8 +1,8 @@
 {
-  "name": "Kharcha \u2014 Budget & Expenses",
+  "name": "Kharcha — Budget & Expense Tracker",
   "short_name": "Kharcha",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/kharcha/?source=app",
+  "scope": "/kharcha/",
   "display": "standalone",
   "background_color": "#03231A",
   "theme_color": "#04261C",
@@ -10,12 +10,84 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/kharcha/",
+  "description": "Plan your monthly budget, log every UPI, cash and card payment in seconds, track bills, savings and investments — private, no ads.",
+  "orientation": "portrait",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": [
+    "finance",
+    "productivity",
+    "lifestyle"
+  ],
+  "shortcuts": [
+    {
+      "name": "Add expense",
+      "short_name": "Add",
+      "url": "/kharcha/?add=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Pay",
+      "short_name": "Pay",
+      "url": "/kharcha/?pay=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store-screenshot-1-home.png",
+      "sizes": "1179x2358",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home"
+    },
+    {
+      "src": "store-screenshot-2-add-expense.png",
+      "sizes": "1179x2358",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Add expense"
+    },
+    {
+      "src": "store-screenshot-3-accounts.png",
+      "sizes": "1179x2358",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Accounts"
+    }
+  ],
+  "prefer_related_applications": false
 }

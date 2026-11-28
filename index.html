@@ -630,6 +630,15 @@ input.editing::placeholder{color:var(--sub);opacity:.42}
 .paytile.on{border-color:var(--brand)}.paytile b{font-size:15px}.paytile small{font-size:11.5px;color:var(--sub);margin-top:-4px}
 .papp{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 22px/1 ui-rounded,-apple-system,system-ui,sans-serif;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.15)}
 .viabar{flex:none;padding:8px 12px;border-radius:14px;font-size:13.5px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--text)}.viabar b{color:var(--brand-ink)}
+.probadge{display:inline-block;margin-left:8px;vertical-align:8px;font:800 10.5px/1 -apple-system,system-ui,sans-serif;letter-spacing:1px;padding:4px 7px;border-radius:99px;color:#3b2a00;background:radial-gradient(70% 70% at 35% 28%,#FFF3C4,#F4C542 55%,#D99A12)}
+.probadge.trial{background:rgba(255,255,255,.18);color:#fff}
+.procard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:22px;margin-top:14px;color:#fff;background:radial-gradient(60% 90% at 100% 0%,rgba(244,197,66,.45),transparent 60%),linear-gradient(140deg,#0B5A3E,#04261C);box-shadow:0 12px 28px rgba(4,38,28,.3)}
+.procard b{font-size:16px}.procard small{color:rgba(255,255,255,.8)!important}.procard .chev{color:#fff}
+.prohero{text-align:center;margin-bottom:12px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.plan{position:relative;padding:14px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-b);border:2px solid transparent;text-align:left}
+.plan.on{border-color:var(--brand)}.plan b{display:block;font-size:15px}.plan span{display:block;font-size:14px;color:var(--sub);margin-top:2px}
+.plan i{position:absolute;top:-9px;right:10px;font:800 10.5px/1 -apple-system,system-ui,sans-serif;font-style:normal;padding:4px 8px;border-radius:99px;background:var(--gold);color:#3b2a00}
 </style>
 </head>
 <body>
@@ -889,9 +898,38 @@ function art3d(name,w=160,h=120){const big=name==='welcome';
 
 const SCAN_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"/></svg>';
 
+/* ---------- Kharcha Pro: free trial + Google Play Billing (Digital Goods API inside the Android app) ---------- */
+const PRO_SKUS={monthly:'kharcha_pro_monthly',yearly:'kharcha_pro_yearly'};
+const PRO_PRICE={monthly:'₹49 / month',yearly:'₹399 / year'};
+const TRIAL_DAYS=14;
+const PRO_FEATURES=[['cloud','Cloud backup & sync','Restore everything on a new phone'],['chart','Analytics & PDF reports','Any date range, download & share'],['bell','Bill reminders','Calendar alerts before due dates'],['sparkle','Custom icons & emoji','Personalise every category'],['lock','Savings lock','Lock savings so you can’t overspend']];
+const isAndroid=()=>/Android/i.test(navigator.userAgent);
+const trialLeft=()=>Math.max(0,Math.ceil((S.trialStart+TRIAL_DAYS*864e5-Date.now())/864e5));
+const isPro=()=>!!prefs.pro||trialLeft()>0;
+let _dgs=null;
+async function billing(){if(_dgs)return _dgs;if(!('getDigitalGoodsService' in window))return null;try{_dgs=await window.getDigitalGoodsService('https://play.google.com/billing');return _dgs}catch(e){return null}}
+async function refreshPro(){const s=await billing();if(!s)return;try{const p=await s.listPurchases();const on=p.some(x=>Object.values(PRO_SKUS).includes(x.itemId));if(on!==!!prefs.pro){prefs.pro=on;savePrefs();render()}}catch(e){}}
+async function storePrices(){const s=await billing();if(!s)return null;try{const d=await s.getDetails(Object.values(PRO_SKUS));const o={};d.forEach(x=>{o[x.itemId]=new Intl.NumberFormat('en-IN',{style:'currency',currency:x.price.currency,maximumFractionDigits:0}).format(+x.price.value)});return o}catch(e){return null}}
+function needPro(feature){if(isPro())return true;proSheet(feature);return false}
+function proBadge(){return isPro()?(prefs.pro?'<span class="probadge">PRO</span>':`<span class="probadge trial">TRIAL · ${trialLeft()}d</span>`):''}
+async function proSheet(feature){
+  const inApp=!!(await billing()),prices=inApp?await storePrices():null,sel=ui.proPlan||'yearly';
+  const price=k=>prices&&prices[PRO_SKUS[k]]?prices[PRO_SKUS[k]]+(k==='yearly'?' / year':' / month'):PRO_PRICE[k];
+  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.close()">Close</button><b>Kharcha Pro</b><button></button></div>
+  <div class="prohero"><div class="art3d" style="width:120px;height:96px;margin:0 auto"><img src="i-gem.webp" style="width:70px;height:70px;left:50%;top:0;transform:translate(-50%,0)"><img src="i-coins.webp" style="width:42px;height:42px;left:4%;top:50%"><img src="i-sparkles.webp" style="width:30px;height:30px;left:92%;top:8%"></div>
+    <h2 style="justify-content:center;margin:6px 0 2px">${feature?esc(feature)+' is a Pro feature':'Unlock everything'}</h2>
+    <div class="sub">${prefs.pro?'You’re Pro — thank you! 💚':trialLeft()?`Your free trial has ${trialLeft()} day${trialLeft()>1?'s':''} left`:'Your free trial has ended'}</div></div>
+  <div class="list">${PRO_FEATURES.map(([k,t,d])=>`<div class="row">${kIcon(k==='cloud'?'swap':k==='bell'?'receipt':k==='lock'?'shield':k,38)}<span class="rt"><b>${t}</b><small>${d}</small></span><span class="tick">✓</span></div>`).join('')}</div>
+  ${prefs.pro?'':`<div class="plans">${['yearly','monthly'].map(k=>`<button class="plan ${sel===k?'on':''}" onclick="ui.proPlan='${k}';proSheet(${feature?`'${esc(feature)}'`:''})"><b>${k==='yearly'?'Yearly':'Monthly'}</b><span>${price(k)}</span>${k==='yearly'?'<i>Save 32%</i>':''}</button>`).join('')}</div>
+  ${inApp?`<button class="btn" style="margin-top:12px" onclick="A.buyPro('${sel}')">Continue — pay with UPI, card or Play balance</button><button class="btn ghost" onclick="A.restorePro()">Restore purchase</button>`
+    :`<div class="card" style="margin-top:12px;text-align:center"><b>Subscribe in the Kharcha app</b><div class="sub" style="margin-top:4px">Pro is purchased through the Google Play app (UPI, cards, Play balance).${isAndroid()?'':' iPhone App Store version coming soon.'}</div></div>`}
+  <p class="note" style="text-align:center">Auto-renews until cancelled. Manage or cancel anytime in Google Play → Payments & subscriptions.</p>`}`);
+}
+
 /* ---------- Pay: pick an app → pay there → come back → Kharcha opens the entry ready to log ---------- */
 const PAY_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 7.5h18v11H3zM3 11h18M7 15h3"/><path d="M16 4.5l2.5 3"/></svg>';
 const PAY_APPS=[['gpay','GPay','gpay://',['#4285F4','#34A853']],['phonepe','PhonePe','phonepe://',['#7B3FE4','#5F259F']],['paytm','Paytm','paytmmp://',['#00BAF2','#012B72']],['bhim','BHIM','bhim://',['#F47B20','#13853E']]];
+const ANDROID_PKG={gpay:'com.google.android.apps.nbu.paisa.user',phonepe:'com.phonepe.app',paytm:'net.one97.paytm',bhim:'in.org.npci.upiapp'};
 function payAppTile(k,l,c){return`<span class="papp" style="background:linear-gradient(140deg,${c[0]},${c[1]})">${l.slice(0,1)}</span>`}
 function paySheetHTML(){
   const last=prefs.payWith||'gpay';
@@ -1075,13 +1113,14 @@ function libraryHTML(fixed,ctx){
 /* ---------- state ---------- */
 const DEFAULT_CATS=[['home','Rent',1],['bolt','Electricity',1],['phone','Mobile recharge',1],['wifi','Internet & WiFi',1],['play','OTT subscriptions',1],['cart','Groceries'],['milk','Milk & dairy'],['food','Food delivery'],['food','Restaurants & dining'],['car','Cab & auto'],['fuel','Fuel'],['bag','Shopping'],['pill','Medicines & pharmacy'],['ticket','Movies & events'],['grid','Others']];
 const FIXED_RE=/rent|bill|utilit|emi|loan|insurance|subscription|sip|fees|maid|wifi|broadband|recharge/i;
-function fresh(){return{v:2,setup:false,income:0,
+function fresh(){return{v:2,setup:false,income:0,trialStart:Date.now(),
   categories:DEFAULT_CATS.map(([k,n,f])=>({id:uid(),icon:k,emoji:'',name:n,budget:0,fixed:!!f})),
   accounts:[{id:uid(),name:'Bank (UPI)',type:'bank',opening:0},{id:uid(),name:'Cash',type:'cash',opening:0},{id:uid(),name:'Credit Card',type:'card',opening:0,limit:0,dueDay:5}],
   txns:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.categories))S=fresh();
 /* v1 → v2: mark fixed monthly categories */
+if(!S.trialStart){S.trialStart=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.categories.forEach(c=>{if(!('icon' in c))c.icon=guessIcon(c.name)});
 if((S.v||1)<2){S.categories.forEach(c=>{if(c.fixed===undefined)c.fixed=FIXED_RE.test(c.name)});S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device','danger')}schedulePush()}
@@ -1196,7 +1235,7 @@ function vHome(){
   const recent=[...S.txns].sort(sortTx).slice(0,5);
   return`
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
-    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
+    <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1>${proBadge()}<div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
     <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
@@ -1770,7 +1809,7 @@ function accEdCard(a){
 function catsByUse(){const cut=isoDate(new Date(Date.now()-60*864e5)),n={};S.txns.forEach(t=>{if(t.type==='expense'&&t.date>=cut)n[t.catId]=(n[t.catId]||0)+1});return[...S.categories].sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))}
 const amtHTML=()=>`<span class="cur">₹</span>${draft.amt?esc(Number(draft.amt.split('.')[0]).toLocaleString('en-IN')+(draft.amt.includes('.')?'.'+draft.amt.split('.')[1]:'')):'0'}`;
 /* savings are locked against spending unless unlocked for a short window */
-const isLockedSav=a=>a&&a.type==='savings'&&!((a.unlockedUntil||0)>Date.now());
+const isLockedSav=a=>a&&a.type==='savings'&&isPro()&&!((a.unlockedUntil||0)>Date.now());
 const canPayFrom=a=>['bank','cash','card'].includes(a.type)||(a.type==='savings'&&!isLockedSav(a));
 function refreshSavings(id){if(document.body.classList.contains('sheet-open')&&$('#savSheet'))savingsSheet(id);else if(draft)renderAdd();render()}
 function savingsSources(a){
@@ -1878,7 +1917,8 @@ function accSheet(id){
 }
 function settingsBody(){
   const link=location.origin+location.pathname+'?add=1';
-  return`<div class="lab" style="margin-top:22px">Appearance</div>
+  return`<button class="procard" onclick="A.pro()"><span>${kIcon('sparkle',44)}</span><div class="rt"><b>${prefs.pro?'Kharcha Pro — active':'Kharcha Pro'}</b><small>${prefs.pro?'Thanks for supporting Kharcha':trialLeft()?`Free trial · ${trialLeft()} days left`:'Cloud backup, analytics, reminders & more'}</small></div><span class="chev">›</span></button>
+  <div class="lab" style="margin-top:22px">Appearance</div>
   <div class="seg themeseg">${[['system','📱 System'],['light','☀️ Light'],['dark','🌙 Dark']].map(([k,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${l}</button>`).join('')}</div>
   <div class="lab" style="margin-top:22px">Sounds</div>
   <button class="list soundrow" onclick="A.toggleSound()"><div class="row"><span class="ic">🔊</span><span class="rt"><b>Action sounds</b><small>Payment, bill, income, transfer, save, download and alert sounds — no click sounds</small></span><span class="sw-t ${prefs.sound!==false?'on':''}"><i></i></span></div></button>
@@ -1894,7 +1934,8 @@ function settingsBody(){
   <button class="btn ghost" onclick="A.exportData()">Export backup (.json)</button>
   <button class="btn ghost" onclick="$('#importer').click()">Restore from backup</button>
   <p class="note">${cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.'}</p>
-  <div style="margin-top:22px"><button class="btn red" onclick="A.reset()">Erase all data on this phone</button></div>
+  <div style="margin-top:22px"><button class="btn red" onclick="A.reset()">Erase all data on this phone</button><button class="btn red" onclick="A.deleteAccount()">Delete my account & all data</button></div>
+  <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--brand-ink)">Privacy policy</a> · <a href="privacy.html#terms" style="color:var(--brand-ink)">Terms</a> · <a href="privacy.html#delete" style="color:var(--brand-ink)">Data deletion</a></p>
   <p class="note" style="text-align:center;margin-bottom:12px">Kharcha · data stays on your phone${cloudUser?' and your Google account':''}</p>`;
 }
 function openSheet(html){const was=document.body.classList.contains('sheet-open');if(html!==undefined){$('#sheet').classList.remove('full');$('#sheet').innerHTML=html}$('#sheet').scrollTop=0;document.body.classList.add('sheet-open');if(!was)sfx('open')}
@@ -1909,12 +1950,12 @@ const A={
   search(v){ui.q=v;$('#txlist').innerHTML=txList()},
   filter(f){ui.f=f;render()},
   settings(){ui.tab='profile';render();scrollTo(0,0)},
-  analytics(){ui.tab='txns';ui.act='an';render();scrollTo(0,0)},
-  calendar(){const ics=buildICS();if(!ics)return toast('Set a due day on your monthly bills first (Budget → tap a bill)','warn');
+  analytics(){if(!needPro('Analytics & PDF reports'))return;ui.tab='txns';ui.act='an';render();scrollTo(0,0)},
+  calendar(){if(!needPro('Bill reminders'))return;const ics=buildICS();if(!ics)return toast('Set a due day on your monthly bills first (Budget → tap a bill)','warn');
     const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;if(!/iPhone|iPad|iPod/.test(navigator.userAgent))a.download='kharcha-bill-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     sfx('save');toast('Tap “Add All” to save the reminders in Calendar')},
   addMoney(id){const from=S.accounts.find(a=>a.type==='bank')||S.accounts.find(a=>a.type==='cash');A.add({type:'transfer',toAccId:id,accId:from?from.id:null})},
-  async signIn(){if(!cloudReady())return toast('Cloud backup is still loading — check your internet','warn');
+  async signIn(){if(!needPro('Cloud backup & sync'))return;if(!cloudReady())return toast('Cloud backup is still loading — check your internet','warn');
     try{window._signingIn=true;await Cloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Sign-in failed: '+(e.code||e.message),'danger')}},
   async signOut(){if(!confirm('Log out? Your data stays on this phone, and comes back from the cloud when you log in again.'))return;await Cloud.signOut();A.close();render();toast('Logged out')},
   async syncNow(){await syncWithCloud(true);if(cloudState!=='error')sfx('save');render()},
@@ -1979,11 +2020,22 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  pro:()=>proSheet(),
+  async buyPro(plan){const s=await billing();if(!s)return toast('Open the Kharcha app from Google Play to subscribe','warn');
+    try{const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:PRO_SKUS[plan]}}],{total:{label:'Kharcha Pro',amount:{currency:'INR',value:'0'}}});
+      const r=await req.show();await r.complete('success');prefs.pro=true;savePrefs();sfx('unlock');toast('Welcome to Kharcha Pro 💚');A.close();render();setTimeout(refreshPro,3000)}
+    catch(e){if(e.name!=='AbortError')toast('Purchase didn’t complete: '+(e.message||e.name),'danger')}},
+  async restorePro(){await refreshPro();toast(prefs.pro?'Pro restored ✓':'No active subscription found on this Google account',prefs.pro?'':'warn');if(prefs.pro)A.close()},
+  async deleteAccount(){
+    if(!confirm('Delete your Kharcha account and ALL data?\n\nThis erases everything on this phone'+(cloudUser?' and your cloud backup':'')+'. It cannot be undone.'))return;
+    if(prompt('Type DELETE to confirm')!=='DELETE')return toast('Cancelled');
+    try{if(cloudUser&&window.Cloud&&Cloud.deleteAll)await Cloud.deleteAll()}catch(e){toast('Cloud delete needs a fresh login — log in again, then retry','danger');return}
+    try{localStorage.removeItem(KEY)}catch(e){}S=fresh();S.trialStart=Date.now();save();A.close();ui.tab='home';ui.ob=0;render();toast('Your account and data were deleted')},
   paySheet(){if(draft)A.close();openSheet(paySheetHTML())},
   payWith(k){const a=PAY_APPS.find(x=>x[0]===k);if(!a)return;prefs.payWith=k;savePrefs();
     window._payFlow={app:k,name:a[1],at:Date.now()};A.close();
     let left=false;const onHide=()=>{left=true};document.addEventListener('visibilitychange',onHide,{once:true});
-    location.href=a[2];
+    location.href=isAndroid()?`intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${ANDROID_PKG[a[0]]};end`:a[2];
     setTimeout(()=>{document.removeEventListener('visibilitychange',onHide);if(!left&&!document.hidden){window._payFlow=null;toast(`${a[1]} didn’t open — is it installed?`,'warn')}},2500)},
   payLog(k){A.close();setTimeout(()=>A.add({type:'expense',accId:payAccFor(k),viaApp:k,viaName:k==='cash'?'Cash':'Card'}),320)},
   async scan(){
@@ -2058,7 +2110,7 @@ const A={
     const l=$('#liblist');if(l)l.innerHTML=catalogRows('add',ui.libq||'');const e=$('#catEd');if(e){e.innerHTML=catEdLists();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML()}if(!l)render()},
   addCustom(f,ctx){const c={id:uid(),icon:f?'doc':'grid',emoji:'',name:'',budget:0,fixed:!!f};S.categories.push(c);save();
     if(ctx==='ob'){A.close();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()}else{c.name=f?'New bill':'New category';save();render();catSheet(c.id)}},
-  iconPicker(id,ctx){openSheet(iconPickerHTML(id,ctx))},
+  iconPicker(id,ctx){if(!needPro('Custom icons & emoji'))return;openSheet(iconPickerHTML(id,ctx))},
   pickerBack(id,ctx){if(ctx==='sheet')catSheet(id);else{A.close();const el=$('#catEd');if(el)el.innerHTML=catEdLists()}},
   setIcon(id,k,ctx){const c=S.categories.find(x=>x.id===id);if(!c)return;c.icon=k;save();sfx('select');A.pickerBack(id,ctx)},
   setEmoji(id,v,ctx){const c=S.categories.find(x=>x.id===id);v=String(v).trim();if(!c||!v)return;c.emoji=[...v].slice(0,2).join('');c.icon=null;save();sfx('select');A.pickerBack(id,ctx)},
@@ -2067,7 +2119,7 @@ const A={
   dayPicked(d){const p=window._pick;if(!p)return;if(p.kind==='cat')A.setCat(p.id,'dueDay',d);else A.setAcc(p.id,'dueDay',d);sfx('select');A.pickBack()},
   pickBack(){const p=window._pick;if(!p)return A.close();if(p.kind==='cat')catSheet(p.id);else if(S.setup)accSheet(p.id);else{A.close();const a=S.accounts.find(x=>x.id===p.id),el=$('#ae-'+p.id);if(a&&el)el.outerHTML=accEdCard(a)}},
   toggleSound(){prefs.sound=prefs.sound===false;savePrefs();if(prefs.sound!==false)sfx('unlock');render()},
-  act(k){sfx('select');ui.act=k;render()},
+  act(k){if(k==='an'&&!needPro('Analytics & PDF reports'))return;sfx('select');ui.act=k;render()},
   range(k){sfx('select');ui.range={...ui.range,preset:k};if(k==='custom'&&!ui.range.from){const[f,t]=rangeOf({preset:'month'});ui.range.from=f;ui.range.to=t}render()},
   rangeDate(k,v){ui.range[k]=v||'';render()},
   async pdf(){
@@ -2256,10 +2308,12 @@ function handleSMS(text){
 /* open quick-add from a Shortcut link: ?add=1  (optional &amount=250) */
 function handleURL(){
   const p=new URLSearchParams(location.search);
-  if(p.has('sms')&&S.setup)handleSMS(p.get('sms'));
+  if(p.has('pay')&&S.setup){A.paySheet()}
+  else if(p.has('sms')&&S.setup)handleSMS(p.get('sms'));
   else if(p.has('add')&&S.setup){const amt=(p.get('amount')||'').replace(/[^\d.]/g,'');A.add(amt?{amt}:{})}
-  if(p.has('add')||p.has('sms'))history.replaceState(null,'',location.pathname);
+  if(p.has('add')||p.has('sms')||p.has('pay')||p.has('source'))history.replaceState(null,'',location.pathname);
 }
+refreshPro();
 applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();render()});
 if(lockOn())showLock();
 render();if(!locked)handleURL();
@@ -2288,7 +2342,7 @@ if (window.FIREBASE_CONFIG) try {
   const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}/`;
   const { initializeApp } = await import(base + 'firebase-app.js');
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = await import(base + 'firebase-auth.js');
-  const { getFirestore, doc, getDoc, setDoc } = await import(base + 'firebase-firestore.js');
+  const { getFirestore, doc, getDoc, setDoc, deleteDoc } = await import(base + 'firebase-firestore.js');
   const app = initializeApp(window.FIREBASE_CONFIG);
   const auth = getAuth(app), db = getFirestore(app);
   const ref = () => doc(db, 'users', auth.currentUser.uid);
@@ -2299,6 +2353,7 @@ if (window.FIREBASE_CONFIG) try {
       catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) await signInWithRedirect(auth, p); else throw e; }
     },
     signOut: () => signOut(auth),
+    async deleteAll() { await deleteDoc(ref()); await auth.currentUser.delete(); },
     async pull() { const d = await getDoc(ref()); return d.exists() ? d.data() : null; },
     push: (json, updatedAt) => setDoc(ref(), { data: json, updatedAt, email: auth.currentUser.email || '' }),
   };
