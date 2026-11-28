@@ -312,6 +312,29 @@ svg.vz{display:block;width:100%;height:auto}
 .soundrow{display:block;width:100%;text-align:left}
 .sw-t{width:50px;height:30px;border-radius:99px;background:var(--track);position:relative;flex:none;transition:.2s}.sw-t i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
 .sw-t.on{background:var(--accent)}.sw-t.on i{left:23px}
+.catsearch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:0 12px;box-shadow:var(--shadow);margin-bottom:8px}
+.catsearch input{flex:1;border:0;background:none;outline:none;padding:11px 0;font-size:16px;color:var(--text)}
+.catsearch button{color:var(--sub);font-size:15px;padding:4px}
+.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:238px;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch;border-radius:12px}
+.ctile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);border:2px solid transparent;min-width:0}
+.ctile span{font-size:11.5px;font-weight:500;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ctile small{font-size:10.5px;color:var(--sub);white-space:nowrap}.ctile small.over{color:var(--danger)}
+.ctile.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.ctile.create{border:2px dashed color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+.ctile .plus{width:34px;height:34px;border-radius:30%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:20px;font-weight:600;-webkit-line-clamp:unset}
+.savlock{position:absolute;top:12px;right:12px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.22);color:#fff;z-index:2}
+.savlock.open{background:#fde68a;color:#7c4a03}
+.savsrc{font-size:12px;opacity:.9;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lockcard{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);border-left:4px solid #0f766e}
+.lockcard .rt small{white-space:normal;line-height:1.3;margin-top:2px}
+.lockcard.open{border-left-color:var(--warn)}.lockcard .lk{font-size:24px}.lockcard b{font-size:15px}
+.lockcard button{flex:none;font-weight:600;font-size:14px;color:#fff;background:#0f766e;padding:8px 14px;border-radius:99px}
+.lockcard button.relock{background:var(--warn);color:#000}
+.srcrow{display:flex;align-items:center;gap:12px;padding:8px 0}.srcrow+.srcrow{border-top:1px solid var(--sep)}
+.srcrow .ht{margin-top:6px}.srcamt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.srcamt small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.srcamt.neg{color:var(--danger)}
+.srctot{display:flex;justify-content:space-between;border-top:2px solid var(--sep);margin-top:4px;padding-top:10px;font-size:16px}
+.locknote{font-size:13px;color:var(--sub);margin:8px 4px 0}.locknote button{color:var(--blue);font-size:13px;text-decoration:underline}
 .paid{color:var(--accent);font-weight:600;font-size:15px;white-space:nowrap}
 .acccard{padding:14px 16px;position:relative;display:block;width:100%;text-align:left}
 .acccard+.acccard::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
@@ -459,7 +482,8 @@ const SFX={
   unlock:()=>{tick({freq:1800,vol:.4});beep(988,.08,{type:'triangle',vol:.07,delay:.03});beep(1480,.16,{vol:.07,delay:.09})},
   toggle:()=>beep(1200,.05,{type:'triangle',vol:.06}),
 };
-function sfx(k){try{SFX[k]&&SFX[k]()}catch(e){}}
+const CLICK_SFX=new Set(['tap','key','select','open','close','toggle']); /* clicks stay silent — only completed actions make a sound */
+function sfx(k){if(CLICK_SFX.has(k))return;try{SFX[k]&&SFX[k]()}catch(e){}}
 
 /* ---------- calendar picker for "day of the month" fields ---------- */
 function dayPickerHTML(title,sel,onPick,backFn){
@@ -808,15 +832,17 @@ function buildICS(){
 }
 
 /* ---------- savings & investments visuals ---------- */
-function savingsVisual(a){
+function savingsVisual(a,inSheet){
+  const src=savingsSources(a).filter(x=>x.v>0),locked=isLockedSav(a);
   const b=balance(a),g=+a.goal||0,p=g?Math.max(0,Math.min(b/g,1)):.55,lvl=Math.round(p*6);
   let coins='';for(let i=0;i<lvl;i++){const y=118-i*13;coins+=`<ellipse cx="60" cy="${y}" rx="34" ry="7" fill="#d9a520"/><ellipse cx="60" cy="${y-3}" rx="34" ry="7" fill="#f5c84c" stroke="#c48f12" stroke-width="1"/><text x="60" y="${y-1}" text-anchor="middle" font-size="7" font-weight="700" fill="#a87708">₹</text>`}
-  return`<button class="vsave" onclick="A.editAcc('${a.id}')">
+  return`<button class="vsave" onclick="${inSheet?'':`A.savingsDetail('${a.id}')`}"><span class="savlock ${locked?'':'open'}">${locked?'🔒 Locked':'🔓 Unlocked'}</span>
     <svg class="jar" viewBox="0 0 120 140" aria-hidden="true"><rect x="36" y="6" width="48" height="12" rx="4" fill="#e9eef0" opacity=".9"/><path d="M30 22h60c4 0 6 3 6 7v4c8 6 12 14 12 24v60c0 10-8 17-18 17H30c-10 0-18-7-18-17V57c0-10 4-18 12-24v-4c0-4 2-7 6-7z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>${coins}<path d="M26 50c-4 8-4 40 0 60" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
     <div class="vs-text"><small>${esc(a.kind||'SAVINGS')}</small><b class="nm">${esc(a.name)}</b><b class="big">${inr(b)}</b>
-    ${g?`<div class="vbar"><i style="width:${p*100}%"></i></div><span>${Math.round(p*100)}% of ${inr(g)} goal</span>`:'<span>Tap to set a savings goal</span>'}</div>
+    ${g?`<div class="vbar"><i style="width:${p*100}%"></i></div><span>${Math.round(p*100)}% of ${inr(g)} goal</span>`:'<span>Set a goal in Edit</span>'}
+    ${src.length?`<div class="savsrc">From ${src.slice(0,2).map(x=>esc(x.name)+' '+shortInr(x.v)).join(' · ')}${src.length>2?` +${src.length-2} more`:''}</div>`:''}</div>
   </button>
-  <button class="paybtn" onclick="A.addMoney('${a.id}')">＋ Add money</button>`;
+  ${inSheet?'':`<div class="vbtns"><button class="paybtn" onclick="A.addMoney('${a.id}')">＋ Add money</button><button class="paybtn" onclick="A.savingsDetail('${a.id}')">Details & ${locked?'unlock':'lock'}</button></div>`}`;
 }
 function investVisual(a){
   const inv=balance(a),val=a.value!=null&&a.value!==''?+a.value:inv,gain=val-inv,pct=inv?gain/inv*100:0,up=gain>=0;
@@ -1042,9 +1068,52 @@ function accEdCard(a){
 /* ---------- quick add ---------- */
 function catsByUse(){const cut=isoDate(new Date(Date.now()-60*864e5)),n={};S.txns.forEach(t=>{if(t.type==='expense'&&t.date>=cut)n[t.catId]=(n[t.catId]||0)+1});return[...S.categories].sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))}
 const amtHTML=()=>`<span class="cur">₹</span>${draft.amt?esc(Number(draft.amt.split('.')[0]).toLocaleString('en-IN')+(draft.amt.includes('.')?'.'+draft.amt.split('.')[1]:'')):'0'}`;
+/* savings are locked against spending unless unlocked for a short window */
+const isLockedSav=a=>a&&a.type==='savings'&&!((a.unlockedUntil||0)>Date.now());
+const canPayFrom=a=>['bank','cash','card'].includes(a.type)||(a.type==='savings'&&!isLockedSav(a));
+function refreshSavings(id){if(document.body.classList.contains('sheet-open')&&$('#savSheet'))savingsSheet(id);else if(draft)renderAdd();render()}
+function savingsSources(a){
+  const m=new Map(),add=(k,v)=>m.set(k,(m.get(k)||0)+v);
+  if(+a.opening)add('__open',+a.opening);
+  S.txns.forEach(t=>{
+    if(t.type==='transfer'&&t.toAccId===a.id)add(t.accId,t.amount);
+    if(t.type==='income'&&t.accId===a.id)add('__inc',t.amount);
+    if(t.type==='transfer'&&t.accId===a.id)add(t.toAccId,-t.amount);
+    if(t.type==='expense'&&t.accId===a.id)add('__spent',-t.amount);
+  });
+  const lab=k=>k==='__open'?['Starting balance','piggy']:k==='__inc'?['Interest & deposits','wallet']:k==='__spent'?['Spent while unlocked','bag']:[acc(k).name,{bank:'bank',cash:'wallet',card:'card',savings:'piggy',invest:'chart'}[acc(k).type]||'swap'];
+  return[...m.entries()].filter(([,v])=>Math.round(v)!==0).map(([k,v])=>({k,v,name:lab(k)[0],icon:lab(k)[1]})).sort((x,y)=>y.v-x.v);
+}
+function savingsSheet(id){
+  const a=S.accounts.find(x=>x.id===id);if(!a)return;
+  const b=balance(a),src=savingsSources(a),pos=src.filter(x=>x.v>0),tot=pos.reduce((s,x)=>s+x.v,0)||1,locked=isLockedSav(a),mins=Math.max(1,Math.ceil(((a.unlockedUntil||0)-Date.now())/6e4));
+  const hist=S.txns.filter(t=>t.accId===a.id||t.toAccId===a.id).sort(sortTx).slice(0,12);
+  openSheet(`<div id="savSheet"></div><div class="grab"></div><div class="shead"><button onclick="A.close()">Close</button><b>${esc(a.name)}</b><button onclick="accSheet('${id}')">Edit</button></div>
+  <div class="acct">${savingsVisual(a,true)}</div>
+  <div class="lockcard ${locked?'':'open'}"><span class="lk">${locked?'🔒':'🔓'}</span><div class="rt"><b>${locked?'Locked for spending':'Unlocked'}</b><small>${locked?'This money can’t be used for expenses or moved out until you unlock it.':`Can be spent or moved for the next ${mins} min, then it locks again.`}</small></div>
+    ${locked?`<button onclick="A.unlockSavings('${id}')">Unlock</button>`:`<button class="relock" onclick="A.lockSavings('${id}')">Lock now</button>`}</div>
+  <div class="lab" style="margin-top:16px">Where this money came from</div>
+  <div class="card">${src.length?src.map(x=>`<div class="srcrow">${kIcon(x.icon,32)}<div class="rt"><b>${esc(x.name)}</b>${x.v>0?`<div class="ht"><i style="width:${x.v/tot*100}%;background:#14b8a6"></i></div>`:'<small>withdrawn</small>'}</div><div class="srcamt ${x.v<0?'neg':''}">${x.v<0?'−':''}${inr(Math.abs(x.v))}${x.v>0?`<small>${Math.round(x.v/tot*100)}%</small>`:''}</div></div>`).join('')
+    +`<div class="srctot"><span>Total saved</span><b>${inr(b)}</b></div>`:'<div class="empty" style="padding:10px">Nothing saved yet — tap “Add money”.</div>'}</div>
+  <div class="lab" style="margin-top:16px">History</div>
+  <div class="list">${hist.length?hist.map(txRow).join(''):'<div class="empty">No movements yet</div>'}</div>
+  <div style="margin-top:14px"><button class="btn" onclick="A.addMoney('${id}')">＋ Add money from an account</button></div>`);
+}
+function lockedNote(){const l=S.accounts.filter(isLockedSav);if(!l.length)return'';
+  return`<div class="locknote">🔒 ${l.map(a=>esc(a.name)).join(', ')} ${l.length>1?'are':'is'} locked savings — <button onclick="A.savingsDetail('${l[0].id}')">unlock</button> to spend from ${l.length>1?'them':'it'}.</div>`}
+function catPickHTML(){
+  const d=draft,ym=(d.date||today()).slice(0,7),q=(ui.catq||'').trim(),ql=q.toLowerCase();
+  const list=catsByUse().filter(c=>!ql||c.name.toLowerCase().includes(ql));
+  const exact=S.categories.some(c=>c.name.trim().toLowerCase()===ql);
+  const tiles=list.map(c=>{const b=budgetFor(c,ym),l=b-catSpent(c.id,ym,d.id);
+    const sub=b?(c.fixed?(l<=b*.02?'paid':inr(l)+' due'):inr(l)+' left'):'';
+    return`<button class="ctile ${d.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')">${catIco(c,34)}<span>${esc(c.name)}</span>${sub?`<small class="${!c.fixed&&l<0?'over':''}">${sub}</small>`:''}</button>`}).join('');
+  const create=q&&!exact?`<button class="ctile create" onclick="A.quickCat()"><span class="plus">＋</span><span>Create “${esc(q)}”</span><small>new category</small></button>`:'';
+  return`<div class="catgrid">${tiles}${create}</div>${!list.length&&!q?'<div class="empty">No categories yet</div>':''}`;
+}
 /* money available to spend from an account (null = no limit known) */
 function avail(a,excl){if(a.type==='card')return +a.limit?(+a.limit)-balance(a,excl):null;return balance(a,excl)}
-function accChips(field,exclude,showBal,types){return`<div class="chips">${S.accounts.filter(a=>a.id!==exclude&&(!types||types.includes(a.type))).map(a=>{
+function accChips(field,exclude,showBal,types,payOnly){return`<div class="chips">${S.accounts.filter(a=>a.id!==exclude&&(!types||types.includes(a.type))&&(!payOnly||canPayFrom(a)||a.type==='invest')).map(a=>{
   let bal='';if(showBal){const v=avail(a,draft.id);bal=v===null?'':`<small style="${v<=0?'color:var(--danger)':''}">${inr(v)}${a.type==='card'?' avail':''}</small>`}
   return`<button class="chip ${draft[field]===a.id?'on':''}" onclick="A.pick('${field}','${a.id}')">${ACC_ICON[a.type]} ${esc(a.name)}${bal}</button>`}).join('')}</div>`}
 function balWarnHTML(){
@@ -1059,12 +1128,15 @@ function renderAdd(){
   const d=draft,ym=(d.date||today()).slice(0,7);
   let body='';
   if(d.type==='expense'){
-    body=`<div class="lab">Category</div><div class="chips">${catsByUse().map(c=>{const b=budgetFor(c,ym),l=b-catSpent(c.id,ym,d.id);return`<button class="chip ${d.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')">${catIco(c,22)} ${esc(c.name)}${b?(c.fixed?`<small>${l<=b*.02?'paid':inr(l)+' due'}</small>`:`<small style="${l<0?'color:var(--danger)':''}">${inr(l)}</small>`):''}</button>`}).join('')}</div>
-    <div class="lab">Paid from</div>${accChips('accId',null,true,['bank','cash','card'])}<div id="balwarn">${balWarnHTML()}</div>`;
+    const sel=d.catId&&S.categories.find(c=>c.id===d.catId);
+    body=`<div class="lab">Category${sel?` · <span style="color:var(--text);text-transform:none;letter-spacing:0">${esc(sel.name)}</span>`:''}</div>
+    <div class="catsearch"><span>🔍</span><input id="catq" placeholder="Search ${S.categories.length} categories or add new" value="${esc(ui.catq||'')}" oninput="A.catq(this.value)" autocomplete="off">${ui.catq?`<button onclick="A.catq('');$('#catq').value=''" aria-label="Clear">✕</button>`:''}</div>
+    <div id="catpick">${catPickHTML()}</div>
+    <div class="lab">Paid from</div>${accChips('accId',null,true,['bank','cash','card','savings'],true)}<div id="balwarn">${balWarnHTML()}</div>${lockedNote()}`;
   }else if(d.type==='income'){
     body=`<div class="lab">Received in</div>${accChips('accId',null,false,['bank','cash','savings','invest'])}`;
   }else{
-    body=`<div class="lab">From</div>${accChips('accId',null,true)}<div id="balwarn">${balWarnHTML()}</div><div class="lab">To</div>${accChips('toAccId',d.accId)}`;
+    body=`<div class="lab">From</div>${accChips('accId',null,true,null,true)}<div id="balwarn">${balWarnHTML()}</div>${lockedNote()}<div class="lab">To</div>${accChips('toAccId',d.accId)}`;
   }
   $('#sheet').innerHTML=`<div class="grab"></div>
   <div class="shead"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit':'New'} entry</b><button onclick="A.saveTx()">Save</button></div>
@@ -1140,7 +1212,7 @@ function accSheet(id){
 function settingsBody(){
   const link=location.origin+location.pathname+'?add=1';
   return`<div class="lab" style="margin-top:22px">Sounds</div>
-  <button class="list soundrow" onclick="A.toggleSound()"><div class="row"><span class="ic">🔊</span><span class="rt"><b>Action sounds</b><small>Clicks, payment, save and download sounds</small></span><span class="sw-t ${prefs.sound!==false?'on':''}"><i></i></span></div></button>
+  <button class="list soundrow" onclick="A.toggleSound()"><div class="row"><span class="ic">🔊</span><span class="rt"><b>Action sounds</b><small>Payment, bill, income, transfer, save, download and alert sounds — no click sounds</small></span><span class="sw-t ${prefs.sound!==false?'on':''}"><i></i></span></div></button>
   <p class="note">Tip: sounds follow your iPhone's ring/silent switch.</p>
   <div class="lab" style="margin-top:22px">Budget</div>
   <div class="form"><label><span>Monthly income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
@@ -1194,13 +1266,13 @@ const A={
   add(opts={}){
     if(!S.setup)return;
     const first=S.accounts.find(a=>a.id===S.lastAccId)||S.accounts[0];
-    draft={id:null,type:'expense',amt:'',catId:null,accId:first&&first.id,toAccId:null,note:'',date:today(),...opts};
+    ui.catq='';draft={id:null,type:'expense',amt:'',catId:null,accId:first&&first.id,toAccId:null,note:'',date:today(),...opts};
     renderAdd();openSheet();
   },
-  edit(id){const t=S.txns.find(x=>x.id===id);if(!t)return;draft={...t,amt:String(t.amount),note:t.note||''};renderAdd();openSheet()},
+  edit(id){const t=S.txns.find(x=>x.id===id);if(!t)return;ui.catq='';draft={...t,amt:String(t.amount),note:t.note||''};renderAdd();openSheet()},
   payCard(id){const from=S.accounts.find(a=>a.type==='bank');A.add({type:'transfer',toAccId:id,accId:from?from.id:null,amt:String(Math.round(balance(acc(id))))})},
   type(k){sfx('select');draft.type=k;if(k==='transfer'&&draft.toAccId===draft.accId)draft.toAccId=null;renderAdd()},
-  pick(f,id){sfx('select');draft[f]=id;if(f==='accId'&&draft.toAccId===id)draft.toAccId=null;renderAdd()},
+  pick(f,id){sfx('select');if(f==='catId')ui.catq='';draft[f]=id;if(f==='accId'&&draft.toAccId===id)draft.toAccId=null;renderAdd()},
   note(v){draft.note=v},
   date(v){draft.date=v||today();renderAdd()},
   key(k){let a=draft.amt;
@@ -1214,6 +1286,8 @@ const A={
     if(d.type==='expense'&&!d.catId)return toast('Pick a category','warn');
     if(!d.accId)return toast('Pick an account','warn');
     if(d.type==='transfer'&&(!d.toAccId||d.toAccId===d.accId))return toast('Pick where the money went','warn');
+    if(d.type!=='income'){const sa=S.accounts.find(x=>x.id===d.accId),orig=d.id&&S.txns.find(x=>x.id===d.id);
+      if(sa&&isLockedSav(sa)&&!(orig&&orig.accId===sa.id&&orig.amount>=amount))return toast(`${sa.name} is locked savings. Unlock it first to spend or move money out.`,'danger')}
     if(d.type!=='income'&&!d.fromSms){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
       if(v!==null&&amount>v)return toast(`Insufficient balance in ${a.name}: only ${inr(v)} available`,'danger');}
     const t={id:d.id||uid(),type:d.type,amount,accId:d.accId,date:d.date||today(),note:(d.note||'').trim(),ts:d.ts||Date.now()};
@@ -1249,6 +1323,18 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  catq(v){ui.catq=v;const el=$('#catpick');if(el)el.innerHTML=catPickHTML()},
+  quickCat(){const name=(ui.catq||'').trim().replace(/\s+/g,' ');if(!name)return;const nm=name[0].toUpperCase()+name.slice(1);
+    const c={id:uid(),icon:guessIcon(nm),emoji:'',name:nm,budget:0,fixed:FIXED_RE.test(nm)};S.categories.push(c);ui.catq='';draft.catId=c.id;save();sfx('save');renderAdd();
+    toast(`Added “${nm}” — set its budget anytime in the Budget tab`)},
+  unlockSavings:async id=>{const a=S.accounts.find(x=>x.id===id);if(!a)return;
+    if(lockOn()){let ok=false;if(S.lock.credId){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(S.lock.credId),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});ok=true}catch(e){}}
+      if(!ok){const pin=prompt(`Enter your PIN to unlock ${a.name}`);if(pin===null)return;ok=await checkPin(pin)}
+      if(!ok)return toast('Wrong PIN — savings stay locked','danger')}
+    else if(!confirm(`Unlock ${a.name} for 15 minutes?\n\nWhile unlocked you can pay from it or move money out. It locks itself again automatically.`))return;
+    a.unlockedUntil=Date.now()+15*60e3;save();sfx('unlock');toast(`${a.name} unlocked for 15 minutes`);refreshSavings(id)},
+  lockSavings(id){const a=S.accounts.find(x=>x.id===id);if(!a)return;a.unlockedUntil=0;save();sfx('save');toast(`${a.name} locked 🔒`);refreshSavings(id)},
+  savingsDetail:id=>savingsSheet(id),
   library(fixed,ctx){openSheet(libraryHTML(!!fixed,ctx))},
   addStd(k,n,f,ctx){const c={id:uid(),icon:k,emoji:'',name:n,budget:0,fixed:!!f};S.categories.push(c);save();sfx('save');
     if(ctx==='ob'){A.close();$('#catEd').innerHTML=catEdLists();const t=$('#catTotal');if(t)t.innerHTML=catTotalHTML();const r=$('#ce-'+c.id+' .bd');r&&r.scrollIntoView({block:'center'})}else{render();catSheet(c.id)}},
@@ -1308,7 +1394,7 @@ const A={
     const a={id:uid(),name:ACC_NEW[type]+(n?' '+(n+1):''),type,opening:0,color:n};
     if(type==='card'){a.limit=0;a.dueDay=5}
     S.accounts.push(a);save();render();accSheet(a.id)},
-  editAcc:id=>{if(draft){A.close()}accSheet(id)},
+  editAcc:id=>{if(draft){A.close()}const a=S.accounts.find(x=>x.id===id);if(a&&a.type==='savings')savingsSheet(id);else accSheet(id)},
   setActual(id,v){const a=S.accounts.find(x=>x.id===id);const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(!a||isNaN(n))return;
     a.opening=Math.round(((+a.opening||0)+(n-balance(a)))*100)/100;save();render();accSheet(id);toast(`${a.name} set to ${inr(n)}`)},
   delAcc(id,inline){if(S.accounts.length<=1)return toast('Keep at least one account');
@@ -1327,8 +1413,8 @@ const A={
   reset(){if(!confirm('Erase ALL budgets, accounts and entries from this phone? This cannot be undone.'))return;S=fresh();save();ui.ob=0;A.close();render()},
 };
 ['click','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;const v=el.closest('.viz');const tl=v&&v.querySelector('.tipline');if(tl){tl.textContent=el.dataset.tip;tl.classList.add('on')}}));
-document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('button,.chip,select,input[type=date],[onclick]');if(!el||el.disabled)return;
-  if(el.closest('.keys'))sfx('key');else if(el.closest('.soundrow'))return;else sfx('tap')},{passive:true});
+/* unlock iOS audio on the first touch (silently) so action sounds can play later */
+document.addEventListener('pointerdown',()=>{try{actx()}catch(e){}},{passive:true,once:true});
 $('#importer').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.categories)||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;
     if(!confirm(`Replace current data with this backup (${d.txns.length} entries)?`))return;S=d;S.setup=true;save();A.close();render();toast('Backup restored')}
