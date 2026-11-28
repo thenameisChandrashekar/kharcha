@@ -590,6 +590,15 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 .nw-top b{color:var(--gold);text-shadow:0 2px 14px rgba(244,197,66,.35)}
 #sheet::before{background:radial-gradient(60% 30% at 20% 0%,rgba(46,229,157,.14),transparent 70%),radial-gradient(50% 25% at 90% 5%,rgba(244,197,66,.12),transparent 70%)}
 .hero-deco{color:var(--gold)}
+
+/* ===== editable values ===== */
+input,textarea{caret-color:var(--brand-ink)}
+input::placeholder,textarea::placeholder{color:var(--sub);opacity:.5}
+.form input:not(:focus),.edrow input:not(:focus),.field input:not(:focus):not([type=date]),.nc-row input:not(:focus){color:color-mix(in srgb,var(--text) 62%,transparent)}
+.form input:focus,.edrow input:focus,.field input:focus,.nc-row input:focus{color:var(--text)}
+input.editing::placeholder{color:var(--sub);opacity:.42}
+.form label:focus-within{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.edrow:focus-within .bd,.edrow .bd:focus{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent)}
 </style>
 </head>
 <body>
@@ -1768,19 +1777,6 @@ function settingsBody(){
   <p class="note">Creates a repeating monthly reminder for each bill that has a due day (set it in Budget → tap a bill). Due-soon bills also show at the top of Home.</p>
   <div class="lab" style="margin-top:22px">Security</div>
   <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?'🔒 App lock: On':'🔓 Turn on app lock (PIN + Face ID)'}</button>
-  <div class="lab" style="margin-top:22px">Auto-fill from bank SMS (iPhone Shortcuts)</div>
-  <div class="card"><ol class="howto"><li>In <b>Accounts</b>, add the <b>last 4 digits</b> of each bank account and card.</li>
-  <li>Shortcuts → <b>Automation</b> → <b>+</b> → <b>Message</b> → <b>Message Contains</b> “debited”. Choose <b>Run Immediately</b>.</li>
-  <li>Add action <b>URL Encode</b> (input: <i>Shortcut Input</i>), then <b>Open URLs</b> with:</li></ol>
-  <code class="url">${esc(location.origin+location.pathname)}?sms=<i>[URL Encoded Text]</i></code>
-  <button class="btn ghost" onclick="A.copy('${esc(location.origin+location.pathname)}?sms=')">Copy link start</button>
-  <p class="note" style="margin:8px 0 0">Repeat for “credited” and “spent”. Each bank SMS then opens Kharcha with the amount, account and balance filled in.</p></div>
-  <div class="lab" style="margin-top:14px">Try it: paste a bank SMS</div>
-  <textarea class="smsin" id="smsin" placeholder="e.g. Rs.250.00 debited from A/c XX1234 to ZOMATO on 27-11-26. Avl Bal Rs 12,345.67"></textarea>
-  <button class="btn ghost" style="margin-top:8px" onclick="const v=$('#smsin').value;handleSMS(v)">Read this SMS</button>
-  <div class="lab" style="margin-top:22px">Log right after paying (iPhone Shortcuts)</div>
-  <div class="card"><ol class="howto"><li>Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>.</li><li>Choose GPay, PhonePe, Paytm, your bank app… and select <b>Is Closed</b>. Set <b>Run Immediately</b>.</li><li>Add action <b>Open URLs</b> with this link:</li></ol>
-  <code class="url">${esc(link)}</code><button class="btn ghost" onclick="A.copy('${esc(link)}')">Copy link</button></div>
   <div class="lab" style="margin-top:22px">Backup</div>
   <button class="btn ghost" onclick="A.exportData()">Export backup (.json)</button>
   <button class="btn ghost" onclick="$('#importer').click()">Restore from backup</button>
@@ -1986,6 +1982,19 @@ const A={
 ['click','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;const v=el.closest('.viz');const tl=v&&v.querySelector('.tipline');if(tl){tl.textContent=el.dataset.tip;tl.classList.add('on')}}));
 /* unlock iOS audio on the first touch (silently) so action sounds can play later */
 document.addEventListener('pointerdown',()=>{try{actx()}catch(e){}},{passive:true,once:true});
+
+/* ---------- edit affordance: clear the shown value on focus, show it as a light hint, restore if left empty ---------- */
+(function(){
+  const skip=el=>!el.matches('input')||['date','file','password','checkbox','radio'].includes(el.type)||el.closest('.catsearch,.search')||['note','ncname','catq','obq','libq','q'].includes(el.id);
+  document.addEventListener('focusin',e=>{const el=e.target;if(skip(el)||el.dataset.prev!==undefined)return;
+    el.dataset.prev=el.value;el.dataset.ph=el.getAttribute('placeholder')||'';
+    if(el.value!==''){el.setAttribute('placeholder',el.value);el.value=''}
+    el.classList.add('editing')});
+  document.addEventListener('focusout',e=>{const el=e.target;if(el.dataset.prev===undefined)return;
+    const prev=el.dataset.prev,ph=el.dataset.ph;delete el.dataset.prev;delete el.dataset.ph;el.classList.remove('editing');
+    if(ph)el.setAttribute('placeholder',ph);else el.removeAttribute('placeholder');
+    if(el.value===''&&prev!==''){el.value=prev;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
+})();
 $('#importer').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.categories)||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;
     if(!confirm(`Replace current data with this backup (${d.txns.length} entries)?`))return;S=d;S.setup=true;save();A.close();render();toast('Backup restored')}
