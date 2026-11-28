@@ -1067,7 +1067,7 @@ function vAccounts(){
   ${sec('cash','Cash','Add cash wallet')}
   ${sec('savings','Savings','Add savings / FD / RD')}
   ${sec('invest','Investments','Add investment')}
-  <p class="note">Tap any card, passbook or wallet to edit it or correct its balance. Card spends count against your budget when you swipe; paying the bill is a transfer, so nothing is counted twice.</p>`;
+`;
 }
 function cardVisual(a){
   const b=balance(a),lim=+a.limit||0,p=lim?b/lim:0,due=nextDue(+a.dueDay||5),[c1,c2]=CARD_THEMES[(a.color??0)%CARD_THEMES.length];
