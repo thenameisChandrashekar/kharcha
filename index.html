@@ -476,6 +476,43 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .pklist .pklab{background:var(--card)}
 .ob-hero h1{font-size:32px}
 .avbtn .av{background:var(--brandg)}
+
+/* ===== iOS frosted-glass layer + 3D pictures ===== */
+body::before{inset:0;height:auto;background:url(bg-light.webp) center/cover no-repeat}
+:root[data-theme="dark"] body::before{background:url(bg-dark.webp) center/cover no-repeat}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background:url(bg-dark.webp) center/cover no-repeat}}
+body{background:var(--bg)}
+:root{--glass:rgba(255,255,255,.56);--glass-b:rgba(255,255,255,.75)}
+:root[data-theme="dark"]{--glass:rgba(30,27,46,.52);--glass-b:rgba(255,255,255,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(30,27,46,.52);--glass-b:rgba(255,255,255,.09)}}
+.card,.list,.form,.kpi,.selrows,.pklist,.catsearch,.mbanner,.lockcard,.alert,.anlink,.field,.libitem,.icgrid,.addacc{background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 8px 28px rgba(40,20,110,.08),inset 0 0 0 1px var(--glass-b)}
+.pklist .pklab{background:transparent}
+#tabbar{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:0 14px 34px rgba(30,10,80,.18),inset 0 0 0 1px var(--glass-b)}
+#sheet{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+.keys button{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.kpic{display:inline-grid;place-items:center;flex:none;vertical-align:middle;overflow:hidden}
+.kpic img{display:block;object-fit:contain;user-select:none;-webkit-user-select:none;pointer-events:none}
+.art3d{position:relative;flex:none;margin-left:auto}
+.art3d img{position:absolute;display:block;user-select:none;-webkit-user-select:none;pointer-events:none;animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.art3d img{animation:none}}
+.bn-art{display:flex;align-items:center;justify-content:flex-end;width:auto!important;padding-right:8px}
+.banner.home .bn-art{margin:0 2px -4px -40px;align-self:flex-end;padding-top:46px}
+.ob-art{width:auto;max-width:none;display:flex;justify-content:center}.ob-art .art3d{margin:0 auto}
+/* premium net worth hero */
+.nwcard{position:relative;overflow:hidden;border-radius:28px;padding:18px 18px 14px;color:#fff;margin-bottom:6px;
+  background:radial-gradient(70% 90% at 100% 0%,rgba(255,170,90,.45),transparent 60%),radial-gradient(60% 80% at 0% 100%,rgba(46,230,166,.35),transparent 60%),radial-gradient(50% 60% at 60% 50%,rgba(255,79,163,.30),transparent 70%),linear-gradient(140deg,#1e1b4b,#5b21b6 55%,#7c3aed);
+  box-shadow:0 18px 40px rgba(60,20,140,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.nwcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 40%);pointer-events:none}
+.nw-art{position:absolute;right:2px;top:8px;opacity:.98}
+.nw-top{position:relative;z-index:1;min-height:100px;padding-right:138px}
+.nw-top small{font-size:11px;font-weight:800;letter-spacing:1.6px;opacity:.85}
+.nw-top b{display:block;font:800 36px/1.1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-1px;margin:4px 0 4px}
+.nw-top span{font-size:12.5px;opacity:.8}
+.nw-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.nw-stats>div{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:9px 10px;font-size:11.5px;color:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.nw-stats i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.nw-stats b{display:block;font:800 15px/1.3 ui-rounded,-apple-system,system-ui,sans-serif;color:#fff;margin-top:2px}
 </style>
 </head>
 <body>
@@ -643,7 +680,7 @@ const ART={
 const BANNER={budget:['#6d28d9','#db2777'],activity:['#2563eb','#06b6d4'],accounts:['#f97316','#ec4899'],profile:['#0d9488','#7c3aed']};
 function banner(kind,title,sub,right=''){const[g1,g2]=BANNER[kind];
   return`<div class="banner" style="background:radial-gradient(60% 80% at 90% 10%,rgba(255,255,255,.28),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(255,200,80,.25),transparent 60%),linear-gradient(135deg,${g1},${g2})">
-    <div class="bn-text"><h1>${title}</h1><small>${sub}</small>${right?`<div class="bn-right">${right}</div>`:''}</div><div class="bn-art">${ART[kind]}</div></div>`}
+    <div class="bn-text"><h1>${title}</h1><small>${sub}</small>${right?`<div class="bn-right">${right}</div>`:''}</div><div class="bn-art">${art3d(kind)}</div></div>`}
 
 /* ---------- more Kharcha icons ---------- */
 Object.assign(ICONS,{
@@ -709,6 +746,29 @@ ART.home=`<svg viewBox="0 0 170 120" aria-hidden="true">
   <g transform="translate(132 78)"><circle r="12" fill="#ffe066" stroke="#f08c00" stroke-width="2.5"/><text y="4.5" font-size="12" font-weight="800" text-anchor="middle" fill="#e67700">₹</text></g>
 </svg>`;
 BANNER.home=['#5b21b6','#c026d3'];
+
+
+/* ---------- 3D picture icons (Microsoft Fluent Emoji 3D, MIT) on frosted tinted tiles ---------- */
+const PIC=new Set(['home','bolt','drop','wifi','phone','gas','play','bank','shield','cap','user','wrench','cart','food','coffee','car','fuel','train','plane','bag','shirt','ticket','heart','dumbbell','sparkle','paw','balloon','gift','sofa','handheart','glass','doc','card','piggy','chart','wallet','swap','grid','milk','leaf','news','tv','diya','rings','laundry','laptop','shoe','book','music','game','bed','road','pill','flask','bottle','family','coins','receipt']);
+const _kGlyph=kIcon;
+kIcon=function(key,size=36){
+  if(!PIC.has(key))return _kGlyph(key,size);
+  const I=ICONS[key]||ICONS.grid,[g1,g2]=I.g,r=Math.round(size*.3),im=Math.round(size*(size<24?.86:.74)),hi=size>48&&['bank','card','wallet','piggy','chart','coins'].includes(key);
+  return`<span class="kpic" style="width:${size}px;height:${size}px;border-radius:${r}px;background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),linear-gradient(150deg,${lighten(g1,.78)},${lighten(g2,.6)});box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -2px 6px ${hexA(g2,.18)},0 ${Math.max(2,size*.07)}px ${Math.max(4,size*.2)}px ${hexA(g2,.22)}"><img src="i-${key}${hi?'@2':''}.webp" width="${im}" height="${im}" alt="" decoding="async" draggable="false"></span>`;
+};
+/* 3D object compositions for banners and hero cards */
+const ART3D={
+  home:[['rocket',50,8,8,-24],['piggy',58,92,30,-6],['coins',44,48,52,0],['sparkles',22,58,4,0]],
+  budget:[['calendar',62,30,8,-8],['target',50,78,40,10],['coins',36,8,60,0],['sparkles',22,92,6,0]],
+  activity:[['barchart',62,36,10,-6],['chart',46,82,46,8],['sparkles',24,8,10,0],['star',22,90,8,14]],
+  accounts:[['bank',60,48,6,0],['card',50,2,44,-14],['wallet',44,84,52,10],['coins',30,70,80,0]],
+  profile:[['shield',58,40,10,-6],['lock',42,86,46,10],['cloud',40,0,56,0],['sparkles',22,92,6,0]],
+  networth:[['gem',48,70,0,-12],['piggy',52,96,46,8],['coins',42,18,58,0],['rocket',34,10,6,-24],['sparkles',20,100,0,0]],
+  welcome:[['piggy',110,30,20,-6],['coins',74,0,62,0],['rocket',70,74,0,-20],['card',64,74,64,12],['gem',40,8,8,-10],['sparkles',34,92,40,0]],
+};
+function art3d(name,w=160,h=120){const big=name==='welcome';
+  return`<div class="art3d" style="width:${w}px;height:${h}px">${(ART3D[name]||[]).map(([k,s,x,y,r],i)=>{const src=['bank','card','wallet','piggy','chart','coins'].includes(k)&&s>48?`i-${k}@2.webp`:`i-${k}.webp`;
+    return`<img src="${src}" alt="" style="width:${s}px;height:${s}px;left:${x}%;top:${y}%;transform:translate(-${x}%,0) rotate(${r}deg);animation-delay:${i*.6}s" decoding="async" draggable="false">`}).join('')}</div>`}
 
 /* ---------- full-screen add entry ---------- */
 const ACC_KICON={bank:'bank',cash:'wallet',card:'card',savings:'piggy',invest:'chart'};
@@ -938,7 +998,7 @@ function vHome(){
   return`
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
     <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div></div>
-    <div class="bn-art">${ART.home}</div>
+    <div class="bn-art">${art3d('home',170,128)}</div>
     <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
   ${isCur?dueAlerts():''}
@@ -1060,8 +1120,9 @@ function vAccounts(){
     return`<h2>${title}</h2>${list.map(a=>`<div class="acct">${({card:cardVisual,bank:passbookVisual,cash:walletVisual,savings:savingsVisual,invest:investVisual})[type](a)}</div>`).join('')}
     <button class="addacc" onclick="A.newAcc('${type}')">＋ ${addLabel}</button>`};
   return`${banner('accounts','Accounts','Cards, bank, cash & investments')}
-  <div class="card networth"><small>NET WORTH</small><b>${inr(own+si-owe)}</b>
-    <div class="stats3"><div>Bank & cash<b>${inr(own)}</b></div><div>Savings & inv.<b>${inr(si)}</b></div><div>Card dues<b style="${owe>0?'color:var(--danger)':''}">${inr(owe)}</b></div></div></div>
+  <div class="nwcard"><div class="nw-art">${art3d('networth',132,108)}</div>
+    <div class="nw-top"><small>NET WORTH</small><b>${inr(own+si-owe)}</b><span>${own+si-owe>=0?'Everything you own, minus card dues':'Card dues exceed your money'}</span></div>
+    <div class="nw-stats"><div><i style="background:#60a5fa"></i>Bank & cash<b>${inr(own)}</b></div><div><i style="background:#34d399"></i>Savings & inv.<b>${inr(si)}</b></div><div><i style="background:#f87171"></i>Card dues<b>${inr(owe)}</b></div></div></div>
   ${sec('card','Credit cards','Add credit card')}
   ${sec('bank','Bank accounts','Add bank account')}
   ${sec('cash','Cash','Add cash wallet')}
@@ -1459,7 +1520,7 @@ async function makePDF(){
 /* ---------- onboarding ---------- */
 function vOnboard(){
   const st=`<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=ui.ob?'on':''}"></i>`).join('')}</div>`;
-  if(ui.ob===0)return`<div class="ob-hero"><div class="ob-art">${ART.welcome}</div><h1>Welcome to Kharcha</h1><p>Plan your month, then log every payment the moment you make it.</p></div>${st}
+  if(ui.ob===0)return`<div class="ob-hero"><div class="ob-art">${art3d('welcome',260,190)}</div><h1>Welcome to Kharcha</h1><p>Plan your month, then log every payment the moment you make it.</p></div>${st}
     <div class="lab">Your monthly income (take-home)</div>
     <div class="form"><label><span>Income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
     <p class="note">Used to show how much you're saving. You can skip this.</p>
