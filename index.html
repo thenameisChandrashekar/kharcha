@@ -494,6 +494,7 @@ body{background:var(--bg)}
 .kpic img{display:block;object-fit:contain;user-select:none;-webkit-user-select:none;pointer-events:none}
 .art3d{position:relative;flex:none;margin-left:auto}
 .art3d img{position:absolute;display:block;user-select:none;-webkit-user-select:none;pointer-events:none;animation:floaty 6s ease-in-out infinite}
+.art3d img[src='i-logo.webp']{animation:none}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media (prefers-reduced-motion:reduce){.art3d img{animation:none}}
 .bn-art{display:flex;align-items:center;justify-content:flex-end;width:auto!important;padding-right:8px}
@@ -834,13 +835,13 @@ kIcon=function(key,size=36){
 };
 /* 3D object compositions for banners and hero cards */
 const ART3D={
-  home:[['mascot',86,70,14,0],['coins',40,8,58,0],['sparkles',22,20,6,0]],
+  home:[['logo',128,80,0,0]],
   budget:[['calendar',62,30,8,-8],['target',50,78,40,10],['coins',36,8,60,0],['sparkles',22,92,6,0]],
   activity:[['barchart',62,36,10,-6],['chart',46,82,46,8],['sparkles',24,8,10,0],['star',22,90,8,14]],
   accounts:[['bank',60,48,6,0],['card',50,2,44,-14],['wallet',44,84,52,10],['coins',30,70,80,0]],
   profile:[['shield',58,40,10,-6],['lock',42,86,46,10],['cloud',40,0,56,0],['sparkles',22,92,6,0]],
   networth:[['gem',48,70,0,-12],['piggy',52,96,46,8],['coins',42,18,58,0],['rocket',34,10,6,-24],['sparkles',20,100,0,0]],
-  welcome:[['mascot',170,50,0,0],['coins',62,2,64,0],['rocket',58,96,4,-20],['gem',38,8,10,-10]],
+  welcome:[['logo',240,50,2,0]],
 };
 function art3d(name,w=160,h=120){const big=name==='welcome';
   return`<div class="art3d" style="width:${w}px;height:${h}px">${(ART3D[name]||[]).map(([k,s,x,y,r],i)=>{const src=['bank','card','wallet','piggy','chart','coins'].includes(k)&&s>48?`i-${k}@2.webp`:`i-${k}.webp`;
@@ -1596,7 +1597,7 @@ async function makePDF(){
 /* ---------- onboarding ---------- */
 function vOnboard(){
   const st=`<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=ui.ob?'on':''}"></i>`).join('')}</div>`;
-  if(ui.ob===0)return`<div class="ob-hero"><div class="ob-art">${art3d('welcome',260,190)}</div><h1>Welcome to Kharcha</h1><p>Plan your month, then log every payment the moment you make it.</p></div>${st}
+  if(ui.ob===0)return`<div class="ob-hero"><div class="ob-art">${art3d('welcome',250,250)}</div><h1>Welcome to Kharcha</h1><p>Plan your month, then log every payment the moment you make it.</p></div>${st}
     <div class="lab">Your monthly income (take-home)</div>
     <div class="form"><label><span>Income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
     <p class="note">Used to show how much you're saving. You can skip this.</p>

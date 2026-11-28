@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="bgc" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#FBF6E7"/><stop offset="1" stop-color="#EFE6CC"/></radialGradient></defs><rect width="512" height="512" fill="url(#bgc)"/>
+<!-- confetti -->
+<g opacity=".9"><circle cx="70" cy="70" r="5" fill="#E8735A"/><circle cx="470" cy="60" r="5" fill="#8DBF8B"/><circle cx="300" cy="190" r="4" fill="#5B8DB8"/><circle cx="60" cy="190" r="4" fill="#F4C542"/><circle cx="455" cy="170" r="5" fill="#E8735A"/><circle cx="230" cy="205" r="4" fill="#8DBF8B"/><circle cx="345" cy="155" r="3.5" fill="#F4C542"/><circle cx="165" cy="175" r="3.5" fill="#5B8DB8"/><circle cx="45" cy="300" r="4" fill="#0F9F6E"/><circle cx="470" cy="290" r="4" fill="#F4C542"/><circle cx="255" cy="28" r="4" fill="#E8735A"/><circle cx="400" cy="30" r="3.5" fill="#5B8DB8"/></g>
+<g><circle cx="256" cy="120" r="62" fill="#000" opacity=".08"/><circle cx="256" cy="118" r="62" fill="#8DBF8B"/><text x="256" y="141.56" font-family="ui-rounded,-apple-system,Arial Rounded MT Bold,Arial,sans-serif" font-size="68.2" font-weight="800" text-anchor="middle" fill="#1f4d2e">₹</text></g>
+<circle cx="256" cy="118" r="50" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="3 6"/>
+<g><circle cx="118" cy="115" r="42" fill="#000" opacity=".08"/><circle cx="118" cy="112" r="42" fill="#5C9EA0"/><circle cx="106.24" cy="98.56" r="18.900000000000002" fill="#fff" opacity=".12"/>
+<g transform="translate(93.85 87.85) scale(2.0124999999999997)"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="398" cy="107" r="42" fill="#000" opacity=".08"/><circle cx="398" cy="104" r="42" fill="#E8735A"/><circle cx="386.24" cy="90.56" r="18.900000000000002" fill="#fff" opacity=".12"/>
+<g transform="translate(373.85 79.85) scale(2.0124999999999997)"><path d="M3 4h2.2l2.4 11h10.2L20 7.5H6.3M9 19.6h.01M17 19.6h.01" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="96" cy="239" r="34" fill="#000" opacity=".08"/><circle cx="96" cy="236" r="34" fill="#E9B23E"/><circle cx="86.48" cy="225.12" r="15.3" fill="#fff" opacity=".12"/>
+<g transform="translate(76.45 216.45) scale(1.6291666666666664)"><path d="M4 8.5h12.5v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16.5 10H18a2.5 2.5 0 0 1 0 5h-1.5M7.5 2.8v3M10.5 2.8v3M13.5 2.8v3M3 21h15" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="418" cy="229" r="36" fill="#000" opacity=".08"/><circle cx="418" cy="226" r="36" fill="#5B7FB8"/><circle cx="407.92" cy="214.48" r="16.2" fill="#fff" opacity=".12"/>
+<g transform="translate(397.3 205.3) scale(1.7249999999999999)"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3.5 21h13M5 10h10M15 8l3 2.2V17a1.5 1.5 0 0 0 3 0V9l-3-3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="178" cy="43" r="26" fill="#000" opacity=".08"/><circle cx="178" cy="40" r="26" fill="#D9667F"/><circle cx="170.72" cy="31.68" r="11.700000000000001" fill="#fff" opacity=".12"/>
+<g transform="translate(163.05 25.05) scale(1.2458333333333333)"><path d="M13.5 2.5 5 13.5h6.5L10.5 21.5 19 10.5h-6.5z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="340" cy="43" r="26" fill="#000" opacity=".08"/><circle cx="340" cy="40" r="26" fill="#0F9F6E"/><circle cx="332.72" cy="31.68" r="11.700000000000001" fill="#fff" opacity=".12"/>
+<g transform="translate(325.05 25.05) scale(1.2458333333333333)"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7.5 18.5h.01M16.5 18.5h.01M7 15h1.5M15.5 15H17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g><circle cx="160" cy="198" r="15" fill="#000" opacity=".08"/><circle cx="160" cy="196" r="15" fill="#E9DDB8"/><text x="160" y="201.7" font-family="ui-rounded,-apple-system,Arial Rounded MT Bold,Arial,sans-serif" font-size="16.5" font-weight="800" text-anchor="middle" fill="#8a6d1d">₹</text></g><g><circle cx="356" cy="198" r="15" fill="#000" opacity=".08"/><circle cx="356" cy="196" r="15" fill="#E9DDB8"/><text x="356" y="201.7" font-family="ui-rounded,-apple-system,Arial Rounded MT Bold,Arial,sans-serif" font-size="16.5" font-weight="800" text-anchor="middle" fill="#8a6d1d">₹</text></g><g><circle cx="46" cy="140" r="13" fill="#000" opacity=".08"/><circle cx="46" cy="138" r="13" fill="#E9DDB8"/><text x="46" y="142.94" font-family="ui-rounded,-apple-system,Arial Rounded MT Bold,Arial,sans-serif" font-size="14.3" font-weight="800" text-anchor="middle" fill="#8a6d1d">₹</text></g><g><circle cx="468" cy="130" r="13" fill="#000" opacity=".08"/><circle cx="468" cy="128" r="13" fill="#E9DDB8"/><text x="468" y="132.94" font-family="ui-rounded,-apple-system,Arial Rounded MT Bold,Arial,sans-serif" font-size="14.3" font-weight="800" text-anchor="middle" fill="#8a6d1d">₹</text></g>
+<!-- notes -->
+<g transform="rotate(-18 250 300)">
+ <rect x="150" y="222" width="200" height="112" rx="10" fill="#6FBF9E"/><rect x="160" y="232" width="180" height="92" rx="6" fill="none" stroke="#2f7a5a" stroke-width="3"/>
+ <circle cx="250" cy="278" r="30" fill="#0B5A3E"/><text x="250" y="292" font-family="ui-rounded,-apple-system,Arial,sans-serif" font-size="40" font-weight="800" text-anchor="middle" fill="#CFF3E0">₹</text>
+ <circle cx="186" cy="256" r="8" fill="#2f7a5a" opacity=".5"/><circle cx="314" cy="300" r="8" fill="#2f7a5a" opacity=".5"/></g>
+<g transform="rotate(-6 300 320)">
+ <rect x="226" y="262" width="190" height="104" rx="10" fill="#F2B84B"/><rect x="236" y="272" width="170" height="84" rx="6" fill="none" stroke="#b8801a" stroke-width="3"/>
+ <circle cx="321" cy="314" r="27" fill="#C98A12"/><text x="321" y="327" font-family="ui-rounded,-apple-system,Arial,sans-serif" font-size="36" font-weight="800" text-anchor="middle" fill="#FFF1C9">₹</text></g>
+<!-- hand (behind wallet: palm & fingers) -->
+<path d="M62 512 L40 430 C36 410 46 392 64 386 L150 360 L160 512 Z" fill="#2E6E6A"/>
+<path d="M88 512 C70 470 74 418 112 380 C130 362 150 352 176 348 L178 512 Z" fill="#F2A97E"/>
+<!-- wallet -->
+<rect x="146" y="318" width="290" height="170" rx="30" fill="#5B3A29"/>
+<rect x="146" y="318" width="290" height="26" rx="13" fill="#4C301F"/>
+<rect x="160" y="332" width="262" height="142" rx="20" fill="none" stroke="#E9D8BC" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/>
+<rect x="378" y="364" width="82" height="70" rx="22" fill="#4A2F21"/>
+<rect x="388" y="374" width="62" height="50" rx="14" fill="none" stroke="#E9D8BC" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+<circle cx="424" cy="399" r="14" fill="#F4C542"/><circle cx="420" cy="395" r="5" fill="#fff" opacity=".6"/>
+<!-- thumb over the wallet front -->
+<path d="M150 446 C150 420 168 404 196 404 L282 404 C302 404 312 418 312 432 C312 446 302 458 282 458 L196 460 C168 462 150 460 150 446 Z" fill="#F2A97E"/>
+<path d="M262 410 C280 408 300 414 302 430 C303 444 292 452 278 452 C268 450 262 440 262 430 Z" fill="#F8C7A6"/>
+<path d="M150 446 C150 420 168 404 196 404" fill="none" stroke="#d98a5f" stroke-width="3" opacity=".6"/>
+</svg>
