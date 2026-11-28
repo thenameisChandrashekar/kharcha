@@ -284,7 +284,7 @@ svg.vz{display:block;width:100%;height:auto}
 .pdf-root h3{font-size:17px;margin:18px 0 8px}
 .txt{width:100%;border-collapse:collapse;font-size:12.5px}.txt th{text-align:left;color:#666;font-weight:600;border-bottom:2px solid #ddd;padding:6px 4px}
 .txt td{padding:5px 4px;border-bottom:1px solid #eee}.txt .pos{color:#16a34a}
-.kic{display:inline-grid;place-items:center;flex:none;border-radius:30%;position:relative;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35);vertical-align:middle}
+.kic{display:inline-grid;place-items:center;flex:none;position:relative;vertical-align:middle}
 .kic svg{display:block;overflow:visible}
 .ic{display:inline-grid;place-items:center;flex:none}
 .chip .kic{margin:-3px 2px -3px -4px}
@@ -367,8 +367,8 @@ svg.vz{display:block;width:100%;height:auto}
 .pkrow.locked{opacity:.8}
 .tick{color:var(--accent);font-weight:800;font-size:18px}
 .addtag{flex:none;font-size:13px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:5px 12px;border-radius:99px}
-.plus{width:40px;height:40px;border-radius:30%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:22px;font-weight:600;flex:none}
-.pkrow.create{background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.plus{width:40px;height:40px;border-radius:30%;display:grid;place-items:center;background:var(--brandg);box-shadow:0 4px 10px rgba(124,92,255,.35);color:#fff;font-size:22px;font-weight:600;flex:none}
+.pkrow.create{background:color-mix(in srgb,var(--brand) 8%,var(--card))}
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--sep);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;flex:none}.chk.on{background:var(--accent);border-color:var(--accent)}
 .obnav{position:sticky;bottom:0;padding:12px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 25%)}
 .banner.home{min-height:156px;margin-top:0}.banner.home .bn-text{padding-top:14px}.banner.home .bn-text small{font-weight:600}
@@ -396,6 +396,60 @@ svg.chart{display:block;width:100%;height:110px}
 code.url{display:block;word-break:break-all;background:var(--chip);padding:10px 12px;border-radius:10px;font-size:13px;margin:8px 0}
 ol.howto{padding-left:20px;margin:6px 0;font-size:15px}
 ol.howto li{margin:6px 0}
+
+/* ===== Kharcha premium theme layer ===== */
+:root{--brand:#7c5cff;--brand2:#ff4fa3;--brandg:linear-gradient(135deg,#7c5cff 0%,#b44cff 55%,#ff4fa3 100%);--good:#22c55e;
+  --bg:#f5f3fc;--card:rgba(255,255,255,.88);--chip:#eeebf8;--track:#e9e6f4;--key:rgba(255,255,255,.9);--text:#16131f;--sub:#7b7792;--sep:rgba(40,20,90,.08);
+  --shadow:0 1px 1px rgba(30,10,80,.03),0 8px 24px rgba(40,20,110,.06);--rim:rgba(255,255,255,.85);--accent:#22c55e}
+:root[data-theme="dark"]{--bg:#0b0a12;--card:rgba(29,26,43,.86);--chip:#25213a;--track:#2b2742;--key:rgba(38,34,56,.9);--text:#f6f4ff;--sub:#a29db8;--sep:rgba(255,255,255,.07);--shadow:0 10px 30px rgba(0,0,0,.35);--rim:rgba(255,255,255,.06);--accent:#34d36e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a12;--card:rgba(29,26,43,.86);--chip:#25213a;--track:#2b2742;--key:rgba(38,34,56,.9);--text:#f6f4ff;--sub:#a29db8;--sep:rgba(255,255,255,.07);--shadow:0 10px 30px rgba(0,0,0,.35);--rim:rgba(255,255,255,.06);--accent:#34d36e}}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.big,.amtd,.kpi b,.networth>b,.vi-big,.vs-text .big,.stats3 b,.hero .big{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+h1{font-weight:800;letter-spacing:-.8px}h2{font-weight:800;letter-spacing:-.3px}
+/* aurora background */
+body::before{content:"";position:fixed;inset:-20vh -20vw auto;height:80vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 50% at 15% 20%,rgba(124,92,255,.20),transparent 70%),radial-gradient(35% 45% at 85% 10%,rgba(255,79,163,.16),transparent 70%),radial-gradient(40% 50% at 60% 60%,rgba(46,230,166,.12),transparent 70%)}
+:root[data-theme="dark"] body::before{background:radial-gradient(40% 50% at 15% 20%,rgba(124,92,255,.30),transparent 70%),radial-gradient(35% 45% at 85% 10%,rgba(255,79,163,.20),transparent 70%),radial-gradient(40% 50% at 60% 60%,rgba(46,230,166,.12),transparent 70%)}
+/* surfaces */
+.card,.list,.form,.kpi,.selrows,.pklist,.catsearch,.mbanner,.lockcard,.alert,.anlink,.field,.icgrid,.libitem{border-radius:22px;box-shadow:var(--shadow),inset 0 0 0 1px var(--rim)}
+.list,.form,.selrows,.pklist{border-radius:22px}.field,.catsearch{border-radius:16px}
+/* brand actions */
+.btn{background:var(--brandg);border-radius:18px;font-weight:700;letter-spacing:.2px;box-shadow:0 10px 22px rgba(124,92,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{background:var(--card);color:var(--brand);box-shadow:var(--shadow),inset 0 0 0 1px var(--rim)}.btn.red{background:none;box-shadow:none;color:var(--danger)}
+.btn:disabled{opacity:.45}
+.paybtn,.addtag,.mbanner button{color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
+h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button{color:var(--brand)}
+.alert button{background:var(--brandg)}
+.chip.on,.ctile.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--card))}
+.pkrow.on{background:color-mix(in srgb,var(--brand) 10%,var(--card))}.tick{color:var(--brand)}
+.chk.on,.sw-t.on,.dcell.on{background:var(--brandg);border-color:transparent}.dcell.on{box-shadow:0 6px 14px rgba(124,92,255,.4)}
+.steps i.on{background:var(--brandg)}.icgrid button.on{border-color:var(--brand)}.lockkeys button svg{color:var(--brand)}
+.seg{background:var(--chip);border-radius:14px;padding:3px}.seg button{border-radius:11px}
+.seg button.on{background:var(--card);box-shadow:0 2px 8px rgba(40,20,110,.12);color:var(--text)}
+.addwrap .seg button.on{background:var(--brandg);color:#fff;box-shadow:0 6px 14px rgba(124,92,255,.35)}
+.keys button{border-radius:16px;background:var(--key);box-shadow:inset 0 0 0 1px var(--rim),0 1px 2px rgba(30,10,80,.06);font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:600}
+/* floating glass tab bar */
+#tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px 8px;border-radius:28px;border:0;max-width:496px;margin:0 auto;
+  background:color-mix(in srgb,var(--card) 78%,transparent);box-shadow:0 12px 30px rgba(30,10,80,.16),inset 0 0 0 1px var(--rim)}
+#tabbar button.on{color:var(--brand)}
+#tabbar #fab{width:60px;height:60px;margin:-28px 6px 0;background:var(--brandg);box-shadow:0 10px 24px rgba(180,76,255,.5),inset 0 1px 0 rgba(255,255,255,.4),0 0 0 5px var(--bg)}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(112px + env(safe-area-inset-bottom));border-radius:18px;background:rgba(22,19,31,.92)}
+/* sheets */
+#sheet{border-radius:28px 28px 0 0;background:var(--bg)}
+#sheet::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(60% 30% at 20% 0%,rgba(124,92,255,.14),transparent 70%),radial-gradient(50% 25% at 90% 5%,rgba(255,79,163,.10),transparent 70%)}
+/* hero + banners */
+.herocard{background:var(--card)}.hero .big{font-weight:800;letter-spacing:-1.5px}
+.hero-deco{color:var(--brand)}
+.banner{border-radius:28px;box-shadow:0 14px 30px rgba(60,20,140,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.pill.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.amt.pos,.kpi b.pos,.paid{color:var(--good)}
+.bar,.ht,.bva-t{background:var(--track)}
+.selrow .rt b,.pkrow .rt b{font-weight:600}
+.pklab{background:transparent;-webkit-backdrop-filter:none}
+.pklist .pklab{background:var(--card)}
+.ob-hero h1{font-size:32px}
+.avbtn .av{background:var(--brandg)}
 </style>
 </head>
 <body>
@@ -485,8 +539,17 @@ const ICON_RULES=[[/tailor|stitch|alteration|boutique/i,'shirt'],[/\bcar\b|bike|
   [/gym|fitness|sport/i,'dumbbell'],[/personal|salon|beauty|groom/i,'sparkle'],[/pet|dog|cat/i,'paw'],[/kid|child|baby|toy/i,'balloon'],[/gift/i,'gift'],[/household|home|furnit/i,'sofa'],
   [/donat|charity/i,'handheart'],[/party|drink|bar/i,'glass'],[/tax/i,'doc']];
 const guessIcon=name=>{for(const[r,k]of ICON_RULES)if(r.test(name))return k;return'grid'};
-function kIcon(key,size=36){const I=ICONS[key]||ICONS.grid;
-  return`<span class="kic" style="width:${size}px;height:${size}px;background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),linear-gradient(140deg,${I.g[0]},${I.g[1]})"><svg viewBox="0 0 24 24" width="${Math.round(size*.6)}" height="${Math.round(size*.6)}" aria-hidden="true"><path d="${I.d}" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}
+/* glossy glass tiles: colour body + glass cap + inner rim + coloured glow; white glyph with soft depth (no CSS filters) */
+const FILLED=new Set(['home','bolt','drop','phone','gas','play','shield','cap','user','coffee','car','fuel','train','bag','shirt','ticket','heart','sparkle','gift','sofa','glass','doc','card','piggy','wallet','grid','milk','leaf','news','tv','diya','laundry','laptop','book','pill','flask','bottle','receipt','balloon','paw','food','handheart','game','plane']);
+/* inner detail strokes (sub-path indexes) drawn in the tile colour so they show on the white glyph */
+const DETAIL={phone:[1],gas:[2],play:[1],shield:[1],car:[1,4,5],fuel:[2],train:[1,2,3],ticket:[1,2,3],heart:[1],gift:[2],glass:[3],doc:[1,2,3],card:[1,2],piggy:[1],wallet:[2],milk:[2],leaf:[1],news:[2,3,4],laundry:[1,2,3,4],book:[2],pill:[1],flask:[2],bottle:[2,3],receipt:[1,2,3],game:[1,2,3,4],plane:[1],drop:[1],tv:[],laptop:[]};
+const hexRGB=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const hexA=(h,a)=>`rgba(${hexRGB(h).join(',')},${a})`;
+const lighten=(h,t)=>`rgb(${hexRGB(h).map(v=>Math.round(v+(255-v)*t)).join(',')})`;
+function kIcon(key,size=36){const I=ICONS[key]||ICONS.grid,[g1,g2]=I.g,f=FILLED.has(key),gs=Math.round(size*.58),r=Math.round(size*.3);
+  const bg=`radial-gradient(120% 75% at 50% -18%,rgba(255,255,255,.62),rgba(255,255,255,.16) 52%,rgba(255,255,255,0) 53%),radial-gradient(80% 50% at 50% 118%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),linear-gradient(165deg,${lighten(g1,.28)},${g1} 38%,${g2})`;
+  const sh=`inset 0 1px 1px rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -3px 5px ${hexA(g2,.55)},0 ${Math.max(2,size*.08)}px ${Math.max(4,size*.22)}px ${hexA(g2,.38)}`;
+  return`<span class="kic" style="width:${size}px;height:${size}px;border-radius:${r}px;background:${bg};box-shadow:${sh}"><svg viewBox="0 0 24 24" width="${gs}" height="${gs}" aria-hidden="true"><path d="${I.d}" transform="translate(0 .9)" fill="${f?hexA(g2,.55):'none'}" stroke="${hexA(g2,.75)}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="${I.d}" fill="${f?'rgba(255,255,255,.95)':'none'}" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>${f&&DETAIL[key]&&DETAIL[key].length?(()=>{const sp=I.d.match(/M[^M]*/g)||[],dd=DETAIL[key].map(i=>sp[i]).filter(Boolean).join('');return`<path d="${dd}" fill="${key==='play'?g2:'none'}" stroke="${g2}" stroke-width="${key==='play'?1.2:1.9}" stroke-linecap="round" stroke-linejoin="round"/>`})():''}</svg></span>`}
 function catIco(c,size=36){if(c&&c.icon&&ICONS[c.icon])return kIcon(c.icon,size);
   return`<span class="ic" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.53)}px">${esc((c&&c.emoji)||'🏷️')}</span>`}
 const catMini=c=>catIco(c,20);
@@ -551,9 +614,9 @@ const ART={
     <g><ellipse cx="182" cy="134" rx="20" ry="6" fill="#e8a33d"/><ellipse cx="182" cy="127" rx="20" ry="6" fill="#f5c84c"/><ellipse cx="182" cy="120" rx="20" ry="6" fill="#ffd43b"/><ellipse cx="196" cy="104" rx="11" ry="11" fill="#ffd43b" stroke="#e8a33d" stroke-width="2"/><text x="196" y="108" font-size="11" text-anchor="middle" font-weight="800" fill="#a86613">₹</text></g>
     <path d="M168 66l14-14 10 8 16-20" fill="none" stroke="#2f9e44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 40h8v8" fill="none" stroke="#2f9e44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
-const BANNER={budget:['#7048e8','#9775fa'],activity:['#1971c2','#22b8cf'],accounts:['#e8590c','#f59f00'],profile:['#087f5b','#20c997']};
+const BANNER={budget:['#6d28d9','#db2777'],activity:['#2563eb','#06b6d4'],accounts:['#f97316','#ec4899'],profile:['#0d9488','#7c3aed']};
 function banner(kind,title,sub,right=''){const[g1,g2]=BANNER[kind];
-  return`<div class="banner" style="background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.25),transparent 45%),linear-gradient(135deg,${g1},${g2})">
+  return`<div class="banner" style="background:radial-gradient(60% 80% at 90% 10%,rgba(255,255,255,.28),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(255,200,80,.25),transparent 60%),linear-gradient(135deg,${g1},${g2})">
     <div class="bn-text"><h1>${title}</h1><small>${sub}</small>${right?`<div class="bn-right">${right}</div>`:''}</div><div class="bn-art">${ART[kind]}</div></div>`}
 
 /* ---------- more Kharcha icons ---------- */
@@ -579,6 +642,7 @@ Object.assign(ICONS,{
   coins:{g:['#ffd43b','#e67700'],d:'M8 6.5a5 2.3 0 1 0 10 0 5 2.3 0 1 0-10 0M8 6.5v4c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3v-4M3 12.5a5 2.3 0 1 0 10 0 5 2.3 0 1 0-10 0M3 12.5v4c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3v-4'},
   receipt:{g:['#ced4da','#868e96'],d:'M6 2.5h12v19l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 7h6M9 11h6M9 15h4'},
 });
+Object.entries({"home": ["#ffb347", "#ff6a00"], "bolt": ["#ffcf33", "#ff8a00"], "drop": ["#3fc3ff", "#0a6cff"], "wifi": ["#4f8bff", "#2340e0"], "phone": ["#2fe0b6", "#0a9d86"], "gas": ["#ff5d6c", "#d4142e"], "play": ["#ff5fa8", "#d81b72"], "bank": ["#5a8bff", "#2a49d8"], "shield": ["#3be38c", "#0f9d58"], "cap": ["#a974ff", "#6a2ee8"], "user": ["#7ee05a", "#2e9d24"], "wrench": ["#8b93a7", "#4b5263"], "cart": ["#2fe29c", "#0b9d66"], "food": ["#ff9f43", "#ff5e1a"], "coffee": ["#c9844f", "#7a3f1d"], "car": ["#3cc8ff", "#0a7fe0"], "fuel": ["#ff5a5a", "#cf1f2e"], "train": ["#3d8bff", "#1a4fe0"], "plane": ["#3fa1ff", "#1a5cff"], "bag": ["#ff5c9c", "#e01c6b"], "shirt": ["#a66bff", "#6c2bf0"], "ticket": ["#c06bff", "#8a22e8"], "heart": ["#ff5c6c", "#e0213b"], "dumbbell": ["#3fe079", "#119d3f"], "sparkle": ["#ff6fc4", "#e0218a"], "paw": ["#ffb547", "#e07b00"], "balloon": ["#ff6b6b", "#e02424"], "gift": ["#ff6a3d", "#e02d16"], "sofa": ["#c48a5a", "#7c4a2a"], "handheart": ["#ffa64d", "#ff6a1a"], "glass": ["#b46bff", "#ff3d9a"], "doc": ["#b8c0cc", "#7a8494"], "card": ["#4b5262", "#16181f"], "piggy": ["#ff7ab6", "#e0267a"], "chart": ["#2fe0a0", "#0b9d6c"], "wallet": ["#3fe07a", "#119d45"], "swap": ["#4fb8ff", "#1a6cff"], "grid": ["#9aa3b5", "#5c6478"], "milk": ["#66c6ff", "#2b8cff"], "leaf": ["#5ee88a", "#16a34a"], "news": ["#a8b0c0", "#5f6878"], "tv": ["#9b6bff", "#5b2be0"], "diya": ["#ffb13d", "#ff6a00"], "rings": ["#ffd23f", "#f59e0b"], "laundry": ["#4fd8ff", "#0a9ad8"], "laptop": ["#5a7dff", "#2b3fe0"], "shoe": ["#ff7a7a", "#e0302f"], "book": ["#4fa8ff", "#1a5fe0"], "music": ["#ff5fa0", "#d4145f"], "game": ["#9a6bff", "#5a22e8"], "bed": ["#6b8bff", "#3a4fe8"], "road": ["#7b8496", "#3b4252"], "pill": ["#ff6b6b", "#e0243b"], "flask": ["#3fe0b8", "#0ba37f"], "bottle": ["#ff9fc4", "#ff5c98"], "family": ["#ffab4d", "#ff6a1a"], "coins": ["#ffd84d", "#f59300"], "receipt": ["#d0d5de", "#8a93a3"]}).forEach(([k,g])=>{if(ICONS[k])ICONS[k].g=g});
 /* Kharcha category catalogue — [icon, name, monthly bill?, group] */
 const CAT_GROUPS=['Home & bills','Loans, insurance & savings','Food & groceries','Transport','Shopping','Health & fitness','Family & education','Lifestyle & fun','Festivals & giving','Taxes & fees','Others'];
 const STD_CATS=[
@@ -618,7 +682,7 @@ ART.home=`<svg viewBox="0 0 170 120" aria-hidden="true">
   <g fill="#fff"><path d="M150 54l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".9"/><path d="M78 20l1.4 3.6 3.6 1.4-3.6 1.4L78 30l-1.4-3.6L73 25l3.6-1.4z" opacity=".75"/></g>
   <g transform="translate(132 78)"><circle r="12" fill="#ffe066" stroke="#f08c00" stroke-width="2.5"/><text y="4.5" font-size="12" font-weight="800" text-anchor="middle" fill="#e67700">₹</text></g>
 </svg>`;
-BANNER.home=['#0b7a52','#20c997'];
+BANNER.home=['#5b21b6','#c026d3'];
 
 /* ---------- full-screen add entry ---------- */
 const ACC_KICON={bank:'bank',cash:'wallet',card:'card',savings:'piggy',invest:'chart'};
@@ -846,7 +910,7 @@ function vHome(){
   const cats=S.categories.filter(c=>!c.fixed&&(st.byCat[c.id]||budgetFor(c,ym))).sort((a,b)=>(st.byCat[b.id]||0)-(st.byCat[a.id]||0)).slice(0,4);
   const recent=[...S.txns].sort(sortTx).slice(0,5);
   return`
-  <div class="banner home" style="background:radial-gradient(circle at 80% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 0% 100%,rgba(0,0,0,.18),transparent 50%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
+  <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
     <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1><div class="bn-right">${monthSwitch()}</div></div>
     <div class="bn-art">${ART.home}</div>
     <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
