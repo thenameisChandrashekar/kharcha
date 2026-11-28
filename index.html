@@ -1070,7 +1070,8 @@ function passbookVisual(a){
     </div></button>`;
 }
 /* ---------- Indian currency art (stylised, original — no real banknote imagery) ---------- */
-const NOTE_C={500:['#c9c4b6','#8f8a7c','#5f5b50'],200:['#f7c948','#e3a21a','#8a5a00'],100:['#c3b3e6','#9a86cc','#4f3d80'],50:['#8fdbe6','#4fb3c4','#1d6c78'],20:['#cfe07a','#a9bd45','#56651a'],10:['#c99366','#9c6a43','#55361d']};
+const NOTE_C={500:['#e3e3d6','#a9a892','#4f4e3a'],200:['#fcd89c','#f0a23c','#8a4600'],100:['#e1d8f4','#a28fd6','#463482'],50:['#cdeff4','#62c2d3','#17646f'],20:['#e9efb6','#b7c457','#525f16'],10:['#f5cda5','#d98547','#66300f']};
+let _cid=0;
 /* split an amount into Indian notes (≥ ₹50 shown as notes) and coins (₹20 and below) */
 function inrBreakdown(amt){
   let r=Math.max(0,Math.floor(amt));const notes=[],coins=[];
@@ -1078,31 +1079,43 @@ function inrBreakdown(amt){
   for(const d of[20,10,5,2,1]){const n=Math.floor(r/d);if(n){coins.push([d,n]);r-=n*d}}
   return{notes,coins};
 }
+/* stylised banknote: colour of the real note, big ₹, rosette in the portrait window, thread, white value panel — no portrait/emblem/issuer text */
 function noteSVG(d,x,y,w,h,rot,count){
-  const[c1,c2,c3]=NOTE_C[d];const id='n'+d+Math.round(x)+Math.round(y);
+  const[c1,c2,c3]=NOTE_C[d],g='ng'+(++_cid),F='ui-rounded,-apple-system,system-ui,sans-serif';
+  let ros='';for(let i=0;i<12;i++)ros+=`<ellipse cx="0" cy="${-h*.17}" rx="${h*.07}" ry="${h*.17}" transform="rotate(${i*30})" fill="none" stroke="${c2}" stroke-width=".7" opacity=".85"/>`;
+  let waves='';for(let i=0;i<5;i++){const yy=h*(.3+i*.12);waves+=`<path d="M0 ${yy} Q${w*.06} ${yy-4} ${w*.12} ${yy} T${w*.24} ${yy}" fill="none" stroke="${c2}" stroke-width=".6" opacity=".7"/>`}
   return`<g transform="translate(${x} ${y}) rotate(${rot} ${w/2} ${h/2})">
-    <rect x="1.5" y="2.5" width="${w}" height="${h}" rx="3.5" fill="rgba(0,0,0,.18)"/>
-    <rect width="${w}" height="${h}" rx="3.5" fill="${c1}"/>
-    <rect x="3" y="3" width="${w-6}" height="${h-6}" rx="2" fill="none" stroke="${c2}" stroke-width="1"/>
-    <path d="M${w*.08} ${h*.78} Q${w*.3} ${h*.55} ${w*.5} ${h*.78} T${w*.92} ${h*.78}" fill="none" stroke="${c2}" stroke-width=".9" opacity=".8"/>
-    <path d="M${w*.08} ${h*.66} Q${w*.3} ${h*.43} ${w*.5} ${h*.66} T${w*.92} ${h*.66}" fill="none" stroke="${c2}" stroke-width=".6" opacity=".6"/>
-    <ellipse cx="${w*.74}" cy="${h*.42}" rx="${h*.24}" ry="${h*.27}" fill="rgba(255,255,255,.45)" stroke="${c2}" stroke-width=".8"/>
-    <line x1="${w*.56}" y1="3" x2="${w*.56}" y2="${h-3}" stroke="${c3}" stroke-width="1.3" stroke-dasharray="2.5 2" opacity=".7"/>
-    <text x="${w*.08}" y="${h*.36}" font-family="ui-rounded,-apple-system,system-ui,sans-serif" font-size="${h*.27}" font-weight="800" fill="${c3}">₹${d}</text>
-    <text x="${w*.74}" y="${h*.5}" font-family="ui-rounded,-apple-system,system-ui,sans-serif" font-size="${h*.2}" font-weight="800" fill="${c3}" text-anchor="middle" opacity=".55">${d}</text>
+    <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}" stop-opacity=".55"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+    <rect x="1.5" y="2.5" width="${w}" height="${h}" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect width="${w}" height="${h}" rx="3" fill="${c1}"/><rect width="${w}" height="${h}" rx="3" fill="url(#${g})" opacity=".75"/>
+    ${waves}
+    <rect x="${w*.04}" y="${h*.07}" width="${w*.3}" height="${h*.05}" rx="1" fill="${c3}" opacity=".55"/><rect x="${w*.4}" y="${h*.07}" width="${w*.5}" height="${h*.05}" rx="1" fill="${c3}" opacity=".45"/>
+    <text x="${w*.05}" y="${h*.26}" font-size="${h*.1}" font-weight="700" fill="${c3}" font-family="${F}" opacity=".8">KH ${String(d*537%999999).padStart(6,'2')}</text>
+    <text x="${w*.07}" y="${h*.72}" font-size="${h*.42}" font-weight="800" fill="${c3}" font-family="${F}">₹</text>
+    <g transform="translate(${w*.43} ${h*.52})"><circle r="${h*.32}" fill="rgba(255,255,255,.35)" stroke="${c2}" stroke-width=".8"/>${ros}<circle r="${h*.07}" fill="${c2}"/><text y="${h*.045}" font-size="${h*.1}" font-weight="800" text-anchor="middle" fill="#fff" font-family="${F}">₹</text></g>
+    <rect x="${w*.66}" y="0" width="${Math.max(1.6,w*.014)}" height="${h}" fill="${c3}" opacity=".55"/><g stroke="${c1}" stroke-width="${Math.max(1.6,w*.014)}">${[.18,.42,.66].map(t=>`<line x1="${w*.66+w*.007}" y1="${h*t}" x2="${w*.66+w*.007}" y2="${h*t+h*.08}"/>`).join('')}</g>
+    <circle cx="${w*.78}" cy="${h*.34}" r="${h*.1}" fill="none" stroke="${c3}" stroke-width=".9" opacity=".6"/>
+    <text x="${w*.95}" y="${h*.29}" font-size="${h*.17}" font-weight="800" text-anchor="end" fill="${c3}" font-family="${F}">${d}</text>
+    <rect x="${w*.7}" y="${h*.6}" width="${w*.27}" height="${h*.3}" rx="2" fill="rgba(255,255,255,.88)"/>
+    <text x="${w*.835}" y="${h*.83}" font-size="${h*.22}" font-weight="800" text-anchor="middle" fill="${c3}" font-family="${F}">₹${d}</text>
+    <rect width="${w}" height="${h}" rx="3" fill="none" stroke="${c2}" stroke-width="1"/>
     ${count>1?`<g transform="translate(${w-4} -4)"><rect x="-17" y="-7" width="22" height="14" rx="7" fill="#16131f"/><text x="-6" y="3.6" font-size="9" font-weight="800" fill="#fff" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">×${count>99?'99+':count}</text></g>`:''}
   </g>`;
 }
+/* coins: silver with laurel wreath (₹1/₹2/₹5), bimetallic ₹10 (gold rim) and 12-sided ₹20 */
 function coinSVG(d,cx,cy,r,count){
-  const bi=d===10||d===20;const steel=['#eef1f4','#aab2bc','#6b7480'],gold=['#ffe08a','#e0a92b','#8a5a00'];
-  const outer=bi?(d===10?gold:steel):steel,inner=bi?(d===10?steel:gold):steel;
-  const shape=d===20?`<polygon points="${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`}).join(' ')}" fill="${outer[1]}"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${outer[1]}"/>`;
-  return`<g><circle cx="${cx+.8}" cy="${cy+1.6}" r="${r}" fill="rgba(0,0,0,.22)"/>${shape}
-    <circle cx="${cx}" cy="${cy}" r="${r*.86}" fill="${outer[0]}"/>
-    ${bi?`<circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="${inner[1]}"/><circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="${inner[0]}"/>`:''}
-    <circle cx="${cx}" cy="${cy}" r="${r*.86}" fill="none" stroke="${outer[1]}" stroke-width=".8" stroke-dasharray="1 1.2" opacity=".8"/>
-    <text x="${cx}" y="${cy+r*.28}" font-size="${r*.8}" font-weight="800" text-anchor="middle" fill="${(bi?inner:outer)[2]}" font-family="ui-rounded,-apple-system,system-ui,sans-serif">${d}</text>
-    <ellipse cx="${cx-r*.3}" cy="${cy-r*.42}" rx="${r*.35}" ry="${r*.16}" fill="rgba(255,255,255,.55)"/>
+  const id='cg'+(++_cid),F='ui-rounded,-apple-system,system-ui,sans-serif';
+  const silver=['#ffffff','#d5dae0','#8d96a1','#59616b'],gold=['#fff2c2','#f0c454','#b8861b','#6f4e05'];
+  const bi=d===10||d===20,rim=d===10?gold:silver,core=d===20?gold:silver;
+  const grad=(gid,c)=>`<radialGradient id="${gid}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;
+  const outline=d===20?`<polygon points="${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6+Math.PI/12;return`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`}).join(' ')}" fill="url(#${id}a)" stroke="${rim[3]}" stroke-width=".6"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}a)" stroke="${rim[3]}" stroke-width=".6"/>`;
+  let wreath='';if(!bi){for(let i=0;i<7;i++){const t=(125+i*18)*Math.PI/180,t2=(55-i*18)*Math.PI/180,rr=r*.7;
+    wreath+=`<ellipse cx="${cx+rr*Math.cos(t)}" cy="${cy-rr*Math.sin(t)}" rx="${r*.1}" ry="${r*.05}" transform="rotate(${-(125+i*18)+90} ${cx+rr*Math.cos(t)} ${cy-rr*Math.sin(t)})" fill="${rim[2]}" opacity=".75"/><ellipse cx="${cx+rr*Math.cos(t2)}" cy="${cy-rr*Math.sin(t2)}" rx="${r*.1}" ry="${r*.05}" transform="rotate(${-(55-i*18)+90} ${cx+rr*Math.cos(t2)} ${cy-rr*Math.sin(t2)})" fill="${rim[2]}" opacity=".75"/>`}}
+  return`<g><defs>${grad(id+'a',rim)}${grad(id+'b',core)}</defs><circle cx="${cx+.8}" cy="${cy+1.8}" r="${r}" fill="rgba(0,0,0,.25)"/>${outline}
+    <circle cx="${cx}" cy="${cy}" r="${r*.88}" fill="none" stroke="${rim[2]}" stroke-width=".7" opacity=".7"/>
+    ${bi?`<circle cx="${cx}" cy="${cy}" r="${r*.64}" fill="url(#${id}b)" stroke="${core[3]}" stroke-width=".5"/>`:wreath}
+    <text x="${cx}" y="${cy+r*(bi?.22:.3)}" font-size="${r*(bi?.62:.95)}" font-weight="800" text-anchor="middle" fill="${(bi?core:rim)[3]}" font-family="${F}">${bi?'₹'+d:d}</text>
+    <ellipse cx="${cx-r*.32}" cy="${cy-r*.45}" rx="${r*.38}" ry="${r*.14}" fill="rgba(255,255,255,.6)"/>
     ${count>1?`<g transform="translate(${cx+r*.7} ${cy-r*.8})"><rect x="-1" y="-6" width="${count>9?19:15}" height="12" rx="6" fill="#16131f"/><text x="${count>9?8.5:6.5}" y="3" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">×${count>99?'99+':count}</text></g>`:''}</g>`;
 }
 /* wallet: notes fanned out of the top, coins spilling on the edge — all from the real amount */
