@@ -64,6 +64,17 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Reports",
+      "url": "/kharcha/?an=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "screenshots": [

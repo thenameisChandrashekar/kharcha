@@ -689,6 +689,21 @@ details.settled{margin-top:10px}details.settled summary{color:var(--sub);font-si
 .famcode{font-size:26px;font-weight:800;letter-spacing:.16em;margin-top:4px;font-family:ui-monospace,Menlo,monospace}
 .xdel{color:var(--danger);font-size:17px;padding:6px 10px;flex:none}
 .avi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#10b981,#047857)}
+
+body.privacy :is(.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span):not(.peek){filter:blur(8px);transition:filter .2s}
+body.privacy #sheet .amtd{filter:none}
+body.shield #app,body.shield #sheet{filter:blur(22px)}
+.linkbtn{display:block;margin:14px auto 0;color:var(--sub);font-size:14px;text-decoration:underline}
+.streak{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#f59e0b 16%,var(--card)),var(--card));box-shadow:inset 0 0 0 1px var(--glass-b)}
+.streak .fire{font-size:26px}.streak .rt{flex:1;min-width:0}.streak b{display:block;font-size:15px}.streak small{color:var(--sub);font-size:12.5px}
+.streak.install{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card))}
+.addtag.ghostb{background:transparent;box-shadow:none;font-size:20px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px;border-radius:16px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-b);opacity:.45;filter:grayscale(1)}
+.badge.on{opacity:1;filter:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#f59e0b 60%,transparent)}
+.badge span{font-size:30px}.badge b{font-size:13px;margin-top:4px}.badge small{font-size:11px;color:var(--sub);line-height:1.25}
+.recap .kpis{grid-template-columns:1fr 1fr}
+.bn-actions .thbtn+.thbtn{margin-left:0}
 </style>
 </head>
 <body>
@@ -715,7 +730,8 @@ const KEY='kharcha.v1';
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr=n=>{n=Math.round(+n||0);return (n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN')};
+const inr=n=>{let P={};try{P=prefs}catch(e){}let c=['₹','en-IN'];try{if(CURS[P.cur])c=CURS[P.cur]}catch(e){}const dp=P.dec?2:0;n=+n||0;if(!dp)n=Math.round(n);
+  return (n<0?'−':'')+c[0]+Math.abs(n).toLocaleString(P.grp==='intl'?'en-US':c[1],{minimumFractionDigits:dp,maximumFractionDigits:dp})};
 const isoDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>isoDate(new Date());
 const curYM=()=>pym(today());
@@ -834,7 +850,7 @@ const SFX={
   toggle:()=>beep(1200,.05,{type:'triangle',vol:.06}),
 };
 const CLICK_SFX=new Set(['tap','key','select','open','close','toggle']); /* clicks stay silent — only completed actions make a sound */
-function sfx(k){if(CLICK_SFX.has(k))return;try{SFX[k]&&SFX[k]()}catch(e){}}
+function sfx(k){try{haptic(k)}catch(e){}if(CLICK_SFX.has(k))return;try{SFX[k]&&SFX[k]()}catch(e){}}
 
 /* ---------- calendar picker for "day of the month" fields ---------- */
 function dayPickerHTML(title,sel,onPick,backFn){
@@ -1351,7 +1367,7 @@ async function syncWithCloud(interactive){
 window.onCloudUser=u=>{if(u&&!cloudUser&&window._signingIn){sfx('unlock');window._signingIn=false}cloudUser=u;cloudState=u?'syncing':'signedout';if(u)syncWithCloud(false).then(()=>{if(!locked&&!document.body.classList.contains('sheet-open'))render()});else if(!locked)render()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
-const ui={tab:'home',ym:curYM(),ob:0,q:'',f:'all',act:'list',range:{preset:'month'}};
+const ui={tab:prefs.start||'home',ym:curYM(),ob:0,q:'',f:'all',act:'list',range:{preset:'month'}};
 let draft=null;
 
 const cat=id=>S.categories.find(c=>c.id===id)||{icon:'grid',name:'Deleted category',budget:0};
@@ -1586,12 +1602,12 @@ function cashflowHTML(from,to,T){const ms=[];let ym=from.slice(0,7);while(ym<=to
   <div class="tipline">Net: ${d.map(x=>`${ymLabel(x.m).slice(0,3)} <b class="${x.i-x.e>=0?'pos':'over'}">${x.i-x.e>=0?'+':'−'}${inr(Math.abs(x.i-x.e))}</b>`).join(' · ')}</div></div>`}
 function weekdayHTML(R,T){const s=[0,0,0,0,0,0,0],n=[0,0,0,0,0,0,0];for(let i=0;i<R.days;i++){n[new Date(Date.parse(R.from+'T00:00:00')+i*864e5).getDay()]++}
   R.ex.filter(t=>!cat(t.catId).fixed).forEach(t=>s[new Date(t.date+'T00:00:00').getDay()]+=t.amount);const av=s.map((v,i)=>n[i]?v/n[i]:0),max=Math.max(1,...av),names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];if(!s.some(Boolean))return'';
-  const order=[1,2,3,4,5,6,0];
+  const order=prefs.wk==='0'?[0,1,2,3,4,5,6]:[1,2,3,4,5,6,0];
   return`<div class="card viz pdf-block"><h3>Average by weekday <span>daily spending</span></h3>${order.map(i=>`<div class="hrow pdf-block" data-tip="${names[i]}: ${inr(av[i])}/day"><span class="hl" style="flex:0 0 44px">${names[i]}</span><span class="ht"><i style="width:${av[i]/max*100}%;background:${av[i]===max?T.bills:T.bar}"></i></span><span class="hv">${inr(av[i])}</span></div>`).join('')}</div>`}
 function heatmapHTML(R,T){if(R.days>92||R.monthly)return'';const v={};R.ex.filter(t=>!cat(t.catId).fixed).forEach(t=>v[t.date]=(v[t.date]||0)+t.amount);const max=Math.max(1,...Object.values(v));
-  const start=new Date(R.from+'T00:00:00'),pad=(start.getDay()+6)%7;const cells=[];for(let i=0;i<pad;i++)cells.push('<i class="hm e"></i>');
+  const start=new Date(R.from+'T00:00:00'),pad=prefs.wk==='0'?start.getDay():(start.getDay()+6)%7;const cells=[];for(let i=0;i<pad;i++)cells.push('<i class="hm e"></i>');
   for(let i=0;i<R.days;i++){const d=isoDate(new Date(start.getTime()+i*864e5)),x=v[d]||0,a=x?.18+.82*x/max:0;cells.push(`<i class="hm" style="${x?`background:${T.bar};opacity:${a.toFixed(2)}`:''}" data-tip="${fmtD(d)}: ${x?inr(x):'no spend'}"><b>${+d.slice(8)}</b></i>`)}
-  return`<div class="card viz pdf-block"><h3>Spending calendar <span>darker = more</span></h3><div class="hmhead">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="hmgrid">${cells.join('')}</div></div>`}
+  return`<div class="card viz pdf-block"><h3>Spending calendar <span>darker = more</span></h3><div class="hmhead">${(prefs.wk==='0'?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S']).map(x=>`<span>${x}</span>`).join('')}</div><div class="hmgrid">${cells.join('')}</div></div>`}
 function tagsHTML(R){const m={};R.ex.forEach(t=>(t.tags||[]).forEach(g=>m[g]=(m[g]||0)+t.amount));const L=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(!L.length)return'';
   return`<div class="card viz pdf-block"><h3>By tag</h3>${L.slice(0,10).map(([g,v])=>`<div class="hrow pdf-block"><span class="hl">#${esc(g)}</span><span class="hv">${inr(v)}</span></div>`).join('')}</div>`}
 function catDrill(id){const c=cat(id),[from,to]=rangeOf(ui.range);const ms=[];for(let i=11;i>=0;i--)ms.push(shiftYM(today().slice(0,7),-i));
@@ -1679,6 +1695,81 @@ function familySheet(prefill){
   <div style="margin-top:18px"><button class="btn red" onclick="A.famLeave()">Leave family</button></div>`);
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
+/* ---------- security, settings, engagement ---------- */
+const APP_VER=34;
+const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
+const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
+const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
+function applyPrefsUI(){const z=(TEXT_SIZES.find(x=>x[0]===(prefs.text||'m'))||TEXT_SIZES[1])[2];document.body.style.zoom=z===1?'':z;document.body.classList.toggle('privacy',!!prefs.hideAmt)}
+function haptic(k){if(!prefs.haptic||!navigator.vibrate)return;try{navigator.vibrate(k==='error'?[30,40,30]:k==='save'||k==='pay'||k==='income'||k==='bill'||k==='transfer'?18:10)}catch(e){}}
+/* encrypted backup (AES-GCM, key from password via PBKDF2) */
+const _te=new TextEncoder(),_td=new TextDecoder();
+const _b64=u=>{let s='';new Uint8Array(u).forEach(b=>s+=String.fromCharCode(b));return btoa(s)},_unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function _key(pw,salt){const k=await crypto.subtle.importKey('raw',_te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptJSON(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await _key(pw,salt),_te.encode(JSON.stringify(obj)));return{kharchaEnc:1,salt:_b64(salt),iv:_b64(iv),data:_b64(ct)}}
+async function decryptJSON(o,pw){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:_unb64(o.iv)},await _key(pw,_unb64(o.salt)),_unb64(o.data));return JSON.parse(_td.decode(pt))}
+function restoreObj(d){if(!Array.isArray(d.categories)||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;
+  if(!confirm(`Replace current data with this backup (${d.txns.length} entries)?`))return;S=d;S.setup=true;save();A.close();render();toast('Backup restored')}
+/* streaks & achievements */
+function activeDays(){const s=new Set(S.txns.map(t=>t.date));(S.checkins||[]).forEach(d=>s.add(d));return s}
+function streak(){const s=activeDays();let d=new Date(),n=0;if(!s.has(isoDate(d)))d=new Date(d.getTime()-864e5);while(s.has(isoDate(d))){n++;d=new Date(d.getTime()-864e5)}return n}
+function bestStreak(){const L=[...activeDays()].sort();let best=0,cur=0,prev=null;L.forEach(x=>{cur=prev&&_dd(prev,x)===1?cur+1:1;best=Math.max(best,cur);prev=x});return best}
+function underBudgetMonths(){let n=0;for(let i=1;i<=12;i++){const m=shiftYM(curYM(),-i),st=stats(m);if(st.budget&&st.spent&&st.spent<=st.budget)n++}return n}
+function badges(){const b=bestStreak(),tx=S.txns.length;return[
+  ['✍️','First entry','Log your first payment',tx>=1],
+  ['🔥','On a roll','7-day logging streak',b>=7],
+  ['🏅','Habit formed','30-day logging streak',b>=30],
+  ['💯','Century','100 entries logged',tx>=100],
+  ['🎯','Planner','Set a budget for a category',S.categories.some(c=>+c.budget>0)],
+  ['🏆','Under budget','Finish a month within budget',underBudgetMonths()>=1],
+  ['👑','Budget boss','3 months within budget',underBudgetMonths()>=3],
+  ['🧘','Zen day','Check in a no-spend day',(S.checkins||[]).length>=1],
+  ['🐷','Goal getter','Reach a savings goal',(S.goals||[]).some(g=>goalInfo(g).done)],
+  ['🤝','Fair share','Split an expense with friends',(S.groups||[]).some(g=>(g.exps||[]).length)],
+  ['👨‍👩‍👧','Family first','Join a family',!!S.family],
+  ['☁️','Safe & sound','Turn on cloud backup',!!cloudUser]]}
+function streakHTML(){if(!S.txns.length)return'';const n=streak(),td=today(),done=activeDays().has(td),late=new Date().getHours()>=18;
+  return`<div class="streak"><span class="fire">${n?'🔥':'💤'}</span><div class="rt"><b>${n?n+'-day streak':'Start a streak'}</b><small>${done?'Logged today — nice!':late?'Log today’s spends, or check in a no-spend day':'Log something today to keep it going'}</small></div>${!done?`<button class="addtag" onclick="A.checkin()">No spend today</button>`:`<button class="addtag ghostb" onclick="A.badges()">🏆</button>`}</div>`}
+function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false;const top=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]).slice(0,3),saved=st.income-st.spent,within=st.budget?st.spent<=st.budget:null;
+  const big=st.ex.reduce((m,t)=>!m||t.amount>m.amount?t:m,null);
+  openSheet(`<div class="grab"></div><div class="shead"><button></button><b>${ymLabel(ym).split(' ')[0]} recap</b><button onclick="A.close()">Done</button></div>
+  <div class="card recap" style="text-align:center"><div style="font-size:44px">${within===false?'😬':within?'🏆':'📊'}</div><h2 style="justify-content:center;margin:6px 0 2px">${within===false?'Over budget by '+inr(st.spent-st.budget):within?'Within budget!':'Your month in numbers'}</h2>
+   <div class="sub">${pLabel(ym)}</div><div class="kpis" style="margin-top:12px"><div class="kpi"><small>Spent</small><b>${inr(st.spent)}</b></div><div class="kpi"><small>${saved>=0?'Saved':'Overspent'}</small><b class="${saved>=0?'pos':'over'}">${inr(Math.abs(saved))}</b></div></div></div>
+  ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
+  ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">💬 Share</button></div>`);return true}
+const WHATS_NEW=[['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
+  <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
+  <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
+let _installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_installEvt=e});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+function installCardHTML(){if(isStandalone()||prefs.installHide||!S.txns.length)return'';if(!_installEvt&&!isIOS())return'';
+  return`<div class="streak install"><span class="fire">📲</span><div class="rt"><b>Add Kharcha to your Home Screen</b><small>${_installEvt?'Opens full-screen, works offline':'Tap Share <b>⎋</b> then “Add to Home Screen”'}</small></div>${_installEvt?`<button class="addtag" onclick="A.install()">Install</button>`:''}<button class="xdel" onclick="A.installHide()">✕</button></div>`}
+function dailyICS(time){const[h,m]=(time||'21:00').split(':').map(Number),pad=n=>String(n).padStart(2,'0'),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+  const D=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,e=new Date(d.getTime()+5*6e4),url=location.origin+location.pathname;
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kharcha//Daily reminder//EN','BEGIN:VEVENT','UID:kharcha-daily@kharcha.app',`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${D(d)}`,`DTEND:${D(e)}`,'RRULE:FREQ=DAILY','SUMMARY:💚 Log today’s spends in Kharcha',`URL:${url}?add=1`,`DESCRIPTION:${url}?add=1`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Log today’s spends','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function prefsSheet(){const cur=prefs.cur||'INR',accs=S.accounts.filter(a=>!a.hidden&&['bank','cash','card','savings'].includes(a.type));
+  openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Preferences</b><button onclick="A.close();A.render()">Done</button></div>
+  <div class="lab">Money format</div><div class="form">
+   <label><span>Currency</span><select onchange="A.pref('cur',this.value)">${Object.entries(CURS).map(([k,[s,,n]])=>`<option value="${k}" ${cur===k?'selected':''}>${s.trim()} · ${n}</option>`).join('')}</select></label>
+   <label><span>Number style</span><select onchange="A.pref('grp',this.value)"><option value="in">1,00,000 (lakh)</option><option value="intl" ${prefs.grp==='intl'?'selected':''}>100,000 (international)</option></select></label>
+   <label><span>Show paise / cents</span><select onchange="A.pref('dec',this.value==='1')"><option value="0">No — round off</option><option value="1" ${prefs.dec?'selected':''}>Yes — 2 decimals</option></select></label></div>
+  <p class="note">Example: ${inr(1234567.5)}. Only the symbol changes — amounts aren’t converted.</p>
+  <div class="lab" style="margin-top:16px">Display</div><div class="form">
+   <label><span>Text size</span><select onchange="A.pref('text',this.value)">${TEXT_SIZES.map(([k,l])=>`<option value="${k}" ${(prefs.text||'m')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span>Open app on</span><select onchange="A.pref('start',this.value)">${[['home','Home'],['txns','Activity'],['budget','Budget'],['accounts','Accounts']].map(([k,l])=>`<option value="${k}" ${(prefs.start||'home')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span>Week starts on</span><select onchange="A.pref('wk',this.value)"><option value="1">Monday</option><option value="0" ${prefs.wk==='0'?'selected':''}>Sunday</option></select></label>
+   <label><span>Hide amounts</span><select onchange="A.pref('hideAmt',this.value==='1')"><option value="0">Off</option><option value="1" ${prefs.hideAmt?'selected':''}>On — blur until tapped</option></select></label></div>
+  <div class="lab" style="margin-top:16px">New entries</div><div class="form">
+   <label><span>Default account</span><select onchange="A.pref('defAcc',this.value)"><option value="">Last one used</option>${accs.map(a=>`<option value="${a.id}" ${prefs.defAcc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+   <label><span>Vibrate on save</span><select onchange="A.pref('haptic',this.value==='1')"><option value="0">Off</option><option value="1" ${prefs.haptic?'selected':''}>On (Android)</option></select></label></div>
+  <div class="lab" style="margin-top:16px">Daily reminder</div><div class="form"><label><span>Remind me at</span><input type="time" value="${prefs.remindAt||'21:00'}" onchange="A.pref('remindAt',this.value)"></label></div>
+  <button class="btn ghost" style="margin-top:8px" onclick="A.dailyReminder()">🔔 Add daily reminder to Calendar</button>
+  <p class="note">A repeating calendar alarm reminds you to log, even when Kharcha is closed.</p>
+  <button class="btn ghost" style="margin-top:16px" onclick="A.resetPrefs()">Reset preferences</button>`)}
+
 /* ---------- rendering ---------- */
 function render(){
   _bc.clear();
@@ -1725,7 +1816,7 @@ function vHome(){
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
     <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1>${proBadge()}<div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
-    <div class="bn-actions"><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
+    <div class="bn-actions"><button class="thbtn" onclick="A.togglePrivacy()" aria-label="Hide or show amounts">${prefs.hideAmt?'🙈':'👁️'}</button><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
   ${isCur?dueAlerts()+attentionHTML():''}
   <div class="card herocard"><svg class="hero-deco" viewBox="0 0 200 140" aria-hidden="true"><circle cx="170" cy="20" r="60" fill="currentColor" opacity=".07"/><circle cx="200" cy="120" r="50" fill="currentColor" opacity=".06"/><g opacity=".18"><ellipse cx="160" cy="112" rx="22" ry="7" fill="#f5c84c"/><ellipse cx="160" cy="104" rx="22" ry="7" fill="#ffd43b"/><ellipse cx="160" cy="96" rx="22" ry="7" fill="#ffe066"/></g></svg>
@@ -1735,6 +1826,7 @@ function vHome(){
     </div>
     <div class="stats3"><div>Daily budget<b>${inr(st.varBudget)}</b></div><div>Spent<b>${inr(st.varSpent)}</b></div><div>Per day<b>${inr(st.varBudget/dim)}</b></div></div>
   </div>
+  ${isCur?streakHTML()+installCardHTML():''}
   ${billsSection(ym,st)}
   <h2>Daily spending <button onclick="A.tab('budget')">See all</button></h2>
   <div class="list">${cats.length?cats.map(c=>catCard(c,st.byCat[c.id]||0)).join(''):`<div class="empty">Set daily-spending budgets in the Budget tab.</div>`}</div>
@@ -2450,6 +2542,7 @@ function settingsBody(){
   return`<button class="procard" onclick="A.pro()"><span>${kIcon('sparkle',44)}</span><div class="rt"><b>${prefs.pro?'Kharcha Pro — active':'Kharcha Pro'}</b><small>${prefs.pro?'Thanks for supporting Kharcha':trialLeft()?`Free trial · ${trialLeft()} days left`:'Cloud backup, analytics, reminders & more'}</small></div><span class="chev">›</span></button>
   <div class="lab" style="margin-top:22px">Appearance</div>
   <div class="seg themeseg">${[['system','📱 System'],['light','☀️ Light'],['dark','🌙 Dark']].map(([k,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${l}</button>`).join('')}</div>
+  <button class="btn ghost" style="margin-top:10px" onclick="A.prefsSheet()">⚙️ Preferences — currency, text size, defaults, reminder</button>
   <div class="lab" style="margin-top:22px">Budget</div>
   <button class="btn ghost" onclick="A.periodSheet()">📅 Budget month starts on the ${ord(startDay())}</button>
   <div class="form"><label><span>Warn me at</span><select onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
@@ -2469,10 +2562,19 @@ function settingsBody(){
   <p class="note">Creates a repeating monthly reminder for each bill that has a due day (set it in Budget → tap a bill). Due-soon bills also show at the top of Home.</p>
   <div class="lab" style="margin-top:22px">Security</div>
   <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?'🔒 App lock: On':'🔓 Turn on app lock (PIN + Face ID)'}</button>
+  <button class="list soundrow" onclick="A.togglePrivacy();render()"><div class="row"><span class="ic">🙈</span><span class="rt"><b>Hide amounts</b><small>Blur money on screen in public — tap any amount to peek</small></span><span class="sw-t ${prefs.hideAmt?'on':''}"><i></i></span></div></button>
+  <p class="note">With app lock on, Kharcha also blurs itself in the app switcher.</p>
+  <div class="lab" style="margin-top:22px">Fun & more</div>
+  <button class="btn ghost" onclick="A.badges()">🏆 Achievements (${badges().filter(x=>x[3]).length}/${badges().length}) · 🔥 ${streak()}-day streak</button>
+  <button class="btn ghost" onclick="A.recap()">📅 Last month’s recap</button>
+  <button class="btn ghost" onclick="A.whatsNew()">✨ What’s new</button>
+  <button class="btn ghost" onclick="A.shareApp()">📣 Share Kharcha with friends</button>
+  ${!isStandalone()&&_installEvt?`<button class="btn ghost" onclick="A.install()">📲 Install Kharcha app</button>`:''}
   <div class="lab" style="margin-top:22px">Backup</div>
   <button class="btn ghost" onclick="A.family()">👨‍👩‍👧 Family sharing${S.family?' · '+esc(S.family.name||''):''}</button>
   <button class="btn ghost" onclick="A.csvAll()">📄 Export all entries (Excel / CSV)</button>
   <button class="btn ghost" onclick="A.exportData()">Export backup (.json)</button>
+  <button class="btn ghost" onclick="A.exportEnc()">🔐 Export password-protected backup</button>
   <button class="btn ghost" onclick="$('#importer').click()">Restore from backup</button>
   <p class="note">${cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.'}</p>
   <div style="margin-top:22px"><button class="btn red" onclick="A.reset()">Erase all data on this phone</button><button class="btn red" onclick="A.deleteAccount()">Delete my account & all data</button></div>
@@ -2503,7 +2605,7 @@ const A={
   close(){stopScan();$('#sheet').classList.remove('scanfull');if(document.body.classList.contains('sheet-open'))sfx('close');document.body.classList.remove('sheet-open');draft=null;if(S.setup&&!locked)render()},
   add(opts={}){
     if(!S.setup)return;
-    const first=S.accounts.find(a=>a.id===S.lastAccId)||S.accounts[0];
+    const first=S.accounts.find(a=>a.id===prefs.defAcc&&!a.hidden)||S.accounts.find(a=>a.id===S.lastAccId)||S.accounts[0];
     ui.catq='';draft={id:null,type:'expense',amt:'',catId:null,accId:first&&first.id,toAccId:null,note:'',date:today(),...opts};
     renderAdd();openSheet();
   },
@@ -2575,6 +2677,25 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  prefsSheet:()=>prefsSheet(),
+  pref(k,v){prefs[k]=v;savePrefs();applyPrefsUI();_bc.clear();prefsSheet();render()},
+  resetPrefs(){if(!confirm('Reset currency, text size and other preferences to default?'))return;['cur','grp','dec','text','start','wk','hideAmt','defAcc','haptic','remindAt'].forEach(k=>delete prefs[k]);savePrefs();applyPrefsUI();prefsSheet();render()},
+  togglePrivacy(){prefs.hideAmt=!prefs.hideAmt;savePrefs();applyPrefsUI();toast(prefs.hideAmt?'Amounts hidden — tap one to peek':'Amounts visible')},
+  async dailyReminder(){const ics=dailyICS(prefs.remindAt);await shareFile('Kharcha-daily-reminder.ics',ics,'text/calendar');},
+  checkin(){const d=today();if(S.txns.some(t=>t.date===d&&t.type==='expense')&&!confirm('You already have spends today. Check in anyway?'))return;S.checkins=[...new Set([...(S.checkins||[]),d])];save();sfx('save');render();toast(`🧘 No-spend day logged · ${streak()}-day streak`)},
+  badges(){const B=badges(),n=B.filter(x=>x[3]).length;openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Achievements</b><button onclick="A.close()">Done</button></div>
+    <div class="card" style="text-align:center"><div class="big">${n} / ${B.length}</div><div class="sub">Current streak ${streak()} days · best ${bestStreak()} days</div></div>
+    <div class="badges">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'on':''}"><span>${e}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>`)},
+  shareRecap(ym){const st=stats(ym),top=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]).slice(0,3);const t=`💚 My ${ymLabel(ym)} with Kharcha\nSpent ${inr(st.spent)}${st.budget?` of ${inr(st.budget)} budget`:''}\n${st.income>=st.spent?'Saved':'Overspent'} ${inr(Math.abs(st.income-st.spent))}\nTop: ${top.map(([id])=>cat(id).name).join(', ')}\n🔥 ${streak()}-day logging streak`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else A.copy(t)},
+  recap(){const ym=shiftYM(curYM(),-1);if(!recapSheet(ym))toast('No entries last month yet')},
+  whatsNew:()=>whatsNewSheet(),
+  async install(){if(!_installEvt)return;_installEvt.prompt();try{await _installEvt.userChoice}catch(e){}_installEvt=null;render()},
+  installHide(){prefs.installHide=true;savePrefs();render()},
+  shareApp(){const url=location.origin+location.pathname,t='I track every rupee with Kharcha — budgets, bills, UPI spends, all private. Try it: '+url;if(navigator.share)navigator.share({text:t,url}).catch(()=>{});else A.copy(t)},
+  async exportEnc(){const p1=prompt('Choose a password for this backup (min 6 characters). You’ll need it to restore.');if(p1==null)return;if(p1.length<6)return toast('Use at least 6 characters','warn');const p2=prompt('Type the password again');if(p2!==p1)return toast('Passwords don’t match','warn');
+    const o=await encryptJSON(S,p1);await shareFile(`kharcha-backup-${today()}-locked.json`,JSON.stringify(o),'application/json')},
+  setAutoLock(v){if(!S.lock)return;S.lock.after=+v;save();L.sheet()},
+
   catDrill:id=>catDrill(id),
   rangeAcc(v){ui.range={...ui.range,acc:v||''};render()},
   csvRange(){const[f,t]=rangeOf(ui.range);shareFile(`Kharcha_${f}_to_${t}.csv`,buildCSV(f,t),'text/csv')},
@@ -2893,9 +3014,9 @@ document.addEventListener('pointerdown',()=>{try{actx()}catch(e){}},{passive:tru
     if(el.value===''&&prev!==''){el.value=prev;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
 })();
 $('#importer').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.categories)||!Array.isArray(d.accounts)||!Array.isArray(d.txns))throw 0;
-    if(!confirm(`Replace current data with this backup (${d.txns.length} entries)?`))return;S=d;S.setup=true;save();A.close();render();toast('Backup restored')}
-    catch(err){toast('That file is not a Kharcha backup','danger')}};r.readAsText(f);e.target.value=''});
+  r.onload=async()=>{let d;try{d=JSON.parse(r.result)}catch(err){return toast('That file is not a Kharcha backup','danger')}
+    if(d&&d.kharchaEnc){const pw=prompt('This backup is locked. Enter its password');if(pw==null)return;try{d=await decryptJSON(d,pw)}catch(e){return toast('Wrong password','danger')}}
+    try{restoreObj(d)}catch(err){toast('That file is not a Kharcha backup','danger')}};r.readAsText(f);e.target.value=''});
 
 /* ---------- app lock (PIN + Face ID via passkey) ---------- */
 const FACE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M9 9v1.5M15 9v1.5M12 9v4h-1M9 16.5c1.8 1.4 4.2 1.4 6 0"/></svg>';
@@ -2912,10 +3033,10 @@ function lockHTML(msg){
   <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pinEntry.length?'on':''}"></i>`).join('')}</div>
   <div class="sub" id="lockmsg">${msg||'Enter your PIN'}</div>
   <div class="keys lockkeys">${keys.map(k=>k==='bio'?`<button onclick="L.bio()" aria-label="Unlock with Face ID">${FACE_SVG}</button>`:k?`<button onclick="L.key('${k}')">${k}</button>`:'<span></span>').join('')}</div>
-  ${S.lock.credId?`<button class="btn" onclick="L.bio()">Unlock with Face ID</button>`:''}</div>`;
+  ${S.lock.credId?`<button class="btn" onclick="L.bio()">Unlock with Face ID</button>`:''}<button class="linkbtn" onclick="L.forgot()">Forgot PIN?</button></div>`;
 }
 function showLock(){if(!lockOn())return;locked=true;pinEntry='';const el=$('#lock');el.innerHTML=lockHTML();el.classList.add('on');if(S.lock.credId)L.bio(true)}
-function unlock(){sfx('unlock');locked=false;pinEntry='';lockFails=0;const el=$('#lock');el.classList.remove('on');el.innerHTML='';render();handleURL()}
+function unlock(){sfx('unlock');locked=false;pinEntry='';lockFails=0;const el=$('#lock');el.classList.remove('on');el.innerHTML='';render();handleURL();setTimeout(onOpenEngage,1200)}
 const L={
   async key(k){
     if(Date.now()<lockUntil)return;
@@ -2938,7 +3059,8 @@ const L={
   sheet(form){
     const on=lockOn();
     openSheet(`<div class="grab"></div><div class="shead"><button></button><b>App lock</b><button onclick="A.close()">Done</button></div>
-    ${on&&!form?`<div class="list"><div class="row"><span class="ic">🔒</span><span class="rt"><b>App lock is on</b><small>PIN${S.lock.credId?' + Face ID':''} · locks after 1 minute in background</small></span></div></div>
+    ${on&&!form?`<div class="list"><div class="row"><span class="ic">🔒</span><span class="rt"><b>App lock is on</b><small>PIN${S.lock.credId?' + Face ID':''} · ${(S.lock.after??60000)===0?'locks as soon as you leave':'locks after '+((S.lock.after??60000)/60000)+' min in background'}</small></span></div></div>
+      <div class="form" style="margin-top:12px"><label><span>Auto-lock</span><select onchange="A.setAutoLock(this.value)">${[[0,'Immediately'],[60000,'After 1 minute'],[300000,'After 5 minutes'],[900000,'After 15 minutes']].map(([v,l])=>`<option value="${v}" ${(S.lock.after??60000)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
       <div style="margin-top:14px">${S.lock.credId?`<button class="btn ghost" onclick="L.bioOff()">Turn off Face ID</button>`:`<button class="btn" onclick="L.enroll()">Also unlock with Face ID</button>`}
       <button class="btn ghost" onclick="L.changePin()">Change PIN</button><button class="btn red" onclick="L.off()">Turn off app lock</button></div>`
     :`<p class="sub" style="margin:0 4px 10px">Choose a 4-digit PIN. You can add Face ID next.</p>
@@ -2954,6 +3076,8 @@ const L={
   },
   async changePin(){const c=prompt('Enter your current PIN');if(c===null)return;if(!await checkPin(c))return toast('Wrong PIN','danger');L.sheet(true)},
   async off(){const c=prompt('Enter your PIN to turn off app lock');if(c===null)return;if(!await checkPin(c))return toast('Wrong PIN','danger');delete S.lock;save();toast('App lock is off');A.close();render()},
+  forgot(){if(!confirm('Forgot your PIN?\n\nFor your safety the only way in is to erase Kharcha’s data on this phone. If you use cloud backup, sign in with Google afterwards to get everything back.\n\nErase this phone’s data?'))return;
+    const fam=null;S=fresh();save();ui.ob=0;unlock();toast(cloudUser?'Erased — your cloud backup will restore when you sign in':'Data erased from this phone')},
   bioOff(){delete S.lock.credId;save();toast('Face ID unlock turned off');L.sheet()},
   async enroll(){
     try{
@@ -3003,22 +3127,34 @@ function handleURL(){
   const p=new URLSearchParams(location.search);
   if(p.has('pay')&&S.setup){A.paySheet()}
   else if(p.has('sms')&&S.setup)handleSMS(p.get('sms'));
+  else if(p.has('an')&&S.setup){setTimeout(()=>A.analytics(),300)}
   else if(p.has('family')&&S.setup){const c=p.get('family');setTimeout(()=>A.family(c),1500)}
   else if(p.has('add')&&S.setup){const amt=(p.get('amount')||'').replace(/[^\d.]/g,'');A.add(amt?{amt}:{})}
-  if(p.has('add')||p.has('sms')||p.has('pay')||p.has('source')||p.has('family'))history.replaceState(null,'',location.pathname);
+  if(p.has('add')||p.has('sms')||p.has('pay')||p.has('source')||p.has('family')||p.has('an'))history.replaceState(null,'',location.pathname);
 }
 refreshPro();
 {const n=runRecurring();if(n)setTimeout(()=>toast(`🔁 Added ${n} recurring entr${n>1?'ies':'y'}`),900)}
 {const n=runAutopay();if(n)setTimeout(()=>toast(`⚡ Autopay logged ${n} bill${n>1?'s':''}`),2400)}setTimeout(()=>{try{dueNotify()}catch(e){}},3000);
-applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();render()});
+applyPrefsUI();applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();render()});
 if(lockOn())showLock();
-render();if(!locked)handleURL();
+render();if(!locked){handleURL();setTimeout(onOpenEngage,1500)}
+function onOpenEngage(){if(window._engaged||locked||!S.setup||document.body.classList.contains('sheet-open'))return;window._engaged=true;
+  if((prefs.seenVer||0)<APP_VER){const fresh=!S.txns.length;prefs.seenVer=APP_VER;savePrefs();if(!fresh)return whatsNewSheet()}
+  const ym=curYM();if(prefs.recapFor!==ym&&pIdx(today(),ym)<7){prefs.recapFor=ym;savePrefs();if(recapSheet(shiftYM(ym,-1)))return}}
+addEventListener('offline',()=>toast('You’re offline — Kharcha still works. Backup syncs when you’re back.','warn'));
+addEventListener('online',()=>{toast('Back online');if(cloudUser)schedulePush()});
+document.addEventListener('click',e=>{if(!document.body.classList.contains('privacy'))return;const el=e.target.closest(PRIV_SEL);if(el){el.classList.add('peek');setTimeout(()=>el.classList.remove('peek'),3000)}},true);
+document.addEventListener('keydown',e=>{if(locked||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;
+  if(e.key==='Escape'&&document.body.classList.contains('sheet-open')){A.close();return}if(document.body.classList.contains('sheet-open'))return;
+  const k=e.key.toLowerCase();if(k==='n'||k==='e'){e.preventDefault();A.add()}else if(k==='i'){e.preventDefault();A.add({type:'income'})}else if(k==='t'){e.preventDefault();A.add({type:'transfer'})}
+  else if(k==='1')A.tab('home');else if(k==='2')A.tab('txns');else if(k==='3')A.tab('budget');else if(k==='4')A.tab('accounts');else if(k==='h')A.togglePrivacy()});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
+  if(document.hidden){hiddenAt=Date.now();if(lockOn())document.body.classList.add('shield');return}
+  setTimeout(()=>document.body.classList.remove('shield'),60);
   if(window._payFlow&&Date.now()-window._payFlow.at>1500&&!locked){setTimeout(resumePay,350);return}
   if(window._pendingPay&&Date.now()-window._pendingPay.at>1500&&!locked){setTimeout(askPaid,400);return}
   if(cloudUser&&Date.now()-hiddenAt>30000)syncWithCloud(false);
-  if(lockOn()&&!locked&&Date.now()-hiddenAt>60000){A.close();showLock();return}
+  if(lockOn()&&!locked&&Date.now()-hiddenAt>(S.lock.after??60000)){A.close();showLock();return}
   if(!locked&&!document.body.classList.contains('sheet-open')){if(ui.ym>curYM())ui.ym=curYM();render()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
