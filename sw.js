@@ -1,5 +1,5 @@
 // Offline support: network first, fall back to cache. Only the app's own files and the Firebase SDK are cached.
-const CACHE = 'kharcha-v35';
+const CACHE = 'kharcha-v36';
 const FILES = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png','./jsqr.min.js','./privacy.html','./icon-maskable-192.png','./icon-maskable-512.png','./qrcode.js'];
 
 self.addEventListener('install', e => {
@@ -20,4 +20,22 @@ self.addEventListener('fetch', e => {
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
+});
+
+// Push notifications (Firebase Cloud Messaging web push) and taps on notifications.
+self.addEventListener('push', e => {
+  let j = {};
+  try { j = e.data ? e.data.json() : {}; } catch (x) { j = { notification: { title: 'Kharcha', body: e.data ? e.data.text() : '' } }; }
+  const n = j.notification || {}, d = j.data || {};
+  const title = n.title || d.title || 'Kharcha', body = n.body || d.body || '';
+  const url = d.url || (j.fcmOptions && j.fcmOptions.link) || './?inbox=1';
+  e.waitUntil(self.registration.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, data: { url } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './?inbox=1', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

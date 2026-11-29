@@ -715,6 +715,13 @@ body.shield #app,body.shield #sheet{filter:blur(22px)}
 .pa-gpay{background:linear-gradient(135deg,#4285F4,#34A853)}.pa-phonepe{background:#5F259F}.pa-paytm{background:linear-gradient(135deg,#00BAF2,#012B72)}.pa-cred{background:#111}.pa-mobikwik{background:#2563eb}.pa-bhim{background:linear-gradient(135deg,#F47B20,#13853E)}.pa-any{background:linear-gradient(135deg,#10b981,#047857);font-size:12px!important}
 .proqr{width:190px;height:190px;margin:4px auto 8px;background:#fff;border-radius:14px;padding:6px;display:grid;place-items:center;color:#333;font-size:13px}.proqr svg{width:100%;height:100%}
 .upiid{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:16px;padding:6px 12px;border-radius:10px;background:var(--chip);cursor:pointer;margin-bottom:4px}
+
+.bellbtn{position:relative;font-size:19px}
+.bellbadge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(4,38,28,.9)}
+.nrow{align-items:flex-start}.nrow .nic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--chip)}
+.nrow small{display:block;white-space:normal;line-height:1.35}.nrow .nago{font-size:11.5px;opacity:.75;margin-top:2px}
+.nrow.unread b{font-weight:800}.nrow.unread{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ndot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:8px}
 </style>
 </head>
 <body>
@@ -1375,7 +1382,7 @@ async function syncWithCloud(interactive){
     if(interactive)toast('Backed up ✓');
   }catch(e){cloudState='error';console.warn(e);if(interactive)toast('Sync failed: '+(e.code||e.message),'danger')}
 }
-window.onCloudUser=u=>{if(u&&!cloudUser&&window._signingIn){sfx('unlock');window._signingIn=false}cloudUser=u;if(u){setTimeout(()=>proSync(true),800);if(window._buyAfter){const b=window._buyAfter;window._buyAfter=null;setTimeout(()=>proPaySheet(b),600)}}cloudState=u?'syncing':'signedout';if(u)syncWithCloud(false).then(()=>{if(!locked&&!document.body.classList.contains('sheet-open'))render()});else if(!locked)render()};
+window.onCloudUser=u=>{if(u&&!cloudUser&&window._signingIn){sfx('unlock');window._signingIn=false}cloudUser=u;if(u){setTimeout(()=>proSync(true),800);setTimeout(()=>{try{Cloud.watch&&Cloud.watch(r=>applyProStatus(r,true),items=>items.forEach(it=>notify(it.cat||'app',it.title||'Kharcha',it.body||'',{act:it.act||'',key:'srv-'+it.id,at:it.at||Date.now(),system:true})))}catch(e){console.warn(e)}pushRegister()},1500);if(window._buyAfter){const b=window._buyAfter;window._buyAfter=null;setTimeout(()=>proPaySheet(b),600)}}cloudState=u?'syncing':'signedout';if(u)syncWithCloud(false).then(()=>{if(!locked&&!document.body.classList.contains('sheet-open'))render()});else if(!locked)render()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const ui={tab:prefs.start||'home',ym:curYM(),ob:0,q:'',f:'all',act:'list',range:{preset:'month'}};
@@ -1442,9 +1449,6 @@ function attentionHTML(){const ym=curYM(),at=(prefs.alertAt??80)/100;if(!at)retu
   const L=rootCats().filter(c=>!c.fixed).map(c=>{const b=effBudget(c,ym),s=st.byCat[c.id]||0;return{c,b,s,p:b?s/b:0}}).filter(x=>x.b&&x.p>=at).sort((a,b)=>b.p-a.p);
   if(!L.length)return'';
   return`<div class="attn"><b>⚠️ Watch your budget</b><div class="chips">${L.map(x=>`<button class="chip ${x.p>1?'bad':'warnc'}" onclick="A.editCat('${x.c.id}')">${esc(x.c.name)} · ${x.p>1?inr(x.s-x.b)+' over':Math.round(x.p*100)+'%'}</button>`).join('')}</div></div>`}
-function notifyBudget(title,body){if(!prefs.notify||!('Notification' in window)||Notification.permission!=='granted')return;
-  const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'kharcha-budget-'+title};
-  (navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)):Promise.reject()).catch(()=>{try{new Notification(title,o)}catch(e){}})}
 /* savings goals */
 const GOAL_ICONS=['piggy','plane','home','car','gift','rings','laptop','cap','heart','shield','coins','sparkle'];
 function goalSaved(g){const a=g.accId&&S.accounts.find(x=>x.id===g.accId);if(a)return a.type==='invest'&&a.value!=null&&a.value!==''?+a.value:balance(a);return +g.saved||0}
@@ -1581,8 +1585,9 @@ function runAutopay(){let n=0;const td=today();
     const accId=S.accounts.some(a=>a.id===c.autoAcc)?c.autoAcc:(S.accounts.find(a=>a.type==='bank')||S.accounts[0]).id;
     S.txns.push({id:uid(),type:'expense',amount:Math.round((b-s)*100)/100,accId,catId:c.id,date:dd,note:'Autopay · '+c.name,ts:Date.now()+n,auto:true});n++});
   if(n||S.categories.some(c=>c.autoDone))save();return n}
-function dueNotify(){if(!prefs.notify||prefs.dueNotified===today())return;const L=upcoming(1).filter(x=>x.kind!=='recur'&&x.kind!=='lent');if(!L.length)return;
-  prefs.dueNotified=today();savePrefs();notifyBudget(L.length===1?`${L[0].name} is due${L[0].date<today()?' (overdue)':L[0].date===today()?' today':' tomorrow'}`:`${L.length} payments due soon`,L.map(x=>x.name+(x.amt?' '+inr(x.amt):'')).join(' · '))}
+function dueNotify(){const L=upcoming(1).filter(x=>x.kind!=='recur'&&x.kind!=='lent');L.forEach(x=>{const od=x.date<today(),t=x.date===today();
+  notify(x.kind==='borrowed'?'bills':'bills',`${x.name} ${od?'is overdue':t?'is due today':'is due tomorrow'}`,`${x.amt?inr(x.amt)+' · ':''}${fmtD(x.date)} — tap to pay or log it`,{act:'upcoming',key:'due-'+x.kind+'-'+x.name+'-'+x.date+'-'+today(),system:true})});
+  (S.debts||[]).filter(d=>d.dir==='lent'&&d.due&&debtLeft(d)>0&&d.due<=today()).forEach(d=>notify('bills',`${d.person} owes you ${inr(debtLeft(d))}`,`Was due ${fmtD(d.due)} — send a reminder from Accounts`,{act:'home',key:'lent-'+d.id+'-'+today()}))}
 
 function dueAlerts(){const x=upcoming(3).filter(i=>['card','emi','borrowed','lent'].includes(i.kind));const t0=today();
   return billAlerts()+(x.length?`<div class="alerts">${x.map(i=>{const dd=_dd(t0,i.date);return`<button class="alert ${dd<0?'bad':''}" onclick="${i.act}">${i.ico}<div class="rt"><b>${esc(i.name)}</b><small>${dd<0?'Overdue since '+fmtD(i.date):dd===0?'Due today':dd===1?'Due tomorrow':'Due in '+dd+' days'} · ${inr(i.amt)}</small></div></button>`}).join('')}</div>`:'')}
@@ -1707,7 +1712,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=35;
+const APP_VER=36;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -1749,7 +1754,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">💬 Share</button></div>`);return true}
-const WHATS_NEW=[['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+const WHATS_NEW=[['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
   <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
@@ -1838,11 +1843,7 @@ function proUTRSheet(plan){const p=PLANS[plan||'yearly'];
   <label><span>Paid from (UPI name)</span><input id="utrName" placeholder="Name shown in your UPI app" value="${esc((cloudUser&&cloudUser.displayName)||'')}"></label></div>
   <input type="hidden" id="utrPlan" value="${plan||'yearly'}">
   <p class="note">Find the 12-digit <b>UPI transaction ID / UTR</b> in your payment app’s history. Pro turns on right away while we match it with the bank — usually within 24 hours.</p>`);setTimeout(()=>{const i=$('#utr');if(i)i.focus()},300)}
-async function proSync(silent){if(!cloudUser||!window.Cloud||!Cloud.proStatus)return;try{const r=await Cloud.proStatus();let ch=false;
-  if(r.ent&&+r.ent.until>proUntil()){prefs.proUntil=+r.ent.until;ch=true}
-  if(r.req){if(r.req.status==='approved'&&prefs.proPending){delete prefs.proPending;ch=true}
-    if(r.req.status==='rejected'&&prefs.proPending){delete prefs.proPending;ch=true;toast('Your Pro payment couldn’t be verified — check the UPI reference and try again','danger')}}
-  if(ch){savePrefs();render();if(!silent&&proUntil()>Date.now())toast('💎 Pro active till '+fmtD(isoDate(new Date(proUntil()))))}else if(!silent)toast(proStatusLine())}catch(e){if(!silent)toast('Couldn’t check right now','warn')}}
+async function proSync(silent){if(!cloudUser||!window.Cloud||!Cloud.proStatus)return;try{applyProStatus(await Cloud.proStatus(),silent)}catch(e){if(!silent)toast('Couldn’t check right now','warn')}}
 
 /* ---------- languages (UI text) ---------- */
 const LANGS=[['en','English'],['hi','हिन्दी (Hindi)'],['kn','ಕನ್ನಡ (Kannada)'],['ta','தமிழ் (Tamil)'],['te','తెలుగు (Telugu)'],['mr','मराठी (Marathi)'],['bn','বাংলা (Bengali)'],['ml','മലയാളം (Malayalam)'],['gu','ગુજરાતી (Gujarati)']];
@@ -1857,6 +1858,56 @@ function trNode(root){const L=prefs.lang;if(!L||L==='en'||!root)return;const i=I
 let _trQ=new Set(),_trT=0;
 const _trObs=new MutationObserver(ms=>{if(!prefs.lang||prefs.lang==='en')return;ms.forEach(m=>m.addedNodes.forEach(n=>_trQ.add(n)));if(!_trT)_trT=requestAnimationFrame(()=>{_trT=0;const q=[..._trQ];_trQ.clear();q.forEach(n=>{if(n.isConnected)trNode(n)})})});
 function applyLang(){document.documentElement.lang=prefs.lang||'en';if(prefs.lang&&prefs.lang!=='en'){_trObs.observe(document.body,{childList:true,subtree:true});trNode(document.body)}else _trObs.disconnect()}
+
+/* ---------- notifications: in-app inbox + phone notifications + push (FCM) ---------- */
+const VAPID='BHxx8ps9e33NKc6Wpw15cV325zjPh5g-CjWWZmtR91X3p6OWOqCdVzhmx2FNPeGV-aPbxyiSUoLydluJbr4Z4ls';
+const INBOX_KEY='kharcha.inbox';
+let inbox=(()=>{try{return JSON.parse(localStorage.getItem(INBOX_KEY))||[]}catch(e){return[]}})();
+const saveInbox=()=>{try{localStorage.setItem(INBOX_KEY,JSON.stringify(inbox.slice(0,150)))}catch(e){}};
+const NCAT={pay:['💎','Payments & Pro'],bills:['🗓','Bills & dues'],budget:['🎯','Budget alerts'],auto:['🔁','Recurring & autopay'],family:['👨‍👩‍👧','Family'],fun:['🏆','Achievements & tips'],app:['💚','Kharcha updates']};
+const NACT={pro:()=>A.pro(),upcoming:()=>A.upcoming(),budget:()=>A.tab('budget'),badges:()=>A.badges(),family:()=>A.family(),recur:()=>A.recurSheet(),home:()=>A.tab('home'),txns:()=>A.tab('txns'),whatsnew:()=>A.whatsNew(),recap:()=>A.recap()};
+const unread=()=>inbox.filter(n=>!n.read).length;
+function updateBell(){document.querySelectorAll('.bellbadge').forEach(b=>{const n=unread();b.textContent=n>9?'9+':n;b.style.display=n?'':'none'})}
+function systemNotify(title,body,act,tag){if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:tag||('kharcha-'+title),data:{url:'./?inbox=1'+(act?'&act='+act:'')}};
+  (navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)):Promise.reject()).catch(()=>{try{new Notification(title,o)}catch(e){}})}
+function notify(cat,title,body,opt={}){if(opt.key&&inbox.some(n=>n.key===opt.key))return false;
+  const n={id:uid(),cat,title,body:body||'',at:opt.at||Date.now(),read:!!opt.read,act:opt.act||'',key:opt.key||''};inbox.unshift(n);inbox.sort((a,b)=>b.at-a.at);saveInbox();updateBell();
+  const off=cat!=='pay'&&(prefs.nOff||{})[cat];if(!off&&prefs.notify&&(document.hidden||opt.system))systemNotify(title,body,opt.act,opt.key);
+  if(opt.toast&&!document.hidden)toast(title);return true}
+function notifyBudget(title,body){notify('budget',title,body,{system:true,act:'budget',key:'b-'+today()+'-'+title})}
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<172800)return'yesterday';return new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+function inboxSheet(){const L=inbox.slice(0,80),td=new Date().setHours(0,0,0,0);let last='';
+  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.notifSettings()">⚙️</button><b>Notifications</b><button onclick="A.close();A.render()">Done</button></div>
+  ${!prefs.notify?`<button class="streak" style="width:100%;text-align:left" onclick="A.notifSettings()"><span class="fire">🔔</span><div class="rt"><b>Turn on phone notifications</b><small>Get payment approvals, bill dues and alerts even when Kharcha is closed</small></div></button>`:''}
+  <div class="list" style="margin-top:12px">${L.length?L.map(n=>{const g=n.at>=td?'Today':n.at>=td-864e5?'Yesterday':'Earlier',h=g===last?'':(last=g,`<div class="pklab">${g}</div>`);const c=NCAT[n.cat]||NCAT.app;
+    return h+`<button class="row nrow ${n.read?'':'unread'}" onclick="A.openNotif('${n.id}')"><span class="nic">${c[0]}</span><span class="rt"><b>${esc(n.title)}</b>${n.body?`<small>${esc(n.body)}</small>`:''}<small class="nago">${ago(n.at)}</small></span>${n.read?'':'<i class="ndot"></i>'}</button>`}).join(''):'<div class="empty">No notifications yet.<br>Payment updates, bill dues and alerts will show up here.</div>'}</div>
+  ${L.length?`<button class="btn ghost" style="margin-top:12px" onclick="A.clearNotifs()">Clear all</button>`:''}`);
+  setTimeout(()=>{inbox.forEach(n=>n.read=true);saveInbox();updateBell()},800)}
+function notifSettingsSheet(){const perm='Notification' in window?Notification.permission:'unsupported',push=prefs.pushOn&&cloudUser;
+  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.inbox()">‹ Back</button><b>Notification settings</b><button onclick="A.close();A.render()">Done</button></div>
+  <button class="list soundrow" onclick="A.toggleNotify()"><div class="row"><span class="ic">🔔</span><span class="rt"><b>Phone notifications</b><small>${perm==='denied'?'Blocked in your browser/phone settings — allow notifications for this site':perm==='unsupported'?(isIOS()?'On iPhone: add Kharcha to the Home Screen first (Share → Add to Home Screen), then open it from there':'Not supported in this browser'):'Show alerts on your phone'}</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
+  <div class="card" style="margin-top:10px"><b>${push?'✅ Push is on for this phone':prefs.notify?(cloudUser?'⏳ Connecting push…':'Sign in with Google for push'):'Push is off'}</b><div class="sub" style="margin-top:4px">${push?'Payment approvals and messages arrive even when Kharcha is closed.':cloudUser?'Turn on phone notifications to receive updates when Kharcha is closed.':'Sign in (Profile) so we can reach this phone with payment updates. Without it, updates appear when you open Kharcha.'}</div></div>
+  <div class="lab" style="margin-top:16px">What to notify</div>
+  <div class="list">${Object.entries(NCAT).map(([k,[e,l]])=>`<button class="row" onclick="A.nToggle('${k}')"><span class="ic">${e}</span><span class="rt"><b>${l}</b>${k==='pay'?'<small>Always on — payment results</small>':''}</span><span class="sw-t ${k==='pay'||!(prefs.nOff||{})[k]?'on':''}"><i></i></span></button>`).join('')}</div>
+  <p class="note">Everything is also kept in the 🔔 inbox on Home. Bills and budget alerts are checked whenever you open Kharcha; payment updates are pushed by our server.</p>
+  <button class="btn ghost" style="margin-top:10px" onclick="A.testNotif()">Send a test notification</button>`)}
+async function pushRegister(){if(!prefs.notify||!cloudUser||!window.Cloud||!Cloud.pushRegister||!('serviceWorker' in navigator))return;
+  try{const reg=await navigator.serviceWorker.ready;const tok=await Cloud.pushRegister(VAPID,reg);if(tok){prefs.pushOn=true;prefs.pushTok=tok;savePrefs()}}catch(e){console.warn('push',e);prefs.pushOn=false;savePrefs()}}
+function applyProStatus(r,silent){let ch=false;
+  if(r.ent&&+r.ent.until>proUntil()){prefs.proUntil=+r.ent.until;ch=true;notify('pay','Payment approved — you’re Pro! 🎉',`Kharcha Pro is active till ${fmtD(isoDate(new Date(+r.ent.until)))}. Thank you for supporting Kharcha.`,{act:'pro',key:'appr-'+r.ent.until,system:true})}
+  if(r.req){if(r.req.status==='approved'&&prefs.proPending){delete prefs.proPending;ch=true}
+    if(r.req.status==='rejected'&&(prefs.proPending||!inbox.some(n=>n.key==='rej-'+(r.req.decidedAt||r.req.utr)))){if(prefs.proPending){delete prefs.proPending;ch=true}
+      notify('pay','Payment couldn’t be verified',`We couldn’t find UPI reference ${r.req.utr||''} for ₹${r.req.amount||''} in our account. Check the 12-digit UTR in your UPI app and submit again.${r.req.reason?' Note: '+r.req.reason:''}`,{act:'pro',key:'rej-'+(r.req.decidedAt||r.req.utr),system:true})}}
+  if(ch){savePrefs();render()}if(!silent)toast(proStatusLine());return ch}
+function lifecycleNotifs(){const u=proUntil(),d=u?Math.ceil((u-Date.now())/864e5):0;
+  if(u>Date.now()&&d<=7)notify('pay',`Kharcha Pro ends in ${d} day${d>1?'s':''}`,'Renew by UPI to keep cloud backup, reports and family sharing.',{act:'pro',key:'exp-'+u+'-'+(d<=1?1:7)});
+  if(u&&u<Date.now()&&u>Date.now()-30*864e5)notify('pay','Kharcha Pro has ended','Your data is safe. Renew anytime to switch Pro features back on.',{act:'pro',key:'ended-'+u});
+  const t=trialLeft();if(!u&&!prefs.pro&&t>0&&t<=3)notify('pay',`Free trial ends in ${t} day${t>1?'s':''}`,'Get Pro for ₹49/month or ₹399/year by UPI.',{act:'pro',key:'trial-'+t});
+  const seen=new Set(prefs.badgesSeen||[]),now=badges().filter(b=>b[3]).map(b=>b[1]);const fresh=now.filter(b=>!seen.has(b));
+  if(prefs.badgesSeen)fresh.forEach(b=>{const x=badges().find(y=>y[1]===b);notify('fun',`Achievement unlocked: ${x[0]} ${b}`,x[2],{act:'badges',key:'badge-'+b})});
+  if(fresh.length||!prefs.badgesSeen){prefs.badgesSeen=now;savePrefs()}
+  if(!inbox.length)notify('app','Welcome to notifications 🔔','Payment updates, bill reminders and budget alerts will appear here.',{key:'welcome',read:false})}
 
 /* ---------- rendering ---------- */
 function render(){
@@ -1904,7 +1955,7 @@ function vHome(){
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
     <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1>${proBadge()}<div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
-    <div class="bn-actions"><button class="thbtn" onclick="A.togglePrivacy()" aria-label="Hide or show amounts">${prefs.hideAmt?'🙈':'👁️'}</button><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
+    <div class="bn-actions"><button class="thbtn bellbtn" onclick="A.inbox()" aria-label="Notifications">🔔<i class="bellbadge" style="${unread()?'':'display:none'}">${unread()>9?'9+':unread()}</i></button><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
   ${isCur?dueAlerts()+attentionHTML():''}
   <div class="card herocard"><svg class="hero-deco" viewBox="0 0 200 140" aria-hidden="true"><circle cx="170" cy="20" r="60" fill="currentColor" opacity=".07"/><circle cx="200" cy="120" r="50" fill="currentColor" opacity=".06"/><g opacity=".18"><ellipse cx="160" cy="112" rx="22" ry="7" fill="#f5c84c"/><ellipse cx="160" cy="104" rx="22" ry="7" fill="#ffd43b"/><ellipse cx="160" cy="96" rx="22" ry="7" fill="#ffe066"/></g></svg>
@@ -2635,7 +2686,7 @@ function settingsBody(){
   <div class="lab" style="margin-top:22px">Budget</div>
   <button class="btn ghost" onclick="A.periodSheet()">📅 Budget month starts on the ${ord(startDay())}</button>
   <div class="form"><label><span>Warn me at</span><select onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <button class="list soundrow" style="margin-top:10px" onclick="A.toggleNotify()"><div class="row"><span class="ic">🔔</span><span class="rt"><b>Budget alert notifications</b><small>Phone notification when a category hits your warning level</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
+  <button class="list soundrow" style="margin-top:10px" onclick="A.notifSettings()"><div class="row"><span class="ic">🔔</span><span class="rt"><b>Notifications</b><small>Phone notification when a category hits your warning level</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
   <div class="lab" style="margin-top:22px">Entries</div>
   <button class="btn ghost" onclick="A.recurSheet()">🔁 Recurring entries (${(S.recurring||[]).length})</button>
   <button class="btn ghost" onclick="A.importCSV()">📄 Import bank statement (CSV)</button>
@@ -2766,6 +2817,12 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  inbox:()=>inboxSheet(),
+  notifSettings:()=>notifSettingsSheet(),
+  openNotif(id){const n=inbox.find(x=>x.id===id);if(!n)return;n.read=true;saveInbox();updateBell();A.close();const f=NACT[n.act];if(f)setTimeout(f,250)},
+  clearNotifs(){if(!confirm('Clear all notifications?'))return;inbox=[];saveInbox();updateBell();inboxSheet()},
+  nToggle(k){if(k==='pay')return toast('Payment updates are always on');prefs.nOff=prefs.nOff||{};prefs.nOff[k]=!prefs.nOff[k];savePrefs();notifSettingsSheet()},
+  testNotif(){notify('app','Test notification ✅','If you can see this, notifications work on this phone.',{system:true});if(!prefs.notify)toast('Added to your inbox — turn on phone notifications to see it outside the app','warn');else toast('Sent')},
   proPay:plan=>proPaySheet(plan),
   proUTR:plan=>proUTRSheet(plan),
   proCheck(){if(!cloudUser)return toast('Sign in with Google first (Profile)','warn');proSync(false)},
@@ -2779,7 +2836,7 @@ const A={
   async proSubmit(){const utr=($('#utr').value||'').replace(/\D/g,''),plan=$('#utrPlan').value||'yearly',p=PLANS[plan];
     if(utr.length!==12)return toast('The UPI reference has 12 digits','warn');if(!cloudUser)return proPaySheet(plan);
     try{await Cloud.proRequest({plan,amount:p.amt,days:p.days,utr,ref:proRef(),payer:($('#utrName').value||'').trim().slice(0,60),email:cloudUser.email||'',name:cloudUser.displayName||'',at:Date.now(),status:'pending'});
-      prefs.proPending=Date.now()+3*864e5;prefs.proReq={plan,utr,at:Date.now()};savePrefs();A.close();render();sfx('unlock');toast('💎 Pro is on! We’ll confirm your payment within 24 hours')}
+      prefs.proPending=Date.now()+3*864e5;prefs.proReq={plan,utr,at:Date.now()};savePrefs();notify('pay','Payment submitted — Pro is on',`₹${p.amt} · UTR ${utr}. We’ll confirm within 24 hours and notify you here.`,{act:'pro',key:'sub-'+utr});A.close();render();sfx('unlock');if(!prefs.notify)setTimeout(()=>{if(confirm('Turn on notifications so we can tell you when your payment is approved?'))A.toggleNotify()},1200);toast('💎 Pro is on! We’ll confirm your payment within 24 hours')}
     catch(e){toast('Couldn’t submit: '+(e.message||e),'danger')}},
   setLang(v){const was=prefs.lang||'en';if(v===was)return;prefs.lang=v;savePrefs();if(was!=='en'){location.reload();return}applyLang();A.close();render();toast('🌐 '+(LANGS.find(x=>x[0]===v)||['',''])[1])},
 
@@ -2893,7 +2950,7 @@ const A={
   setAlert(v){prefs.alertAt=+v;savePrefs();render()},
   async toggleNotify(){if(prefs.notify){prefs.notify=false;savePrefs();return render()}
     if(!('Notification' in window))return toast('Notifications aren’t supported here — on iPhone, add Kharcha to the Home Screen first','warn');
-    const r=await Notification.requestPermission();if(r==='granted'){prefs.notify=true;savePrefs();notifyBudget('Budget alerts are on','We’ll tell you when a category nears its limit')}else toast('Notifications were blocked','warn');render()},
+    const r=await Notification.requestPermission();if(r==='granted'){prefs.notify=true;savePrefs();systemNotify('Notifications are on 🔔','Payment updates, bill dues and budget alerts will appear here.');await pushRegister()}else toast('Notifications were blocked — allow them in your phone settings','warn');if($('#sheet')&&/Notification settings/.test($('#sheet').textContent))notifSettingsSheet();else render()},
   notePicked(v){const p=(S.payees||{})[String(v).trim().toLowerCase()];if(p&&draft&&draft.type==='expense'){let ch=false;if(!draft.catId&&S.categories.some(c=>c.id===p.catId)){draft.catId=p.catId;ch=true}if(p.accId&&S.accounts.some(a=>a.id===p.accId)&&!draft.viaApp&&!draft.upi){draft.accId=p.accId;ch=true}if(ch){renderAdd();toast('Filled from your last “'+v+'” entry')}}},
   splitSet(i,k,v){const d=draft;if(!d.splits||!d.splits.length)d.splits=[{catId:d.catId||'',amount:parseFloat(d.amt)||0}];d.splits[i][k]=k==='amount'?(Math.round((+String(v).replace(/[^\d.]/g,'')||0)*100)/100):v;renderAdd()},
   splitAdd(){const d=draft,total=parseFloat(d.amt)||0;if(!d.splits||!d.splits.length)d.splits=[{catId:d.catId||'',amount:total}];const used=d.splits.reduce((a,x)=>a+(+x.amount||0),0);d.splits.push({catId:'',amount:Math.max(0,Math.round((total-used)*100)/100)});renderAdd()},
@@ -3233,14 +3290,15 @@ function handleURL(){
   const p=new URLSearchParams(location.search);
   if(p.has('pay')&&S.setup){A.paySheet()}
   else if(p.has('sms')&&S.setup)handleSMS(p.get('sms'));
+  else if(p.has('inbox')&&S.setup){const a=p.get('act');setTimeout(()=>{if(a&&NACT[a])NACT[a]();else A.inbox()},500)}
   else if(p.has('an')&&S.setup){setTimeout(()=>A.analytics(),300)}
   else if(p.has('family')&&S.setup){const c=p.get('family');setTimeout(()=>A.family(c),1500)}
   else if(p.has('add')&&S.setup){const amt=(p.get('amount')||'').replace(/[^\d.]/g,'');A.add(amt?{amt}:{})}
-  if(p.has('add')||p.has('sms')||p.has('pay')||p.has('source')||p.has('family')||p.has('an'))history.replaceState(null,'',location.pathname);
+  if(p.has('add')||p.has('sms')||p.has('pay')||p.has('source')||p.has('family')||p.has('an')||p.has('inbox'))history.replaceState(null,'',location.pathname);
 }
 refreshPro();
-{const n=runRecurring();if(n)setTimeout(()=>toast(`🔁 Added ${n} recurring entr${n>1?'ies':'y'}`),900)}
-{const n=runAutopay();if(n)setTimeout(()=>toast(`⚡ Autopay logged ${n} bill${n>1?'s':''}`),2400)}setTimeout(()=>{try{dueNotify()}catch(e){}},3000);
+{const n=runRecurring();if(n){setTimeout(()=>toast(`🔁 Added ${n} recurring entr${n>1?'ies':'y'}`),900);setTimeout(()=>notify('auto',`${n} recurring entr${n>1?'ies':'y'} added`,'Added automatically on their dates',{act:'txns'}),50)}}
+{const n=runAutopay();if(n){setTimeout(()=>toast(`⚡ Autopay logged ${n} bill${n>1?'s':''}`),2400);setTimeout(()=>notify('auto',`Autopay logged ${n} bill${n>1?'s':''}`,'Check Activity if any amount changed',{act:'txns'}),60)}}setTimeout(()=>{try{dueNotify();lifecycleNotifs();updateBell()}catch(e){console.warn(e)}},2500);
 applyPrefsUI();applyLang();applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();render()});
 if(lockOn())showLock();
 render();if(!locked){handleURL();setTimeout(onOpenEngage,1500)}
@@ -3281,7 +3339,7 @@ if (window.FIREBASE_CONFIG) try {
   const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}/`;
   const { initializeApp } = await import(base + 'firebase-app.js');
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = await import(base + 'firebase-auth.js');
-  const { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } = await import(base + 'firebase-firestore.js');
+  const { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, query, orderBy, limit } = await import(base + 'firebase-firestore.js');
   const app = initializeApp(window.FIREBASE_CONFIG);
   const auth = getAuth(app), db = getFirestore(app);
   const ref = () => doc(db, 'users', auth.currentUser.uid);
@@ -3302,6 +3360,14 @@ if (window.FIREBASE_CONFIG) try {
     famPublish: (code, snap) => setDoc(doc(db, 'families', code, 'members', auth.currentUser.uid), snap),
     famLeave: code => deleteDoc(doc(db, 'families', code, 'members', auth.currentUser.uid)),
     proRequest: data => setDoc(doc(db, 'proRequests', auth.currentUser.uid), { ...data, uid: auth.currentUser.uid }),
+    watch(onPro, onInbox) { (window._unsubs || []).forEach(f => { try { f() } catch (e) {} }); const u = auth.currentUser.uid; let ent = null, req = null;
+      const fire = () => onPro({ ent, req });
+      window._unsubs = [onSnapshot(doc(db, 'entitlements', u), d => { ent = d.exists() ? d.data() : null; fire() }, () => {}),
+        onSnapshot(doc(db, 'proRequests', u), d => { req = d.exists() ? d.data() : null; fire() }, () => {}),
+        onSnapshot(query(collection(db, 'inbox', u, 'items'), orderBy('at', 'desc'), limit(30)), qs => onInbox(qs.docs.map(x => ({ id: x.id, ...x.data() }))), () => {})]; },
+    async pushRegister(vapidKey, reg) { const m = await import(base + 'firebase-messaging.js'); if (!(await m.isSupported())) return null;
+      const tok = await m.getToken(m.getMessaging(app), { vapidKey, serviceWorkerRegistration: reg }); if (!tok) return null;
+      await setDoc(doc(db, 'pushTokens', auth.currentUser.uid), { tokens: { [tok]: Date.now() }, email: auth.currentUser.email || '', ua: navigator.userAgent.slice(0, 120) }, { merge: true }); return tok; },
     async proStatus() { const u = auth.currentUser.uid; const [e, r] = await Promise.all([getDoc(doc(db, 'entitlements', u)), getDoc(doc(db, 'proRequests', u))]);
       return { ent: e.exists() ? e.data() : null, req: r.exists() ? r.data() : null }; },
   };

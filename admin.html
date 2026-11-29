@@ -29,25 +29,42 @@ const cfg={apiKey:"AIzaSyCGwfMtrjsGkYYP8x8QikOeZw631pmQQ2Q",authDomain:"kharcha-
 const V='10.12.2',base=`https://www.gstatic.com/firebasejs/${V}/`;
 const {initializeApp}=await import(base+'firebase-app.js');
 const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}=await import(base+'firebase-auth.js');
-const {getFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs}=await import(base+'firebase-firestore.js');
+const {getFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs,addDoc}=await import(base+'firebase-firestore.js');
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-let tab='pending',rows=[];
+let tab='pending',rows=[],fcmTok=null,fcmAt=0;
+const APP='https://thenameischandrashekar.github.io/kharcha/';
+async function pushToken(interactive){if(fcmTok&&Date.now()-fcmAt<50*60e3)return fcmTok;if(!interactive)return null;
+  const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/firebase.messaging');p.setCustomParameters({login_hint:auth.currentUser.email});
+  const r=await signInWithPopup(auth,p);fcmTok=GoogleAuthProvider.credentialFromResult(r).accessToken;fcmAt=Date.now();draw();return fcmTok}
+async function tell(uid,title,body,act){await addDoc(collection(db,'inbox',uid,'items'),{cat:'pay',title,body,act:act||'pro',at:Date.now()});
+  let sent=0,fail=0;const tok=await pushToken(false);if(!tok)return'saved to inbox (push sending is off)';
+  const t=await getDoc(doc(db,'pushTokens',uid));const toks=t.exists()?Object.keys(t.data().tokens||{}):[];
+  for(const k of toks){try{const res=await fetch('https://fcm.googleapis.com/v1/projects/kharcha-app-64d56/messages:send',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+    body:JSON.stringify({message:{token:k,notification:{title,body},data:{url:APP+'?inbox=1&act='+(act||'pro')},webpush:{fcm_options:{link:APP+'?inbox=1&act='+(act||'pro')},notification:{icon:APP+'icon-192.png'}}}})});
+    if(res.ok)sent++;else{fail++;console.warn(await res.text())}}catch(e){fail++}}
+  return `inbox ✓ · push ${sent}/${toks.length}${fail?' ('+fail+' failed)':''}`}
 async function load(){$('#app').textContent='Loading…';try{const qs=await getDocs(collection(db,'proRequests'));rows=qs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));draw()}catch(e){$('#app').innerHTML=`<b>Couldn’t load:</b> ${esc(e.message)}`}}
 function draw(){const L=rows.filter(r=>tab==='all'||r.status===tab),cnt=k=>rows.filter(r=>r.status===k).length;
-  $('#app').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(auth.currentUser.email)}</b><button class="ghost" id="out">Log out</button></div>
+  $('#app').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(auth.currentUser.email)}</b><span style="display:flex;gap:8px">${fcmTok&&Date.now()-fcmAt<50*60e3?'<span class="sub">🔔 Push sending on</span>':'<button class="ghost" id="pushon">🔔 Enable push sending</button>'}<button class="ghost" id="out">Log out</button></span></div><div id="msg" class="sub" style="margin-top:6px"></div>
   <div class="tabs">${[['pending','Pending ('+cnt('pending')+')'],['approved','Approved ('+cnt('approved')+')'],['rejected','Rejected ('+cnt('rejected')+')'],['all','All']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<button class="ghost" id="rf">↻</button></div>
   <div style="margin-top:8px">${L.map(r=>`<div class="row"><div><div class="utr">UTR ${esc(r.utr)}</div><div><b>₹${esc(r.amount)}</b> · ${esc(r.plan)} · ref ${esc(r.ref)}</div>
     <div class="sub">${esc(r.name)} · ${esc(r.email)}${r.payer?' · paid as “'+esc(r.payer)+'”':''}<br>${fmt(r.at)} · <b>${esc(r.status)}</b>${r.until?' · Pro till '+fmt(r.until).split(',')[0]:''}</div></div>
-    <div class="acts">${r.status!=='approved'?`<button data-ok="${r.id}">Approve</button>`:''}${r.status==='pending'?`<button class="red" data-no="${r.id}">Reject</button>`:''}</div></div>`).join('')||'<div class="sub" style="padding:12px 0">Nothing here.</div>'}</div>`;
-  $('#out').onclick=()=>signOut(auth);$('#rf').onclick=load;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+    <div class="acts">${r.status!=='approved'?`<button data-ok="${r.id}">Approve</button>`:''}${r.status==='pending'?`<button class="red" data-no="${r.id}">Reject</button>`:''}<button class="ghost" data-msg="${r.id}">✉️</button></div></div>`).join('')||'<div class="sub" style="padding:12px 0">Nothing here.</div>'}</div>`;
+  $('#out').onclick=()=>signOut(auth);const po=$('#pushon');if(po)po.onclick=()=>pushToken(true).catch(e=>alert('Couldn’t enable push: '+e.message));
+  document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id===b.dataset.msg);const t=prompt('Message to '+(r.name||r.email)+' — title','Message from Kharcha');if(!t)return;const m=prompt('Message text','')||'';$('#msg').textContent='Sending…';$('#msg').textContent=await tell(r.uid||r.id,t,m,'home')});$('#rf').onclick=load;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
   document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>approve(b.dataset.ok));document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>reject(b.dataset.no))}
 async function approve(id){const r=rows.find(x=>x.id===id);if(!confirm(`Approve ₹${r.amount} (UTR ${r.utr}) for ${r.email}?`))return;
   const e=await getDoc(doc(db,'entitlements',r.uid||id)),cur=e.exists()?+e.data().until||0:0,start=Math.max(cur,Date.now()),until=start+(+r.days||(r.plan==='monthly'?31:366))*864e5;
   await setDoc(doc(db,'entitlements',r.uid||id),{until,plan:r.plan,utr:r.utr,email:r.email||'',approvedAt:Date.now()});
-  await updateDoc(doc(db,'proRequests',id),{status:'approved',until,decidedAt:Date.now()});load()}
-async function reject(id){if(!confirm('Reject this payment? The user’s temporary Pro will stop.'))return;await updateDoc(doc(db,'proRequests',id),{status:'rejected',decidedAt:Date.now()});load()}
+  await updateDoc(doc(db,'proRequests',id),{status:'approved',until,decidedAt:Date.now()});
+  const res=await tell(r.uid||id,'Payment approved — you’re Pro! 🎉',`₹${r.amount} received (UTR ${r.utr}). Kharcha Pro is active till ${new Date(until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}.`,'pro');
+  await load();$('#msg').textContent='Approved · '+res}
+async function reject(id){const r=rows.find(x=>x.id===id);const reason=prompt('Reject this payment? The user’s temporary Pro will stop.\n\nReason shown to the user (optional):','UTR not found in our account');if(reason===null)return;
+  await updateDoc(doc(db,'proRequests',id),{status:'rejected',reason:reason.slice(0,140),decidedAt:Date.now()});
+  const res=await tell(r.uid||id,'Payment couldn’t be verified',`We couldn’t match UTR ${r.utr} for ₹${r.amount}.${reason?' '+reason+'.':''} Please check the 12-digit UPI reference and submit again.`,'pro');
+  await load();$('#msg').textContent='Rejected · '+res}
 onAuthStateChanged(auth,u=>{if(!u){$('#app').innerHTML='<button id="in">Sign in with Google</button>';$('#in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider());return}
   if(u.uid!==ADMIN_UID){$('#app').innerHTML='This page is only for the Kharcha owner. <button class="ghost" id="out">Log out</button>';$('#out').onclick=()=>signOut(auth);return}load()});
 </script>
