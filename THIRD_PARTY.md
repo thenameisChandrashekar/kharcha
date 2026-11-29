@@ -14,3 +14,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## jsQR (file `jsqr.min.js`)
 QR code reader by Cosmo Wolfe — https://github.com/cozmo/jsQR
 Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Minified, otherwise unmodified.
+
+## qrcode-generator 1.4.4 (qrcode.js)
+Copyright (c) 2009 Kazuhiko Arase. MIT License. https://github.com/kazuhikoarase/qrcode-generator

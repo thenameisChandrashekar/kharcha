@@ -18,7 +18,7 @@ a{color:var(--brand)}.sub{color:var(--sub);font-size:14px}li{margin:4px 0}
 <li><b>Data you enter</b> (budgets, categories, accounts, balances, transactions, notes) is stored <b>on your device</b>.</li>
 <li><b>Cloud backup (optional, Pro):</b> if you log in with Google, a copy of that data is stored in Google Firebase (Mumbai region) under your account, readable only by you. We store your Google email and display name to identify your backup.</li>
 <li><b>We do not</b> read your bank SMS, contacts, photos or files unless you explicitly choose an image (e.g. a QR picture). We do not access your bank accounts and never handle your UPI PIN, card numbers or passwords.</li>
-<li><b>Payments:</b> UPI payments happen entirely inside your own UPI app (GPay, PhonePe, Paytm, BHIM). Kharcha only records what you enter. Subscriptions are processed by Google Play / Apple; we never see your payment details.</li>
+<li><b>Payments:</b> UPI payments happen entirely inside your own UPI app (GPay, PhonePe, Paytm, BHIM). Kharcha only records what you enter. Kharcha Pro is paid by UPI directly to Kharcha’s bank account from your own UPI app; we never see your bank, card or UPI PIN. To confirm a Pro payment we store your Google email and name, the plan, amount and the UPI transaction reference (UTR) you enter, so we can match it with our bank statement.</li>
 <li><b>No ads, no selling of data.</b> We do not sell, rent or share your personal data with advertisers or data brokers.</li>
 <li><b>Analytics:</b> none. Kharcha has no third-party tracking.</li>
 <li><b>Family sharing (optional, Pro):</b> if you create or join a family, a summary of your spending (monthly totals by category, and your recent entries only if you choose “Totals + my recent entries”) and the display name you pick are stored in Firebase under that family, readable by signed-in members who have the invite code. Leaving the family deletes your shared summary.</li>
@@ -31,14 +31,14 @@ a{color:var(--brand)}.sub{color:var(--sub);font-size:14px}li{margin:4px 0}
 <ul>
 <li>Kharcha is a tracking tool, not a bank, wallet or payment service, and does not hold your money.</li>
 <li>Figures shown are based on what you enter; please verify balances with your bank. Kharcha does not give financial advice.</li>
-<li><b>Kharcha Pro</b> is an auto-renewing subscription (monthly or yearly) billed by Google Play / Apple. A free trial may be offered. You can cancel anytime in your store account; access continues until the end of the paid period.</li>
+<li><b>Kharcha Pro</b> is a one-time payment for 1 month (₹49) or 1 year (₹399), paid by UPI. It does not renew automatically. A free trial may be offered. Pro turns on as soon as you submit your UPI reference and is confirmed within about 24 hours; if a payment can’t be matched, Pro is switched off. For payment issues or refunds within 7 days, contact us at the address below with your UTR.</li>
 <li>The service is provided “as is”. We may update features and these terms; continued use means you accept the updated terms.</li>
 </ul></section>
 
 <section id="delete"><h2>Delete your account & data</h2>
 <p><b>In the app:</b> Profile → <b>Delete my account & all data</b>. This permanently removes all data on your device and, if you used cloud backup, your backup and login from our Firebase project.</p>
 <p><b>Without the app:</b> email <a href="mailto:SUPPORT_EMAIL?subject=Delete%20my%20Kharcha%20account">SUPPORT_EMAIL</a> from the Google account you used, with the subject “Delete my Kharcha account”. We delete your cloud data within 30 days and confirm by email. Device data is removed by uninstalling the app.</p>
-<p class="sub">Purchase records kept by Google Play / Apple are governed by their own policies.</p></section>
+<p class="sub">Payment confirmation records (UTR, plan, amount) are kept for up to 8 years for accounting and tax purposes, even after account deletion.</p></section>
 
 <p class="sub" style="text-align:center;margin-top:28px">Third-party credits: <a href="THIRD_PARTY.md">THIRD_PARTY.md</a></p>
 </main></body></html>

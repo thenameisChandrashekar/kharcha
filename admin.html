@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kharcha Pro Admin</title>
+<style>
+:root{--bg:#EEF3EC;--card:#fff;--text:#0b1f17;--sub:#5b6b63;--brand:#0f9d6b;--danger:#dc2626;--sep:#e3e9e5}
+@media (prefers-color-scheme:dark){:root{--bg:#03120D;--card:#0b2219;--text:#e8f3ee;--sub:#93a89e;--sep:#17352a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:720px;margin:auto}
+h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+button.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}button.red{background:var(--danger)}
+.row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--sep);padding:12px 0}.row:first-child{border-top:0}
+.utr{font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.04em}
+.tabs{display:flex;gap:8px;margin-top:12px}.tabs button{background:var(--card);color:var(--text)}.tabs button.on{background:var(--brand);color:#fff}
+.acts{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<h1>💎 Kharcha Pro — payments</h1>
+<div class="sub">Match each UPI reference (UTR) with your bank / UPI app history for <b>chandushetty333@okicici</b>, then approve.</div>
+<div id="app" class="card">Loading…</div>
+<script type="module">
+const ADMIN_UID='U1D8YkLYN3UWXpWgF5ABznNO7fP2';
+const cfg={apiKey:"AIzaSyCGwfMtrjsGkYYP8x8QikOeZw631pmQQ2Q",authDomain:"kharcha-app-64d56.firebaseapp.com",projectId:"kharcha-app-64d56",storageBucket:"kharcha-app-64d56.firebasestorage.app",messagingSenderId:"442963922485",appId:"1:442963922485:web:b3d01fdf7af9d6a68c6b7c"};
+const V='10.12.2',base=`https://www.gstatic.com/firebasejs/${V}/`;
+const {initializeApp}=await import(base+'firebase-app.js');
+const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}=await import(base+'firebase-auth.js');
+const {getFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs}=await import(base+'firebase-firestore.js');
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+let tab='pending',rows=[];
+async function load(){$('#app').textContent='Loading…';try{const qs=await getDocs(collection(db,'proRequests'));rows=qs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));draw()}catch(e){$('#app').innerHTML=`<b>Couldn’t load:</b> ${esc(e.message)}`}}
+function draw(){const L=rows.filter(r=>tab==='all'||r.status===tab),cnt=k=>rows.filter(r=>r.status===k).length;
+  $('#app').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(auth.currentUser.email)}</b><button class="ghost" id="out">Log out</button></div>
+  <div class="tabs">${[['pending','Pending ('+cnt('pending')+')'],['approved','Approved ('+cnt('approved')+')'],['rejected','Rejected ('+cnt('rejected')+')'],['all','All']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<button class="ghost" id="rf">↻</button></div>
+  <div style="margin-top:8px">${L.map(r=>`<div class="row"><div><div class="utr">UTR ${esc(r.utr)}</div><div><b>₹${esc(r.amount)}</b> · ${esc(r.plan)} · ref ${esc(r.ref)}</div>
+    <div class="sub">${esc(r.name)} · ${esc(r.email)}${r.payer?' · paid as “'+esc(r.payer)+'”':''}<br>${fmt(r.at)} · <b>${esc(r.status)}</b>${r.until?' · Pro till '+fmt(r.until).split(',')[0]:''}</div></div>
+    <div class="acts">${r.status!=='approved'?`<button data-ok="${r.id}">Approve</button>`:''}${r.status==='pending'?`<button class="red" data-no="${r.id}">Reject</button>`:''}</div></div>`).join('')||'<div class="sub" style="padding:12px 0">Nothing here.</div>'}</div>`;
+  $('#out').onclick=()=>signOut(auth);$('#rf').onclick=load;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>approve(b.dataset.ok));document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>reject(b.dataset.no))}
+async function approve(id){const r=rows.find(x=>x.id===id);if(!confirm(`Approve ₹${r.amount} (UTR ${r.utr}) for ${r.email}?`))return;
+  const e=await getDoc(doc(db,'entitlements',r.uid||id)),cur=e.exists()?+e.data().until||0:0,start=Math.max(cur,Date.now()),until=start+(+r.days||(r.plan==='monthly'?31:366))*864e5;
+  await setDoc(doc(db,'entitlements',r.uid||id),{until,plan:r.plan,utr:r.utr,email:r.email||'',approvedAt:Date.now()});
+  await updateDoc(doc(db,'proRequests',id),{status:'approved',until,decidedAt:Date.now()});load()}
+async function reject(id){if(!confirm('Reject this payment? The user’s temporary Pro will stop.'))return;await updateDoc(doc(db,'proRequests',id),{status:'rejected',decidedAt:Date.now()});load()}
+onAuthStateChanged(auth,u=>{if(!u){$('#app').innerHTML='<button id="in">Sign in with Google</button>';$('#in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider());return}
+  if(u.uid!==ADMIN_UID){$('#app').innerHTML='This page is only for the Kharcha owner. <button class="ghost" id="out">Log out</button>';$('#out').onclick=()=>signOut(auth);return}load()});
+</script>
+</body>
+</html>
