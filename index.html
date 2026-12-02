@@ -731,19 +731,6 @@ body.shield #app,body.shield #sheet{filter:blur(22px)}
 .bico{display:inline-flex;vertical-align:-4px;margin-right:4px}.bico .gly{width:auto!important;height:auto!important}
 .xb .bico{margin-right:0;vertical-align:middle}
 .anlink>.gly,.streak>.gly{flex:none}
-.sglab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:24px 6px 8px}
-.sgroup{border-radius:20px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--glass-b),var(--shadow)}
-.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;color:var(--text);background:none;border:0;position:relative;font:inherit;cursor:pointer}
-.srow+.srow,.srow+label.srow,label.srow+.srow,label.srow+label.srow{border-top:1px solid var(--sep)}
-.srow .rt{flex:1;min-width:0}.srow .rt b{display:block;font-size:15.5px;font-weight:600}.srow .rt small{display:block;color:var(--sub);font-size:12.5px;margin-top:1px;line-height:1.3}
-.srow .schev{color:var(--sub);font-size:22px;line-height:1;margin-left:2px;opacity:.7}.srow .sval{color:var(--sub);font-size:14px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
-.srow.danger b{color:var(--danger)}
-.ssel{border:0;background:var(--chip);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;max-width:46%}
-.sinput{width:110px;text-align:right}
-.stheme{flex-wrap:wrap}.segmini{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:3px}
-.segmini button{display:flex;align-items:center;gap:4px;padding:6px 9px;border-radius:9px;font-size:13px;font-weight:600;color:var(--sub)}.segmini button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.segmini .gly{width:18px!important;height:18px!important}
-.syncpill .bico{margin-right:2px}
 </style>
 </head>
 <body>
@@ -2092,7 +2079,6 @@ Object.assign(GLYPHS,{"heartp":["<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5
 const KMAP={wallet:'wallet',swap:'swap',sparkle:'gemp',grid:'grid',doc:'receipt',card:'card',bank:'loan',family:'family',handheart:'charity',coins:'coins',piggy:'piggy',plane:'plane',car:'car',rings:'gem',gift:'gift',balloon:'party',diya:'festival',home:'house',ticket:'ticket',heart:'heartp',cap:'grad',laptop:'laptop',shield:'insure',receipt:'receipt',chart:'trend',user:'userg',phone:'phone',cloud:'cloud',bell:'bell',lock:'lock'};
 kIcon=function(key,size=36){return glyphSVG(KMAP[key]||(GLYPHS[key]?key:KEY2GLYPH[key])||'grid',size)};
 Object.assign(GLYPHS,{"pin":["<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","#F43F5E"],"sound":["<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","#60A5FA"],"eyeoff":["<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","#A78BFA"],"chartcol":["<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","#22C55E"],"cal":["<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","#F59E0B"],"target":["<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","#F43F5E"],"repeat":["<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","#2DD4BF"],"trophy":["<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>","#FBBF24"],"sheet":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","#22C55E"],"mega":["<path d=\"m3 11 18-5v12L3 14v-3z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>","#FB923C"],"gear":["<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","#94A3B8"],"wand":["<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","#FBBF24"],"moon":["<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","#818CF8"],"chat":["<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","#22C55E"],"unlock":["<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>","#94A3B8"],"clip":["<path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/>","#94A3B8"],"mic":["<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>","#F472B6"],"star":["<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","#FBBF24"],"hash":["<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\"/><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\"/><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\"/><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\"/>","#60A5FA"],"install":["<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","#34D399"],"split2":["<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","#A78BFA"],"shieldlock":["<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"flame2":["<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>","#F97316"],"sleep":["<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/>","#94A3B8"]});
-Object.assign(GLYPHS,{"sun":["<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","#FBBF24"],"monitor":["<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\"/><path d=\"M10 19v-3.96 3.15\"/><path d=\"M7 19h5\"/><rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\"/>","#94A3B8"],"restore":["<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h2\"/><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\"/><path d=\"m9 15 3-3 3 3\"/><path d=\"M12 12v9\"/>","#60A5FA"],"download":["<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","#22C55E"],"userx":["<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","#EF4444"],"filetext":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","#94A3B8"],"privacy":["<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"erase":["<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","#EF4444"],"sliders":["<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>","#A78BFA"],"income":["<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","#22C55E"],"percent2":["<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","#F59E0B"],"json":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>","#60A5FA"],"refresh":["<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","#22C55E"],"logout":["<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>","#EF4444"],"alarm":["<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>","#FB923C"],"palette2":["<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","#F472B6"],"share2":["<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","#38BDF8"],"cloudok":["<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","#22C55E"],"alert":["<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","#F59E0B"]});
 const ico=(k,s=20)=>`<span class="bico">${glyphSVG(KMAP[k]||k,s)}</span>`;
 
 /* ---------- rendering ---------- */
@@ -2528,7 +2514,7 @@ function vProfile(){
     ${avatarHTML(76)}
     <h2 style="justify-content:center;margin:12px 0 2px">${esc(u?(u.displayName||'Your account'):'Not signed in')}</h2>
     <div class="sub">${esc(u?u.email||'':'Sign in to back up and restore your data')}</div>
-    ${u?`<div class="syncpill ${cloudState==='error'?'err':''}">${cloudState==='error'?ico('alert',16)+' Last sync failed':cloudState==='syncing'?ico('refresh',16)+' Syncing…':ico('cloudok',16)+' '+(S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected')}</div>
+    ${u?`<div class="syncpill ${cloudState==='error'?'err':''}">${cloudState==='error'?'⚠️ Last sync failed':cloudState==='syncing'?'⟳ Syncing…':'☁️ '+(S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected')}</div>
       <div class="profbtns"><button class="btn ghost" onclick="A.syncNow()">Sync now</button><button class="btn ghost logout" onclick="A.signOut()">Log out</button></div>`
     :on?`<button class="btn gbtn" onclick="A.signIn()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Log in with Google</button>
       <p class="note" style="text-align:center">Your data is backed up to your Google account and comes back if you delete or reinstall the app.</p>`:''}
@@ -2864,54 +2850,49 @@ function accSheet(id){
   <p class="note">"${a.type==='card'?'Outstanding':'Balance'} now" is the starting point; every entry you log adjusts it automatically.</p>`);
 }
 function settingsBody(){
-  const sw=on=>`<span class="sw-t ${on?'on':''}"><i></i></span>`,chev='<span class="schev">›</span>',val=v=>`<span class="sval">${v}</span>`;
-  const row=(ic,t,sub,act,right,cls='')=>`<button class="srow ${cls}" onclick="${act}">${kIcon(ic,30)}<span class="rt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${right||chev}</button>`;
-  const selRow=(ic,t,sub,sel)=>`<label class="srow">${kIcon(ic,30)}<span class="rt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${sel}</label>`;
-  const grp=(t,rows,note)=>`<div class="sglab">${t}</div><div class="sgroup">${rows}</div>${note?`<p class="note">${note}</p>`:''}`;
-  const isProOn=prefs.pro||proUntil()>Date.now()||proPending(),nb=badges().filter(x=>x[3]).length;
-  return`<button class="procard" onclick="A.pro()"><span>${kIcon('gemp',44)}</span><div class="rt"><b>${isProOn?'Kharcha Pro — active':'Kharcha Pro · Free vs Pro'}</b><small>${proStatusLine()} · pay by any UPI app</small></div><span class="chev">›</span></button>
-  ${grp('General',`
-    <div class="srow stheme">${kIcon('palette2',30)}<span class="rt"><b>Theme</b></span><span class="segmini">${[['system','monitor','Auto'],['light','sun','Light'],['dark','moon','Dark']].map(([k,i,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${glyphSVG(i,18)}<span>${l}</span></button>`).join('')}</span></div>
-    ${selRow('globe','Language','',`<select class="ssel" onchange="A.setLang(this.value)">${LANGS.map(([k,l])=>`<option value="${k}" ${(prefs.lang||'en')===k?'selected':''}>${l.split(' (')[0]}</option>`).join('')}</select>`)}
-    ${row('sliders','Preferences','Currency, number style, text size, default account',"A.prefsSheet()")}
-    ${row('sound','Action sounds','Payment, bill, income and alert sounds',"A.toggleSound()",sw(prefs.sound!==false))}`)}
-  ${grp('Budget & alerts',`
-    ${selRow('income','Monthly income','',`<input class="ssel sinput" inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)">`)}
-    ${row('cal','Budget month starts','Match it to your salary day',"A.periodSheet()",val('on the '+ord(startDay()))+chev)}
-    ${selRow('target','Warn me at','Budget alert level',`<select class="ssel" onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select>`)}
-    ${row('bell','Notifications','Payments, bill dues and budget alerts',"A.notifSettings()",val(prefs.notify?'On':'Off')+chev)}`)}
-  ${grp('Entries & reminders',`
-    ${row('repeat','Recurring entries','Added automatically on their dates',"A.recurSheet()",val((S.recurring||[]).length)+chev)}
-    ${row('alarm','Bill reminders','Add bill & EMI due dates to your calendar',"A.calendar()")}
-    ${row('bell','Daily reminder','A calendar alarm to log your spends',"A.dailyReminder()",val(prefs.remindAt||'21:00')+chev)}
-    ${row('sheet','Import bank statement','CSV from your bank',"A.importCSV()")}
-    ${row('pin','Save location with entries','Remember where you spent — stays private',"A.toggleLoc()",sw(prefs.loc))}`)}
+  const link=location.origin+location.pathname+'?add=1';
+  return`<button class="procard" onclick="A.pro()"><span>${kIcon('sparkle',44)}</span><div class="rt"><b>${prefs.pro||proUntil()>Date.now()||proPending()?'Kharcha Pro — active':'Kharcha Pro · Free vs Pro'}</b><small>${proStatusLine()} · pay by any UPI app</small></div><span class="chev">›</span></button>
+  <div class="lab" style="margin-top:22px">Appearance</div>
+  <div class="seg themeseg">${[['system','📱 System'],['light','☀️ Light'],['dark','🌙 Dark']].map(([k,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${l}</button>`).join('')}</div>
+  <div class="form" style="margin-top:10px"><label><span>${ico('globe')} Language</span><select onchange="A.setLang(this.value)">${LANGS.map(([k,l])=>`<option value="${k}" ${(prefs.lang||'en')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+  <button class="btn ghost" style="margin-top:10px" onclick="A.prefsSheet()">${ico('gear')} Preferences — language, currency, text size, defaults</button>
+  <div class="lab" style="margin-top:22px">Budget</div>
+  <button class="btn ghost" onclick="A.periodSheet()">${ico('cal')} Budget month starts on the ${ord(startDay())}</button>
+  <div class="form"><label><span>Warn me at</span><select onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+  <button class="list soundrow" style="margin-top:10px" onclick="A.notifSettings()"><div class="row">${kIcon('bell',30)}<span class="rt"><b>Notifications</b><small>Phone notification when a category hits your warning level</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
+  <div class="lab" style="margin-top:22px">Entries</div>
+  <button class="btn ghost" onclick="A.recurSheet()">${ico('repeat')} Recurring entries (${(S.recurring||[]).length})</button>
+  <button class="btn ghost" onclick="A.importCSV()">${ico('sheet')} Import bank statement (CSV)</button>
   <input type="file" id="csvfile" accept=".csv,text/csv,text/plain" hidden onchange="A.csvFile(this)">
-  ${grp('Security & privacy',`
-    ${row('lock','App lock','PIN and Face ID',"L.sheet()",val(S.lock&&S.lock.pinHash?'On':'Off')+chev)}
-    ${row('eyeoff','Hide amounts','Blur money on screen — tap to peek',"A.togglePrivacy();render()",sw(prefs.hideAmt))}`,'With app lock on, Kharcha also blurs itself in the app switcher.')}
-  ${grp('Family & sharing',`
-    ${row('family','Family sharing','Budget together with your household',"A.family()",S.family?val(esc(S.family.name||'On'))+chev:'')}
-    ${row('mega','Share Kharcha','Invite friends to track their money',"A.shareApp()")}
-    ${!isStandalone()&&_installEvt?row('install','Install Kharcha app','Full-screen and works offline',"A.install()"):''}`)}
-  ${grp('Backup & data',`
-    ${cloudUser?row('cloudok','Cloud backup',S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected',"A.syncNow()",val('Sync now')):''}
-    ${row('sheet','Export to Excel / CSV','All your entries',"A.csvAll()")}
-    ${row('json','Export backup','.json file you can restore later',"A.exportData()")}
-    ${row('lock','Password-protected backup','Encrypted .json backup',"A.exportEnc()")}
-    ${row('restore','Restore from backup','Replace data on this phone with a backup',"$('#importer').click()")}`,cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.')}
-  ${grp('Rewards & updates',`
-    ${row('trophy','Achievements',`${streak()}-day streak · best ${bestStreak()} days`,"A.badges()",val(nb+'/'+badges().length)+chev)}
-    ${row('cal','Last month’s recap','Your month in numbers',"A.recap()")}
-    ${row('wand','What’s new','Latest features in Kharcha',"A.whatsNew()")}`)}
-  ${grp('About',`
-    ${row('privacy','Privacy policy','',"location.href='privacy.html'")}
-    ${row('filetext','Terms of use','',"location.href='privacy.html#terms'")}
-    ${row('scroll','Data deletion','How to delete your data',"location.href='privacy.html#delete'")}`)}
-  ${grp('Danger zone',`
-    ${row('erase','Erase all data on this phone','Can’t be undone',"A.reset()",'','danger')}
-    ${row('userx','Delete my account & all data','Removes cloud backup and login',"A.deleteAccount()",'','danger')}`)}
-  <p class="note" style="text-align:center;margin:18px 0 12px">Kharcha · data stays on your phone${cloudUser?' and your Google account':''}</p>`;
+  <button class="list soundrow" onclick="A.toggleLoc()"><div class="row">${kIcon('pin',30)}<span class="rt"><b>Save location with entries</b><small>Remember where you spent (stays private)</small></span><span class="sw-t ${prefs.loc?'on':''}"><i></i></span></div></button>
+  <div class="lab" style="margin-top:22px">Sounds</div>
+  <button class="list soundrow" onclick="A.toggleSound()"><div class="row">${kIcon('sound',30)}<span class="rt"><b>Action sounds</b><small>Payment, bill, income, transfer, save, download and alert sounds — no click sounds</small></span><span class="sw-t ${prefs.sound!==false?'on':''}"><i></i></span></div></button>
+  <p class="note">Tip: sounds follow your iPhone's ring/silent switch.</p>
+  <div class="lab" style="margin-top:22px">Budget</div>
+  <div class="form"><label><span>Monthly income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
+  <div class="lab" style="margin-top:22px">Bill reminders</div>
+  <button class="btn ghost" onclick="A.calendar()">${ico('bell')} Add bill reminders to iPhone Calendar</button>
+  <p class="note">Creates a repeating monthly reminder for each bill that has a due day (set it in Budget → tap a bill). Due-soon bills also show at the top of Home.</p>
+  <div class="lab" style="margin-top:22px">Security</div>
+  <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?ico('lock')+' App lock: On':ico('unlock')+' Turn on app lock (PIN + Face ID)'}</button>
+  <button class="list soundrow" onclick="A.togglePrivacy();render()"><div class="row">${kIcon('eyeoff',30)}<span class="rt"><b>Hide amounts</b><small>Blur money on screen in public — tap any amount to peek</small></span><span class="sw-t ${prefs.hideAmt?'on':''}"><i></i></span></div></button>
+  <p class="note">With app lock on, Kharcha also blurs itself in the app switcher.</p>
+  <div class="lab" style="margin-top:22px">Fun & more</div>
+  <button class="btn ghost" onclick="A.badges()">${ico('trophy')} Achievements (${badges().filter(x=>x[3]).length}/${badges().length}) · ${ico('flame2',18)} ${streak()}-day streak</button>
+  <button class="btn ghost" onclick="A.recap()">${ico('cal')} Last month’s recap</button>
+  <button class="btn ghost" onclick="A.whatsNew()">${ico('wand')} What’s new</button>
+  <button class="btn ghost" onclick="A.shareApp()">${ico('mega')} Share Kharcha with friends</button>
+  ${!isStandalone()&&_installEvt?`<button class="btn ghost" onclick="A.install()">${ico('install')} Install Kharcha app</button>`:''}
+  <div class="lab" style="margin-top:22px">Backup</div>
+  <button class="btn ghost" onclick="A.family()">${ico('family')} Family sharing${S.family?' · '+esc(S.family.name||''):''}</button>
+  <button class="btn ghost" onclick="A.csvAll()">${ico('sheet')} Export all entries (Excel / CSV)</button>
+  <button class="btn ghost" onclick="A.exportData()">Export backup (.json)</button>
+  <button class="btn ghost" onclick="A.exportEnc()">${ico('lock')} Export password-protected backup</button>
+  <button class="btn ghost" onclick="$('#importer').click()">Restore from backup</button>
+  <p class="note">${cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.'}</p>
+  <div style="margin-top:22px"><button class="btn red" onclick="A.reset()">Erase all data on this phone</button><button class="btn red" onclick="A.deleteAccount()">Delete my account & all data</button></div>
+  <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--brand-ink)">Privacy policy</a> · <a href="privacy.html#terms" style="color:var(--brand-ink)">Terms</a> · <a href="privacy.html#delete" style="color:var(--brand-ink)">Data deletion</a></p>
+  <p class="note" style="text-align:center;margin-bottom:12px">Kharcha · data stays on your phone${cloudUser?' and your Google account':''}</p>`;
 }
 function openSheet(html){const was=document.body.classList.contains('sheet-open');if(html!==undefined){$('#sheet').classList.remove('full');$('#sheet').innerHTML=html}$('#sheet').scrollTop=0;document.body.classList.add('sheet-open');if(!was)sfx('open')}
 let toastT;
