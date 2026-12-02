@@ -785,6 +785,24 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 .bellbadge{box-shadow:0 0 0 2px #3F5121}
 .ob-hero .logo,.lockin .logo{border-radius:22%}
 .av{background:linear-gradient(135deg,#6B8238,#3F5121)!important;color:var(--cream)!important}
+/* ===== Cream + Olive: light-mode banners are cream with olive ink ===== */
+:root:not([data-theme="dark"]) :is(.banner,.banner.budget,.banner.activity,.banner.accounts,.banner.profile,.nwcard){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cpath d='M0 20 Q20 4 40 20 T80 20 T120 20 T160 20' fill='none' stroke='%23556B2F' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E"),radial-gradient(60% 90% at 100% 0%,rgba(255,255,255,.7),transparent 60%),radial-gradient(55% 80% at 0% 100%,rgba(85,107,47,.10),transparent 60%),linear-gradient(140deg,#F6EEDB,#E6D8B6)!important;color:#2F3B18!important;box-shadow:0 14px 30px rgba(90,75,40,.16),inset 0 0 0 1px rgba(255,255,255,.7)!important}
+:root:not([data-theme="dark"]) :is(.banner h1,.banner small,.nw-foot,.nw-stats b,.nw-top b,.banner .sub){color:#2F3B18!important;text-shadow:none}
+:root:not([data-theme="dark"]) .nwcard *{color:inherit}
+:root:not([data-theme="dark"]) .banner h1::after{background:var(--olive);box-shadow:0 0 10px rgba(85,107,47,.5)}
+:root:not([data-theme="dark"]) .banner .avbtn{box-shadow:0 0 0 2px var(--olive)}
+:root:not([data-theme="dark"]) :is(.banner .thbtn,.banner .msw button){background:rgba(85,107,47,.12);color:#2F3B18}
+:root:not([data-theme="dark"]) .banner .scanpill{background:var(--brandg);color:var(--cream)}
+:root:not([data-theme="dark"]) .probadge.trial{background:rgba(85,107,47,.14);color:#3F5121}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.banner,.banner.budget,.banner.activity,.banner.accounts,.banner.profile,.nwcard){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cpath d='M0 20 Q20 4 40 20 T80 20 T120 20 T160 20' fill='none' stroke='%23F3EAD8' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E"),radial-gradient(60% 90% at 100% 0%,rgba(243,234,216,.20),transparent 60%),radial-gradient(55% 80% at 0% 100%,rgba(201,174,110,.22),transparent 60%),linear-gradient(140deg,#5F7833,#33421B)!important;color:var(--cream)!important;box-shadow:0 16px 34px rgba(42,54,22,.3),inset 0 0 0 1px rgba(243,234,216,.08)!important}
+:root:not([data-theme="light"]) :is(.banner h1,.banner small,.nw-foot,.nw-stats b,.nw-top b,.banner .sub){color:var(--cream)!important}
+:root:not([data-theme="light"]) .banner h1::after{background:var(--cream);box-shadow:0 0 12px rgba(243,234,216,.8)}
+:root:not([data-theme="light"]) .banner .avbtn{box-shadow:0 0 0 2px var(--cream)}
+:root:not([data-theme="light"]) :is(.banner .thbtn,.banner .msw button){background:rgba(243,234,216,.14);color:var(--cream)}
+:root:not([data-theme="light"]) .banner .scanpill{color:var(--olive4);background:linear-gradient(135deg,#F6EEDC,#E0CFA2)}
+:root:not([data-theme="light"]) .probadge.trial{background:rgba(255,255,255,.18);color:#fff}}
+:root:not([data-theme="dark"]) .banner .msw,:root:not([data-theme="dark"]) .banner .msw span{color:#2F3B18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .banner .msw,:root:not([data-theme="light"]) .banner .msw span{color:#fff}}
 </style>
 </head>
 <body>
@@ -1872,7 +1890,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=41;
+const APP_VER=42;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -1914,7 +1932,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">${ico('chat')} Share</button></div>`);return true}
-const WHATS_NEW=[['🌿','A fresh new look','New Kharcha logo and an elegant olive & cream design across the app'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+const WHATS_NEW=[['🌿','A fresh new look','New Kharcha logo and an elegant cream & olive design across the app'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
   <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
