@@ -17,3 +17,6 @@ Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/L
 
 ## qrcode-generator 1.4.4 (qrcode.js)
 Copyright (c) 2009 Kazuhiko Arase. MIT License. https://github.com/kazuhikoarase/qrcode-generator
+
+## Lucide icons 0.460.0 (category icons, embedded in index.html)
+Copyright (c) Lucide Contributors (ISC License); portions Copyright (c) Cole Bemis (Feather, MIT). https://lucide.dev
