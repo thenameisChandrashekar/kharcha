@@ -728,6 +728,22 @@ body.shield #app,body.shield #sheet{filter:blur(22px)}
 .accico{display:inline-grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.6px currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}
 .accico b{font-weight:800;letter-spacing:.02em;line-height:1}
 .accglyphs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.accglyphs button{display:grid;place-items:center;padding:6px 0;border-radius:12px}.accglyphs button.on{box-shadow:inset 0 0 0 2px var(--brand)}
+.bico{display:inline-flex;vertical-align:-4px;margin-right:4px}.bico .gly{width:auto!important;height:auto!important}
+.xb .bico{margin-right:0;vertical-align:middle}
+.anlink>.gly,.streak>.gly{flex:none}
+.sglab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:24px 6px 8px}
+.sgroup{border-radius:20px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--glass-b),var(--shadow)}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;color:var(--text);background:none;border:0;position:relative;font:inherit;cursor:pointer}
+.srow+.srow,.srow+label.srow,label.srow+.srow,label.srow+label.srow{border-top:1px solid var(--sep)}
+.srow .rt{flex:1;min-width:0}.srow .rt b{display:block;font-size:15.5px;font-weight:600}.srow .rt small{display:block;color:var(--sub);font-size:12.5px;margin-top:1px;line-height:1.3}
+.srow .schev{color:var(--sub);font-size:22px;line-height:1;margin-left:2px;opacity:.7}.srow .sval{color:var(--sub);font-size:14px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+.srow.danger b{color:var(--danger)}
+.ssel{border:0;background:var(--chip);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;max-width:46%}
+.sinput{width:110px;text-align:right}
+.stheme{flex-wrap:wrap}.segmini{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:3px}
+.segmini button{display:flex;align-items:center;gap:4px;padding:6px 9px;border-radius:9px;font-size:13px;font-weight:600;color:var(--sub)}.segmini button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.segmini .gly{width:18px!important;height:18px!important}
+.syncpill .bico{margin-right:2px}
 </style>
 </head>
 <body>
@@ -947,7 +963,104 @@ const STD_CATS=[
   ['doc','Income tax',0,9],['doc','Property tax',1,9],['receipt','Bank charges & fees',0,9],['coins','Money lent',0,9],
   ['grid','Others',0,10],
 ];
+const STD_MORE=[
+ ['home','Mortgage payment',1,0],['receipt','Waste collection & sewage',1,0],['bolt','Heating & cooling',1,0],['wrench','Home repairs & handyman',0,0],['sparkle','House cleaning service',0,0],
+ ['sparkle','Pest control',0,0],['leaf','Gardening & plants',0,0],['shield','Home security & alarm',1,0],['phone','Landline phone',1,0],['laptop','Cloud storage & software',1,0],
+ ['game','Gaming subscriptions',1,0],['ticket','Club & membership fees',1,0],['news','Magazines & e-papers',1,0],
+ ['bank','Gold loan EMI',1,1],['bank','Business loan EMI',1,1],['card','Buy now, pay later',1,1],['shield','Home insurance',1,1],['shield','Travel insurance',0,1],['shield','Pet insurance',1,1],
+ ['chart','Stocks & shares',0,1],['piggy','Fixed deposit',0,1],['piggy','Retirement & pension',1,1],['chart','Gold & silver',0,1],['chart','Crypto',0,1],['piggy','Emergency fund',1,1],
+ ['food','Fast food',0,2],['coffee','Bakery & desserts',0,2],['food','Meat & seafood',0,2],['food','Office lunch & canteen',0,2],['cart','Online grocery',0,2],['coffee','Ice cream & sweets',0,2],
+ ['car','Bike & scooter rental',0,3],['car','Car rental',0,3],['fuel','EV charging',0,3],['train','Transit pass',1,3],['train','Bus tickets',0,3],['road','Car wash',0,3],
+ ['doc','Vehicle registration & licence',0,3],['plane','Ferry & boat',0,3],
+ ['bag','Online shopping',0,4],['rings','Jewellery & watches',0,4],['sofa','Kitchen & home decor',0,4],['phone','Mobile & accessories',0,4],['dumbbell','Sports equipment',0,4],['shirt','Bags & accessories',0,4],
+ ['heart','Dental care',0,5],['heart','Eye care & glasses',0,5],['heart','Therapy & mental health',0,5],['pill','Vitamins & supplements',0,5],['heart','Physiotherapy',0,5],['leaf','Ayurveda & alternative medicine',0,5],
+ ['dumbbell','Sports & swimming',0,5],['sparkle','Spa & massage',0,5],
+ ['bottle','Daycare & babysitting',1,6],['train','School transport',1,6],['shirt','School uniforms & supplies',0,6],['book','Exam & application fees',0,6],['wallet','Pocket money',1,6],
+ ['family','Elder care',1,6],['music','Hobby classes',1,6],['family','Money sent home',0,6],
+ ['ticket','Concerts & sports events',0,7],['plane','Visa & passport',0,7],['game','Photography',0,7],['heart','Dating',0,7],['glass','Tobacco & paan',0,7],['plane','Camping & adventure',0,7],
+ ['gift','Birthdays & celebrations',0,8],['handheart','Temple, church & offerings',0,8],['gift','Festival shopping',0,8],
+ ['doc','Council / municipal tax',1,9],['doc','Professional tax',1,9],['doc','Road tax',0,9],['doc','Legal & accountant fees',0,9],['receipt','Fines & penalties',0,9],
+ ['receipt','ATM & forex charges',0,9],['doc','Government fees & documents',0,9],
+ ['bag','Business expenses',0,10],['grid','Miscellaneous',0,10]];
+const CAT_KW={
+ 'food delivery':'zomato swiggy uber eats doordash deliveroo grubhub just eat foodpanda talabat menulog postmates instacart meals online food order takeaway takeout',
+ 'groceries':'kirana supermarket dmart walmart tesco aldi lidl kroger carrefour costco sainsburys provisions',
+ 'online grocery':'blinkit zepto bigbasket instamart jiomart amazon fresh flipkart minutes dunzo ocado instacart quick commerce',
+ 'restaurants & dining':'eating out dinner lunch cafe hotel food dhaba',
+ 'fast food':'mcdonalds kfc burger king dominos pizza hut subway taco bell wendys',
+ 'tea, coffee & snacks':'chai starbucks ccd third wave cafe snacks samosa',
+ 'bakery & desserts':'cake pastry bread bakery',
+ 'ice cream & sweets':'mithai sweets dessert baskin',
+ 'meat & seafood':'chicken mutton fish butcher licious fresh to home',
+ 'office lunch & canteen':'tiffin cafeteria canteen work lunch',
+ 'party & drinks':'alcohol liquor beer wine pub bar',
+ 'cab & auto':'uber ola rapido lyft grab bolt careem taxi rickshaw auto',
+ 'bike & scooter rental':'yulu bounce lime vogo',
+ 'car rental':'zoomcar revv hertz avis sixt enterprise',
+ 'metro & bus':'public transport metro bus tram local',
+ 'transit pass':'monthly pass oyster metro card season ticket',
+ 'bus tickets':'redbus flixbus abhibus intercity coach',
+ 'train tickets':'irctc rail amtrak trainline eurail',
+ 'flights':'air ticket indigo air india makemytrip skyscanner airline',
+ 'parking & tolls / fastag':'toll fastag parking e-zpass',
+ 'fuel':'petrol diesel cng gas station',
+ 'ev charging':'electric vehicle charger tata power statiq',
+ 'vehicle registration & licence':'rto dmv licence license registration mot',
+ 'shopping':'mall store',
+ 'online shopping':'amazon flipkart myntra meesho ajio nykaa ebay aliexpress shein temu',
+ 'clothing':'clothes dress apparel zara h&m',
+ 'electronics & gadgets':'laptop tv camera headphones croma reliance digital',
+ 'mobile & accessories':'phone iphone charger case',
+ 'ott subscriptions':'netflix prime video hotstar disney jiocinema sonyliv zee5 hbo hulu youtube premium',
+ 'music & app subscriptions':'spotify apple music gaana jiosaavn app store google play',
+ 'cloud storage & software':'icloud google one microsoft 365 dropbox chatgpt adobe canva',
+ 'gaming subscriptions':'xbox game pass playstation plus steam',
+ 'mobile recharge':'jio airtel vi bsnl prepaid postpaid phone bill',
+ 'internet & wifi':'broadband act fiber jiofiber',
+ 'dth / cable tv':'tata play dish tv airtel dth sun direct',
+ 'electricity':'power bill current bescom tneb mseb',
+ 'gas / lpg':'cylinder indane bharat gas hp gas piped gas',
+ 'rent':'house rent flat lease',
+ 'mortgage payment':'home loan housing loan',
+ 'maid & domestic help':'cleaner househelp servant',
+ 'house cleaning service':'urban company cleaner deep cleaning',
+ 'home repairs & handyman':'plumber electrician carpenter painter',
+ 'medicines & pharmacy':'chemist pharmeasy 1mg netmeds apollo',
+ 'doctor & hospital':'clinic consultation practo',
+ 'lab tests':'blood test diagnostics scan',
+ 'gym & fitness':'cult fit yoga workout',
+ 'salon & grooming':'haircut barber parlour beauty',
+ 'sip / mutual funds':'groww zerodha investment sip',
+ 'stocks & shares':'zerodha groww upstox demat equity',
+ 'retirement & pension':'ppf nps epf 401k ira superannuation',
+ 'crypto':'bitcoin ethereum wazirx coinbase binance',
+ 'buy now, pay later':'bnpl klarna afterpay simpl lazypay slice',
+ 'credit card emi':'card emi no cost emi',
+ 'donations & charity':'donation ngo charity give',
+ 'temple, church & offerings':'pooja tithe zakat offering mosque gurudwara',
+ 'festivals & pooja':'diwali eid christmas holi pongal onam navratri',
+ 'money sent home':'remittance family transfer western union wise remitly',
+ 'money lent':'loan to friend borrowed',
+ 'income tax':'tds advance tax',
+ 'council / municipal tax':'council tax municipal corporation',
+ 'fines & penalties':'traffic challan penalty late fee',
+ 'atm & forex charges':'currency exchange forex atm fee',
+ 'tobacco & paan':'cigarettes smoking vape paan',
+ 'pets':'dog cat vet pet food',
+ 'baby care':'diapers baby food',
+ 'daycare & babysitting':'creche nanny babysitter',
+ 'hobby classes':'music class dance art swimming class',
+ 'trips & holidays':'travel vacation tour',
+ 'hotels & stays':'oyo airbnb booking.com hotel resort',
+ 'movies & events':'bookmyshow pvr inox cinema',
+ 'gifts':'present gift card',
+ 'laundry & dry cleaning':'ironing washing',
+ 'dental care':'dentist teeth braces','eye care & glasses':'optician lenskart spectacles contact lens','therapy & mental health':'counselling psychologist psychiatrist','physiotherapy':'physio rehab','vitamins & supplements':'protein whey','school fees':'tuition fee','college fees':'university semester fee','spa & massage':'wellness',
+};
+{const others=STD_CATS.findIndex(x=>x[1]==='Others');const merged=STD_CATS.slice(0,others).concat(STD_MORE,STD_CATS.slice(others));STD_CATS.length=0;merged.forEach(x=>STD_CATS.push(x));STD_CATS.sort((a,b)=>a[3]-b[3])}
 const stdKey=n=>String(n).trim().toLowerCase();
+const CAT_HINT={'food delivery':'Zomato, Swiggy, Uber Eats','online grocery':'Blinkit, Zepto, Instamart','groceries':'Kirana, DMart, supermarket','cab & auto':'Uber, Ola, Rapido','ott subscriptions':'Netflix, Prime, Hotstar','music & app subscriptions':'Spotify, YouTube Music','online shopping':'Amazon, Flipkart, Myntra','mobile recharge':'Jio, Airtel, Vi','fast food':'McDonald’s, KFC, Domino’s','buy now, pay later':'Simpl, LazyPay, Klarna','stocks & shares':'Zerodha, Groww','sip / mutual funds':'Groww, Zerodha Coin','medicines & pharmacy':'PharmEasy, 1mg, Apollo','movies & events':'BookMyShow, PVR','hotels & stays':'OYO, Airbnb','flights':'IndiGo, Air India','train tickets':'IRCTC','bus tickets':'redBus','cloud storage & software':'iCloud, Google One, ChatGPT','money sent home':'Remittances, Wise'};
+const catMatch=(x,ql)=>!ql||x[1].toLowerCase().includes(ql)||(CAT_KW[x[1].toLowerCase()]||'').includes(ql);
 const STD_BY_NAME=new Map(STD_CATS.map(x=>[stdKey(x[1]),x]));
 const hasCat=name=>S.categories.find(c=>stdKey(c.name)===stdKey(name));
 
@@ -1018,7 +1131,7 @@ async function playProSheet(feature){
   <div class="prohero"><div class="art3d" style="width:120px;height:96px;margin:0 auto"><img src="i-gem.webp" style="width:70px;height:70px;left:50%;top:0;transform:translate(-50%,0)"><img src="i-coins.webp" style="width:42px;height:42px;left:4%;top:50%"><img src="i-sparkles.webp" style="width:30px;height:30px;left:92%;top:8%"></div>
     <h2 style="justify-content:center;margin:6px 0 2px">${feature?esc(feature)+' is a Pro feature':'Unlock everything'}</h2>
     <div class="sub">${prefs.pro?'You’re Pro — thank you! 💚':trialLeft()?`Your free trial has ${trialLeft()} day${trialLeft()>1?'s':''} left`:'Your free trial has ended'}</div></div>
-  <div class="list">${PRO_FEATURES.map(([k,t,d])=>`<div class="row">${kIcon(k==='cloud'?'swap':k==='bell'?'receipt':k==='lock'?'shield':k,38)}<span class="rt"><b>${t}</b><small>${d}</small></span><span class="tick">✓</span></div>`).join('')}</div>
+  <div class="list">${PRO_FEATURES.map(([k,t,d])=>`<div class="row">${kIcon(k,38)}<span class="rt"><b>${t}</b><small>${d}</small></span><span class="tick">✓</span></div>`).join('')}</div>
   ${prefs.pro?'':`<div class="plans">${['yearly','monthly'].map(k=>`<button class="plan ${sel===k?'on':''}" onclick="ui.proPlan='${k}';proSheet(${feature?`'${esc(feature)}'`:''})"><b>${k==='yearly'?'Yearly':'Monthly'}</b><span>${price(k)}</span>${k==='yearly'?'<i>Save 32%</i>':''}</button>`).join('')}</div>
   ${inApp?`<button class="btn" style="margin-top:12px" onclick="A.buyPro('${sel}')">Continue — pay with UPI, card or Play balance</button><button class="btn ghost" onclick="A.restorePro()">Restore purchase</button>`
     :`<div class="card" style="margin-top:12px;text-align:center"><b>Subscribe in the Kharcha app</b><div class="sub" style="margin-top:4px">Pro is purchased through the Google Play app (UPI, cards, Play balance).${isAndroid()?'':' iPhone App Store version coming soon.'}</div></div>`}
@@ -1190,12 +1303,12 @@ function cleanPayee(desc){let d=String(desc).replace(/^(upi|imps|neft|pos|ach|na
 function xtrasHTML(d){
   const f=FREQS.find(x=>x[0]===(d.freq||'none'));const on=(k,v)=>`<button class="xb ${v?'on':''}" onclick="A.view('${k}')">`;
   return`<div class="xtras">
-  ${on('repeat',d.freq&&d.freq!=='none')}🔁<span>${d.freq&&d.freq!=='none'?f[1]:'Repeat'}</span></button>
-  ${d.type==='expense'?on('split',d.splits&&d.splits.length)+`✂️<span>${d.splits&&d.splits.length?d.splits.length+' parts':'Split'}</span></button>`:''}
-  ${on('tags',d.tags&&d.tags.length)}#<span>${d.tags&&d.tags.length?'#'+esc(d.tags[0])+(d.tags.length>1?' +'+(d.tags.length-1):''):'Tags'}</span></button>
-  ${on('receipt',d.receipt)}📎<span>${d.receipt?'Receipt ✓':'Receipt'}</span></button>
-  <button class="xb" onclick="A.voice()">🎤<span>Voice</span></button>
-  <button class="xb" onclick="A.view('favs')">⭐<span>Quick</span></button></div>`;
+  ${on('repeat',d.freq&&d.freq!=='none')}${ico('repeat',18)}<span>${d.freq&&d.freq!=='none'?f[1]:'Repeat'}</span></button>
+  ${d.type==='expense'?on('split',d.splits&&d.splits.length)+`${ico('split2',18)}<span>${d.splits&&d.splits.length?d.splits.length+' parts':'Split'}</span></button>`:''}
+  ${on('tags',d.tags&&d.tags.length)}${ico('hash',18)}<span>${d.tags&&d.tags.length?'#'+esc(d.tags[0])+(d.tags.length>1?' +'+(d.tags.length-1):''):'Tags'}</span></button>
+  ${on('receipt',d.receipt)}${ico('clip',18)}<span>${d.receipt?'Receipt ✓':'Receipt'}</span></button>
+  <button class="xb" onclick="A.voice()">${ico('mic',18)}<span>Voice</span></button>
+  <button class="xb" onclick="A.view('favs')">${ico('star',18)}<span>Quick</span></button></div>`;
 }
 function repeatView(d){
   return`<div class="addwrap">${pickHead('Repeat')}
@@ -1290,8 +1403,8 @@ function catRowHTML(c,ym,isSub){if(isSub)return`<button class="pkrow sub ${draft
   return`<button class="pkrow ${on?'on':''}" onclick="A.pick('catId','${c.id}')">${catIco(c,40)}<span class="rt"><b>${esc(c.name)}</b><small class="${!c.fixed&&b&&l<0?'over':''}">${sub}</small></span>${on?'<span class="tick">✓</span>':''}</button>`}
 function catListHTML(){
   const ym=(draft.date||today()).slice(0,7),q=(ui.catq||'').trim(),ql=q.toLowerCase();
-  if(q){const list=S.categories.filter(c=>c.name.toLowerCase().includes(ql));const exact=S.categories.some(c=>stdKey(c.name)===ql);
-    const lib=STD_CATS.filter(x=>x[1].toLowerCase().includes(ql)&&!hasCat(x[1])).slice(0,6);
+  if(q){const list=S.categories.filter(c=>c.name.toLowerCase().includes(ql)||(CAT_KW[c.name.toLowerCase()]||'').includes(ql));const exact=S.categories.some(c=>stdKey(c.name)===ql);
+    const lib=STD_CATS.filter(x=>catMatch(x,ql)&&!hasCat(x[1])).slice(0,8);
     return(!exact?`<button class="pkrow create" onclick="A.quickCat()"><span class="plus">＋</span><span class="rt"><b>Create “${esc(q)}”</b><small>New category · icon picked for you</small></span></button>`:'')
       +(list.length?`<div class="pklab">Your categories</div>${list.map(c=>catRowHTML(c,ym)).join('')}`:'')
       +(lib.length?`<div class="pklab">From Kharcha catalogue</div>${lib.map(([k,n,f])=>`<button class="pkrow" onclick="A.quickStd('${esc(n)}')">${glyphSVG(glyphFor({icon:k,name:n}),40)}<span class="rt"><b>${esc(n)}</b><small>${f?'Monthly bill':'Daily spending'} · tap to add</small></span><span class="addtag">Add</span></button>`).join('')}`:'');}
@@ -1330,12 +1443,12 @@ function ncRefresh(mode){if(mode==='pick'){const e=$('#catpick');if(e)e.innerHTM
 function catalogRows(mode,q){
   const ql=(q||'').trim().toLowerCase();
   const row=(k,n,f,g)=>{const got=!!hasCat(n);
-    return`<button class="pkrow ${got?'on':''}" ${mode==='add'&&got?'disabled':''} onclick="${mode==='toggle'?`A.obToggle('${esc(n)}')`:`A.addStd('${k}','${esc(n)}',${f?1:0},'main')`}">${glyphSVG(glyphFor({icon:k,name:n}),40)}<span class="rt"><b>${esc(n)}</b><small>${f?'Monthly bill':'Daily spending'}</small></span><span class="chk ${got?'on':''}">${got?'✓':''}</span></button>`};
+    return`<button class="pkrow ${got?'on':''}" ${mode==='add'&&got?'disabled':''} onclick="${mode==='toggle'?`A.obToggle('${esc(n)}')`:`A.addStd('${k}','${esc(n)}',${f?1:0},'main')`}">${glyphSVG(glyphFor({icon:k,name:n}),40)}<span class="rt"><b>${esc(n)}</b><small>${f?'Monthly bill':'Daily spending'}${CAT_HINT[n.toLowerCase()]?' · '+CAT_HINT[n.toLowerCase()]:''}</small></span><span class="chk ${got?'on':''}">${got?'✓':''}</span></button>`};
   const custom=S.categories.filter(c=>!STD_BY_NAME.has(stdKey(c.name))&&(!ql||c.name.toLowerCase().includes(ql)));
   let html=ql?'':newCatHTML(mode);
   if(ql&&!STD_BY_NAME.has(ql)&&!hasCat(q.trim()))html+=`<button class="pkrow create" onclick="A.catalogCreate('${mode}')"><span class="plus">＋</span><span class="rt"><b>Create “${esc(q.trim())}”</b><small>Your own category</small></span></button>`;
   if(custom.length)html+=`<div class="pklab">Your own</div>`+custom.map(c=>`<button class="pkrow on" ${mode==='add'?'disabled':''} onclick="${mode==='toggle'?`A.obRemove('${c.id}')`:''}">${catIco(c,40)}<span class="rt"><b>${esc(c.name)}</b><small>${c.fixed?'Monthly bill':'Daily spending'}</small></span><span class="chk on">✓</span></button>`).join('');
-  CAT_GROUPS.forEach((g,gi)=>{const items=STD_CATS.filter(x=>x[3]===gi&&(!ql||x[1].toLowerCase().includes(ql)));if(items.length)html+=`<div class="pklab">${g}</div>`+items.map(x=>row(...x)).join('')});
+  CAT_GROUPS.forEach((g,gi)=>{const items=STD_CATS.filter(x=>x[3]===gi&&catMatch(x,ql));if(items.length)html+=`<div class="pklab">${g}</div>`+items.map(x=>row(...x)).join('')});
   return html||'<div class="empty">No match</div>';
 }
 function libraryHTML(fixed,ctx){
@@ -1562,7 +1675,7 @@ function debtSheet(id){const d=(S.debts||[]).find(x=>x.id===id);if(!d)return;con
   <div class="card" style="text-align:center"><small class="sub">${d.dir==='lent'?(l?esc(d.person)+' owes you':'All paid back'):(l?'You owe '+esc(d.person):'All repaid')}</small><div class="big ${d.dir==='lent'?'pos':''}" style="margin-top:4px">${inr(l)}</div><div class="sub">of ${inr(+d.amount)} ${d.dir==='lent'?'lent':'borrowed'} on ${fmtD(d.date)}${d.due?' · due '+fmtD(d.due):''}</div></div>
   ${(d.pays||[]).length?`<div class="lab" style="margin-top:14px">Repayments</div><div class="list">${d.pays.map((p,i)=>`<div class="row"><span class="rt"><b>${inr(p.a)}</b><small>${fmtD(p.d)}${p.accId?' · '+esc(acc(p.accId).name):''}</small></span><button class="xdel" aria-label="Delete" onclick="A.debtPayDel('${id}',${i})">✕</button></div>`).join('')}</div>`:''}
   ${l>0?`<div class="form" style="margin-top:14px"><label><span>${d.dir==='lent'?'Received':'Paid'}</span><input id="pAmt" inputmode="decimal" placeholder="${l}"></label><label><span>${d.dir==='lent'?'Into':'From'}</span><select id="pAcc"><option value="">Don’t change any balance</option>${accs.map(a=>`<option value="${a.id}" ${a.id===d.accId?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label></div>
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" style="flex:1" onclick="A.debtPay('${id}')">Record ${d.dir==='lent'?'repayment':'payment'}</button>${d.dir==='lent'?`<button class="btn ghost" style="flex:1;margin:0" onclick="A.debtRemind('${id}')">💬 Remind</button>`:''}</div>`:''}
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" style="flex:1" onclick="A.debtPay('${id}')">Record ${d.dir==='lent'?'repayment':'payment'}</button>${d.dir==='lent'?`<button class="btn ghost" style="flex:1;margin:0" onclick="A.debtRemind('${id}')">${ico('chat')} Remind</button>`:''}</div>`:''}
   <div class="form" style="margin-top:14px"><label><span>Due date</span><input type="date" value="${d.due||''}" onchange="A.debtSet('${id}','due',this.value)"></label><label><span>Note</span><input value="${esc(d.note||'')}" onchange="A.debtSet('${id}','note',this.value)"></label></div>
   <div style="margin-top:20px"><button class="btn red" onclick="A.debtDel('${id}')">Delete</button></div>`)}
 /* ---------- bills: frequency, upcoming, autopay ---------- */
@@ -1665,7 +1778,7 @@ function groupSheet(id){const g=(S.groups||[]).find(x=>x.id===id);if(!g)return;c
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>${esc(g.name)}</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="card"><div class="gbal">${all.map(m=>`<div><b>${esc(m.name)}</b><span class="${n[m.id]>.5?'pos':n[m.id]<-.5?'over':'sub'}">${Math.abs(n[m.id]||0)<.5?'settled':(n[m.id]>0?'gets ':'owes ')+inr(Math.abs(n[m.id]))}</span></div>`).join('')}</div></div>
   ${plan.length?`<div class="lab" style="margin-top:14px">Settle up</div><div class="list">${plan.map((p,i)=>`<div class="row"><span class="rt"><b>${esc(gName(g,p.from))} → ${esc(gName(g,p.to))}</b><small>${inr(p.a)}</small></span><button class="addtag" onclick="A.gSettle('${id}',${i})">Mark paid</button></div>`).join('')}</div>`:''}
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.gExpForm('${id}')">＋ Add expense</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.gShare('${id}')">💬 Share</button></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.gExpForm('${id}')">＋ Add expense</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.gShare('${id}')">${ico('chat')} Share</button></div>
   <div class="lab" style="margin-top:14px">Expenses</div><div class="list">${(g.exps||[]).slice().reverse().map(e=>`<div class="row"><span class="rt"><b>${esc(e.desc)}</b><small>${esc(gName(g,e.paidBy))} paid ${inr(e.amount)} · ${fmtD(e.date)} · split ${Object.keys(e.split).length} ways${e.split[ME]?` · your share ${inr(e.split[ME])}`:''}</small></span><button class="xdel" aria-label="Delete" onclick="A.gExpDel('${id}','${e.id}')">✕</button></div>`).join('')||'<div class="empty">No expenses yet</div>'}
   ${(g.settles||[]).slice().reverse().map((s,i)=>`<div class="row"><span class="rt"><b>✓ ${esc(gName(g,s.from))} paid ${esc(gName(g,s.to))}</b><small>${inr(s.a)} · ${fmtD(s.d)}</small></span><button class="xdel" aria-label="Delete" onclick="A.gSettleDel('${id}',${g.settles.length-1-i})">✕</button></div>`).join('')}</div>
   <div class="form" style="margin-top:14px"><label><span>Group name</span><input value="${esc(g.name)}" onchange="A.gSet('${id}','name',this.value)"></label><label><span>Members</span><input value="${esc(g.members.map(m=>m.name).join(', '))}" onchange="A.gSet('${id}','members',this.value)" placeholder="Names, comma separated"></label></div>
@@ -1713,7 +1826,7 @@ function familySheet(prefill){
    <label><span>Family budget / month</span><input inputmode="numeric" placeholder="₹0" value="${(f&&f.doc&&f.doc.budget)||''}" onchange="A.famBudget(this.value)"></label>
    <label><span>Your name</span><input value="${esc(fam.me||'')}" onchange="A.famSet('me',this.value)"></label>
    <label><span>I share</span><select onchange="A.famSet('share',this.value)"><option value="totals">Totals by category only</option><option value="details" ${fam.share==='details'?'selected':''}>Totals + my recent entries</option></select></label></div>
-  <div class="card" style="margin-top:12px;text-align:center"><small class="sub">Invite code</small><div class="famcode">${esc(fam.code)}</div><button class="btn" style="margin-top:8px" onclick="A.famInvite()">💬 Invite family</button></div>
+  <div class="card" style="margin-top:12px;text-align:center"><small class="sub">Invite code</small><div class="famcode">${esc(fam.code)}</div><button class="btn" style="margin-top:8px" onclick="A.famInvite()">${ico('chat')} Invite family</button></div>
   <div style="margin-top:18px"><button class="btn red" onclick="A.famLeave()">Leave family</button></div>`);
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
@@ -1751,7 +1864,7 @@ function badges(){const b=bestStreak(),tx=S.txns.length;return[
   ['👨‍👩‍👧','Family first','Join a family',!!S.family],
   ['☁️','Safe & sound','Turn on cloud backup',!!cloudUser]]}
 function streakHTML(){if(!S.txns.length)return'';const n=streak(),td=today(),done=activeDays().has(td),late=new Date().getHours()>=18;
-  return`<div class="streak"><span class="fire">${n?'🔥':'💤'}</span><div class="rt"><b>${n?n+'-day streak':'Start a streak'}</b><small>${done?'Logged today — nice!':late?'Log today’s spends, or check in a no-spend day':'Log something today to keep it going'}</small></div>${!done?`<button class="addtag" onclick="A.checkin()">No spend today</button>`:`<button class="addtag ghostb" onclick="A.badges()">🏆</button>`}</div>`}
+  return`<div class="streak">${kIcon(n?'flame2':'sleep',34)}<div class="rt"><b>${n?n+'-day streak':'Start a streak'}</b><small>${done?'Logged today — nice!':late?'Log today’s spends, or check in a no-spend day':'Log something today to keep it going'}</small></div>${!done?`<button class="addtag" onclick="A.checkin()">No spend today</button>`:`<button class="addtag ghostb" onclick="A.badges()">${kIcon('trophy',30)}</button>`}</div>`}
 function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false;const top=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]).slice(0,3),saved=st.income-st.spent,within=st.budget?st.spent<=st.budget:null;
   const big=st.ex.reduce((m,t)=>!m||t.amount>m.amount?t:m,null);
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>${ymLabel(ym).split(' ')[0]} recap</b><button onclick="A.close()">Done</button></div>
@@ -1759,7 +1872,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
    <div class="sub">${pLabel(ym)}</div><div class="kpis" style="margin-top:12px"><div class="kpi"><small>Spent</small><b>${inr(st.spent)}</b></div><div class="kpi"><small>${saved>=0?'Saved':'Overspent'}</small><b class="${saved>=0?'pos':'over'}">${inr(Math.abs(saved))}</b></div></div></div>
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">💬 Share</button></div>`);return true}
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">${ico('chat')} Share</button></div>`);return true}
 const WHATS_NEW=[['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
@@ -1768,7 +1881,7 @@ let _installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
 function installCardHTML(){if(isStandalone()||prefs.installHide||!S.txns.length)return'';if(!_installEvt&&!isIOS())return'';
-  return`<div class="streak install"><span class="fire">📲</span><div class="rt"><b>Add Kharcha to your Home Screen</b><small>${_installEvt?'Opens full-screen, works offline':'Tap Share <b>⎋</b> then “Add to Home Screen”'}</small></div>${_installEvt?`<button class="addtag" onclick="A.install()">Install</button>`:''}<button class="xdel" onclick="A.installHide()">✕</button></div>`}
+  return`<div class="streak install">${kIcon('install',34)}<div class="rt"><b>Add Kharcha to your Home Screen</b><small>${_installEvt?'Opens full-screen, works offline':'Tap Share, then “Add to Home Screen”'}</small></div>${_installEvt?`<button class="addtag" onclick="A.install()">Install</button>`:''}<button class="xdel" onclick="A.installHide()">✕</button></div>`}
 function dailyICS(time){const[h,m]=(time||'21:00').split(':').map(Number),pad=n=>String(n).padStart(2,'0'),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
   const D=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,e=new Date(d.getTime()+5*6e4),url=location.origin+location.pathname;
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kharcha//Daily reminder//EN','BEGIN:VEVENT','UID:kharcha-daily@kharcha.app',`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${D(d)}`,`DTEND:${D(e)}`,'RRULE:FREQ=DAILY','SUMMARY:💚 Log today’s spends in Kharcha',`URL:${url}?add=1`,`DESCRIPTION:${url}?add=1`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Log today’s spends','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
@@ -1790,7 +1903,7 @@ function prefsSheet(){const cur=prefs.cur||'INR',accs=S.accounts.filter(a=>!a.hi
    <label><span>Default account</span><select onchange="A.pref('defAcc',this.value)"><option value="">Last one used</option>${accs.map(a=>`<option value="${a.id}" ${prefs.defAcc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
    <label><span>Vibrate on save</span><select onchange="A.pref('haptic',this.value==='1')"><option value="0">Off</option><option value="1" ${prefs.haptic?'selected':''}>On (Android)</option></select></label></div>
   <div class="lab" style="margin-top:16px">Daily reminder</div><div class="form"><label><span>Remind me at</span><input type="time" value="${prefs.remindAt||'21:00'}" onchange="A.pref('remindAt',this.value)"></label></div>
-  <button class="btn ghost" style="margin-top:8px" onclick="A.dailyReminder()">🔔 Add daily reminder to Calendar</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="A.dailyReminder()">${ico('bell')} Add daily reminder to Calendar</button>
   <p class="note">A repeating calendar alarm reminds you to log, even when Kharcha is closed.</p>
   <button class="btn ghost" style="margin-top:16px" onclick="A.resetPrefs()">Reset preferences</button>`)}
 
@@ -1870,7 +1983,7 @@ const VAPID='BHxx8ps9e33NKc6Wpw15cV325zjPh5g-CjWWZmtR91X3p6OWOqCdVzhmx2FNPeGV-aP
 const INBOX_KEY='kharcha.inbox';
 let inbox=(()=>{try{return JSON.parse(localStorage.getItem(INBOX_KEY))||[]}catch(e){return[]}})();
 const saveInbox=()=>{try{localStorage.setItem(INBOX_KEY,JSON.stringify(inbox.slice(0,150)))}catch(e){}};
-const NCAT={pay:['💎','Payments & Pro'],bills:['🗓','Bills & dues'],budget:['🎯','Budget alerts'],auto:['🔁','Recurring & autopay'],family:['👨‍👩‍👧','Family'],fun:['🏆','Achievements & tips'],app:['💚','Kharcha updates']};
+const NCAT={pay:['gemp','Payments & Pro'],bills:['cal','Bills & dues'],budget:['target','Budget alerts'],auto:['repeat','Recurring & autopay'],family:['family','Family'],fun:['trophy','Achievements & tips'],app:['bell','Kharcha updates']};
 const NACT={pro:()=>A.pro(),upcoming:()=>A.upcoming(),budget:()=>A.tab('budget'),badges:()=>A.badges(),family:()=>A.family(),recur:()=>A.recurSheet(),home:()=>A.tab('home'),txns:()=>A.tab('txns'),whatsnew:()=>A.whatsNew(),recap:()=>A.recap()};
 const unread=()=>inbox.filter(n=>!n.read).length;
 function updateBell(){document.querySelectorAll('.bellbadge').forEach(b=>{const n=unread();b.textContent=n>9?'9+':n;b.style.display=n?'':'none'})}
@@ -1884,18 +1997,18 @@ function notify(cat,title,body,opt={}){if(opt.key&&inbox.some(n=>n.key===opt.key
 function notifyBudget(title,body){notify('budget',title,body,{system:true,act:'budget',key:'b-'+today()+'-'+title})}
 const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<172800)return'yesterday';return new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
 function inboxSheet(){const L=inbox.slice(0,80),td=new Date().setHours(0,0,0,0);let last='';
-  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.notifSettings()">⚙️</button><b>Notifications</b><button onclick="A.close();A.render()">Done</button></div>
-  ${!prefs.notify?`<button class="streak" style="width:100%;text-align:left" onclick="A.notifSettings()"><span class="fire">🔔</span><div class="rt"><b>Turn on phone notifications</b><small>Get payment approvals, bill dues and alerts even when Kharcha is closed</small></div></button>`:''}
+  openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.notifSettings()">${kIcon('gear',30)}</button><b>Notifications</b><button onclick="A.close();A.render()">Done</button></div>
+  ${!prefs.notify?`<button class="streak" style="width:100%;text-align:left" onclick="A.notifSettings()">${kIcon('bell',34)}<div class="rt"><b>Turn on phone notifications</b><small>Get payment approvals, bill dues and alerts even when Kharcha is closed</small></div></button>`:''}
   <div class="list" style="margin-top:12px">${L.length?L.map(n=>{const g=n.at>=td?'Today':n.at>=td-864e5?'Yesterday':'Earlier',h=g===last?'':(last=g,`<div class="pklab">${g}</div>`);const c=NCAT[n.cat]||NCAT.app;
-    return h+`<button class="row nrow ${n.read?'':'unread'}" onclick="A.openNotif('${n.id}')"><span class="nic">${c[0]}</span><span class="rt"><b>${esc(n.title)}</b>${n.body?`<small>${esc(n.body)}</small>`:''}<small class="nago">${ago(n.at)}</small></span>${n.read?'':'<i class="ndot"></i>'}</button>`}).join(''):'<div class="empty">No notifications yet.<br>Payment updates, bill dues and alerts will show up here.</div>'}</div>
+    return h+`<button class="row nrow ${n.read?'':'unread'}" onclick="A.openNotif('${n.id}')">${kIcon(c[0],38)}<span class="rt"><b>${esc(n.title)}</b>${n.body?`<small>${esc(n.body)}</small>`:''}<small class="nago">${ago(n.at)}</small></span>${n.read?'':'<i class="ndot"></i>'}</button>`}).join(''):'<div class="empty">No notifications yet.<br>Payment updates, bill dues and alerts will show up here.</div>'}</div>
   ${L.length?`<button class="btn ghost" style="margin-top:12px" onclick="A.clearNotifs()">Clear all</button>`:''}`);
   setTimeout(()=>{inbox.forEach(n=>n.read=true);saveInbox();updateBell()},800)}
 function notifSettingsSheet(){const perm='Notification' in window?Notification.permission:'unsupported',push=prefs.pushOn&&cloudUser;
   openSheet(`<div class="grab"></div><div class="shead"><button onclick="A.inbox()">‹ Back</button><b>Notification settings</b><button onclick="A.close();A.render()">Done</button></div>
-  <button class="list soundrow" onclick="A.toggleNotify()"><div class="row"><span class="ic">🔔</span><span class="rt"><b>Phone notifications</b><small>${perm==='denied'?'Blocked in your browser/phone settings — allow notifications for this site':perm==='unsupported'?(isIOS()?'On iPhone: add Kharcha to the Home Screen first (Share → Add to Home Screen), then open it from there':'Not supported in this browser'):'Show alerts on your phone'}</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
+  <button class="list soundrow" onclick="A.toggleNotify()"><div class="row">${kIcon('bell',30)}<span class="rt"><b>Phone notifications</b><small>${perm==='denied'?'Blocked in your browser/phone settings — allow notifications for this site':perm==='unsupported'?(isIOS()?'On iPhone: add Kharcha to the Home Screen first (Share → Add to Home Screen), then open it from there':'Not supported in this browser'):'Show alerts on your phone'}</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
   <div class="card" style="margin-top:10px"><b>${push?'✅ Push is on for this phone':prefs.notify?(cloudUser?'⏳ Connecting push…':'Sign in with Google for push'):'Push is off'}</b><div class="sub" style="margin-top:4px">${push?'Payment approvals and messages arrive even when Kharcha is closed.':cloudUser?'Turn on phone notifications to receive updates when Kharcha is closed.':'Sign in (Profile) so we can reach this phone with payment updates. Without it, updates appear when you open Kharcha.'}</div></div>
   <div class="lab" style="margin-top:16px">What to notify</div>
-  <div class="list">${Object.entries(NCAT).map(([k,[e,l]])=>`<button class="row" onclick="A.nToggle('${k}')"><span class="ic">${e}</span><span class="rt"><b>${l}</b>${k==='pay'?'<small>Always on — payment results</small>':''}</span><span class="sw-t ${k==='pay'||!(prefs.nOff||{})[k]?'on':''}"><i></i></span></button>`).join('')}</div>
+  <div class="list">${Object.entries(NCAT).map(([k,[e,l]])=>`<button class="row" onclick="A.nToggle('${k}')">${kIcon(e,30)}<span class="rt"><b>${l}</b>${k==='pay'?'<small>Always on — payment results</small>':''}</span><span class="sw-t ${k==='pay'||!(prefs.nOff||{})[k]?'on':''}"><i></i></span></button>`).join('')}</div>
   <p class="note">Everything is also kept in the 🔔 inbox on Home. Bills and budget alerts are checked whenever you open Kharcha; payment updates are pushed by our server.</p>
   <button class="btn ghost" style="margin-top:10px" onclick="A.testNotif()">Send a test notification</button>`)}
 async function pushRegister(){if(!prefs.notify||!cloudUser||!window.Cloud||!Cloud.pushRegister||!('serviceWorker' in navigator))return;
@@ -1933,6 +2046,18 @@ const GLYPH_RULES=[[/home loan|housing loan/i,'homeloan'],[/credit card/i,'card'
  [/festival|pooja|puja|diwali/i,'festival'],[/wedding|function|marriage|jewel/i,'gem'],[/donat|charity|temple/i,'charity'],[/property tax/i,'property'],[/\btax/i,'tax'],
  [/bank charge|\bfees?\b|charges|penalty|fine\b/i,'fees'],[/money lent|\blent\b|lend/i,'lent'],[/salary|income|bonus|wage/i,'cash'],[/bill|utilit/i,'receipt'],[/other|misc/i,'grid']];
 const KEY2GLYPH={home:'house',bolt:'zap',drop:'droplets',wifi:'wifi',phone:'phone',gas:'flame',play:'ott',bank:'loan',shield:'insure',cap:'grad',user:'maid',wrench:'wrench',cart:'cart',food:'dining',coffee:'coffee',car:'taxi',fuel:'fuel',train:'train',plane:'plane',bag:'bag',shirt:'shirt',ticket:'ticket',heart:'doctor',dumbbell:'gym',sparkle:'spray',paw:'paw',balloon:'toy',gift:'gift',sofa:'sofa',handheart:'charity',glass:'wine',doc:'tax',card:'card',piggy:'piggy',chart:'trend',wallet:'wallet',swap:'swap',grid:'grid',milk:'milk',leaf:'veg',news:'news',tv:'tv',diya:'festival',rings:'gem',laundry:'laundry',laptop:'laptop',shoe:'shoe',book:'book',music:'music',game:'game',bed:'bed',road:'parking',pill:'pill',flask:'lab',bottle:'baby',family:'family',coins:'lent',receipt:'fees'};
+Object.assign(GLYPHS,{"trash":["<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","#94A3B8"],"heat":["<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>","#F97316"],"bug":["<path d=\"m8 2 1.88 1.88\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1\"/><path d=\"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6\"/><path d=\"M12 20v-9\"/><path d=\"M6.53 9C4.6 8.8 3 7.1 3 5\"/><path d=\"M6 13H2\"/><path d=\"M3 21c0-2.1 1.7-3.9 3.8-4\"/><path d=\"M20.97 5c0 2.1-1.6 3.8-3.5 4\"/><path d=\"M22 13h-4\"/><path d=\"M17.2 17c2.1.1 3.8 1.9 3.8 4\"/>","#84CC16"],"flower":["<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M12 10v12\"/><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\"/><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\"/>","#F472B6"],"idcard":["<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","#60A5FA"],"fish":["<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z\"/><path d=\"M18 12v.5\"/><path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\"/><path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\"/><path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\"/><path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\"/>","#38BDF8"],"pizza":["<path d=\"m12 14-1 1\"/><path d=\"m13.75 18.25-1.25 1.42\"/><path d=\"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12\"/><path d=\"M18.8 9.3a1 1 0 0 0 2.1 7.7\"/><path d=\"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z\"/>","#F59E0B"],"sandwich":["<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\"/><path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\"/><path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\"/><path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\"/><rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\"/>","#D97706"],"ev":["<path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\"/><path d=\"m2 22 3-3\"/><path d=\"M7.5 13.5 10 11\"/><path d=\"M10.5 16.5 13 14\"/><path d=\"m18 3-4 4h6l-4 4\"/>","#22C55E"],"package":["<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","#F59E0B"],"smile":["<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><line x1=\"9\" x2=\"9.01\" y1=\"9\" y2=\"9\"/><line x1=\"15\" x2=\"15.01\" y1=\"9\" y2=\"9\"/>","#38BDF8"],"brain":["<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\"/><path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\"/><path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\"/><path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\"/><path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\"/><path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\"/><path d=\"M19.938 10.5a4 4 0 0 1 .585.396\"/><path d=\"M6 18a4 4 0 0 1-1.967-.516\"/><path d=\"M19.967 17.484A4 4 0 0 1 18 18\"/>","#A78BFA"],"activity":["<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","#F43F5E"],"cig":["<path d=\"M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14\"/><path d=\"M18 8c0-2.5-2-2.5-2-5\"/><path d=\"M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M22 8c0-2.5-2-2.5-2-5\"/><path d=\"M7 12v4\"/>","#94A3B8"],"scale":["<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10\"/><path d=\"M12 3v18\"/><path d=\"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>","#A78BFA"],"siren":["<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","#EF4444"],"send":["<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","#22C55E"],"sport":["<path d=\"M11.1 7.1a16.55 16.55 0 0 1 10.9 4\"/><path d=\"M12 12a12.6 12.6 0 0 1-8.7 5\"/><path d=\"M16.8 13.6a16.55 16.55 0 0 1-9 7.5\"/><path d=\"M20.7 17a12.8 12.8 0 0 0-8.7-5 13.3 13.3 0 0 1 0-10\"/><path d=\"M6.3 3.8a16.55 16.55 0 0 0 1.9 11.5\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","#FB923C"],"meat":["<circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/><path d=\"M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z\"/><path d=\"m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/>","#F87171"],"icecream":["<path d=\"m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11\"/><path d=\"M17 7A5 5 0 0 0 7 7\"/><path d=\"M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4\"/>","#F9A8D4"],"cakep":["<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","#F472B6"],"bakery":["<path d=\"m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z\"/><path d=\"m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83\"/><path d=\"M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4\"/><path d=\"m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2\"/><path d=\"M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5\"/>","#F59E0B"],"leaf":["<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>","#84CC16"],"church":["<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 22v-4a2 2 0 0 0-4 0v4\"/><path d=\"M18 22V5.618a1 1 0 0 0-.553-.894l-4.553-2.277a2 2 0 0 0-1.788 0L6.553 4.724A1 1 0 0 0 6 5.618V22\"/><path d=\"m18 7 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.618a1 1 0 0 1 .553-.894L6 7\"/>","#FBBF24"],"decor":["<path d=\"M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3\"/><path d=\"M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>","#F59E0B"],"btc":["<path d=\"M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727\"/>","#F59E0B"],"glassesp":["<circle cx=\"6\" cy=\"15\" r=\"4\"/><circle cx=\"18\" cy=\"15\" r=\"4\"/><path d=\"M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2\"/><path d=\"M2.5 13 5 7c.7-1.3 1.4-2 3-2\"/><path d=\"M21.5 13 19 7c-.7-1.3-1.5-2-3-2\"/>","#818CF8"],"cam":["<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","#818CF8"],"art":["<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","#F472B6"],"tent":["<path d=\"M3.5 21 14 3\"/><path d=\"M20.5 21 10 3\"/><path d=\"M15.5 21 12 15l-3.5 6\"/><path d=\"M2 21h20\"/>","#84CC16"],"ship":["<path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76\"/><path d=\"M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\"/><path d=\"M12 10v4\"/><path d=\"M12 2v3\"/>","#38BDF8"],"scroll":["<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","#94A3B8"],"stamp":["<path d=\"M5 22h14\"/><path d=\"M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z\"/><path d=\"M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13\"/>","#94A3B8"],"deal":["<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","#60A5FA"],"mountain":["<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","#22C55E"],"idbadge":["<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"brief":["<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","#A78BFA"],"gold":["<path d=\"M6 3h12l4 6-10 13L2 9Z\"/><path d=\"M11 3 8 9l4 13 4-13-3-6\"/><path d=\"M2 9h20\"/>","#FBBF24"],"kitchen":["<path d=\"M2 12h20\"/><path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"m4 8 16-4\"/><path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\"/>","#FB923C"],"watch":["<circle cx=\"12\" cy=\"12\" r=\"6\"/><polyline points=\"12 10 12 12 13 13\"/><path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/><path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/>","#94A3B8"],"smartwatch":["<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","#34D399"],"drop2":["<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","#38BDF8"]});
+GLYPH_RULES.unshift([/mortgage/i,'homeloan'],[/waste|garbage|sewage|trash/i,'trash'],[/heating|cooling/i,'heat'],[/handyman|home repair|plumb/i,'tools'],[/cleaning service/i,'spray'],[/pest/i,'bug'],[/garden|plants/i,'flower'],
+ [/security|alarm/i,'insure'],[/landline/i,'phonecall'],[/cloud|software/i,'cloud'],[/gaming sub/i,'game'],[/club|membership/i,'idbadge'],[/magazine|e-paper/i,'news'],[/gold loan/i,'gold'],[/business loan/i,'brief'],
+ [/buy now|bnpl|pay later/i,'card'],[/home insur/i,'insure'],[/travel insur/i,'insure'],[/pet insur/i,'paw'],[/stocks|shares/i,'trend'],[/fixed deposit|\bfd\b/i,'vault'],[/retire|pension/i,'sprout'],[/gold|silver/i,'gold'],
+ [/crypto|bitcoin/i,'btc'],[/emergency fund/i,'life'],[/fast food/i,'pizza'],[/bakery|dessert/i,'bakery'],[/meat|seafood|fish|chicken/i,'meat'],[/office lunch|canteen/i,'sandwich'],[/online grocery/i,'cart'],[/ice cream|sweets/i,'icecream'],
+ [/scooter rental|bike rental|bike & scooter/i,'delivery'],[/car rental/i,'driver'],[/\bev\b|charging/i,'ev'],[/transit pass/i,'idcard'],[/bus ticket/i,'bus'],[/car wash/i,'drop2'],[/registration|licen[cs]e/i,'idcard'],[/ferry|boat/i,'ship'],
+ [/online shopping/i,'package'],[/jewel|watch/i,'gold'],[/decor|kitchen/i,'decor'],[/mobile & acc/i,'phone'],[/sports equipment/i,'sport'],[/bags/i,'bag'],[/dental/i,'smile'],[/eye care|glasses/i,'glassesp'],[/physio/i,'activity'],[/therapy|mental/i,'brain'],
+ [/vitamin|supplement/i,'pill'],[/physio/i,'activity'],[/ayurveda|alternative/i,'leaf'],[/sports & swim|swimming/i,'sport'],[/\bspa\b|massage/i,'flower'],[/daycare|babysit/i,'baby'],[/school transport/i,'bus'],[/uniform/i,'shirt'],
+ [/exam|application fee/i,'scroll'],[/pocket money/i,'wallet'],[/elder/i,'handshake'],[/hobby class/i,'art'],[/money sent|remittance/i,'send'],[/concert|sports event/i,'ticket'],[/visa|passport/i,'globe'],[/photograph/i,'cam'],
+ [/dating/i,'heartp'],[/tobacco|paan|cigarette/i,'cig'],[/camping|adventure/i,'tent'],[/birthday|celebration/i,'cakep'],[/temple|church|offering/i,'church'],[/festival shopping/i,'party'],[/council|municipal/i,'property'],
+ [/professional tax|road tax/i,'tax'],[/legal|accountant|lawyer/i,'scale'],[/fines|penalt|challan/i,'siren'],[/atm|forex/i,'fees'],[/government fee|documents/i,'stamp'],[/business expense/i,'brief'],[/miscellaneous/i,'grid'],
+ [/zomato|swiggy|uber eats|doordash|deliveroo/i,'delivery']);
 function glyphFor(c){if(!c)return'grid';if(c.glyph&&GLYPHS[c.glyph])return c.glyph;const n=String(c.name||'');for(const[r,g]of GLYPH_RULES)if(r.test(n))return g;return KEY2GLYPH[c.icon]||'grid'}
 function glyphSVG(g,size=36){const G=GLYPHS[g]||GLYPHS.grid,s=Math.round(size*(size<=24?.86:.66)),w=size>=56?1.6:size<=24?2.2:1.9;
   let col=G[1];try{if(!isDark()){const n=parseInt(G[1].slice(1),16),m=(v,b)=>Math.round(v*.8+b*.2);col='#'+[m(n>>16&255,11),m(n>>8&255,31),m(n&255,23)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
@@ -1961,6 +2086,14 @@ function accIconPicker(a){const cur=accStyle(a),col=a.icol||accColor(a);
    <div class="accglyphs">${ACC_GLYPH_CHOICES.map(k=>`<button class="${cur===k?'on':''}" onclick="A.setAccIco('${a.id}','glyph','${k}')" aria-label="${k}">${k==='mono'?`<span class="accico" style="width:36px;height:36px;border-radius:11px;color:${col}"><b style="font-size:13px">${esc(accMono(a.name))}</b></span>`:accIcoHTML({...a,glyph:k},36)}</button>`).join('')}</div>
    <div class="swatches" style="justify-content:center;margin-top:10px">${ACC_COLORS.map(c=>`<button class="sw ${col===c?'on':''}" style="background:${c}" onclick="A.setAccIco('${a.id}','icol','${c}')" aria-label="Colour"></button>`).join('')}</div>
    <div class="sub" style="text-align:center;margin-top:6px">Initials come from the account name — e.g. “HDFC Bank” → HD</div></div>`}
+
+/* ---------- every remaining icon uses the same clean line style ---------- */
+Object.assign(GLYPHS,{"heartp":["<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>","#F43F5E"],"userg":["<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","#60A5FA"],"bell":["<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>","#FBBF24"],"lock":["<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","#A78BFA"],"swap":["<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","#38BDF8"],"cloud":["<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","#60A5FA"],"party":["<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","#FB923C"],"gemp":["<path d=\"M6 3h12l4 6-10 13L2 9Z\"/><path d=\"M11 3 8 9l4 13 4-13-3-6\"/><path d=\"M2 9h20\"/>","#A78BFA"]});
+const KMAP={wallet:'wallet',swap:'swap',sparkle:'gemp',grid:'grid',doc:'receipt',card:'card',bank:'loan',family:'family',handheart:'charity',coins:'coins',piggy:'piggy',plane:'plane',car:'car',rings:'gem',gift:'gift',balloon:'party',diya:'festival',home:'house',ticket:'ticket',heart:'heartp',cap:'grad',laptop:'laptop',shield:'insure',receipt:'receipt',chart:'trend',user:'userg',phone:'phone',cloud:'cloud',bell:'bell',lock:'lock'};
+kIcon=function(key,size=36){return glyphSVG(KMAP[key]||(GLYPHS[key]?key:KEY2GLYPH[key])||'grid',size)};
+Object.assign(GLYPHS,{"pin":["<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","#F43F5E"],"sound":["<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","#60A5FA"],"eyeoff":["<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","#A78BFA"],"chartcol":["<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","#22C55E"],"cal":["<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","#F59E0B"],"target":["<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","#F43F5E"],"repeat":["<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","#2DD4BF"],"trophy":["<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>","#FBBF24"],"sheet":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","#22C55E"],"mega":["<path d=\"m3 11 18-5v12L3 14v-3z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>","#FB923C"],"gear":["<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","#94A3B8"],"wand":["<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","#FBBF24"],"moon":["<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","#818CF8"],"chat":["<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","#22C55E"],"unlock":["<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>","#94A3B8"],"clip":["<path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/>","#94A3B8"],"mic":["<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>","#F472B6"],"star":["<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","#FBBF24"],"hash":["<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\"/><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\"/><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\"/><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\"/>","#60A5FA"],"install":["<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","#34D399"],"split2":["<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","#A78BFA"],"shieldlock":["<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"flame2":["<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>","#F97316"],"sleep":["<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/>","#94A3B8"]});
+Object.assign(GLYPHS,{"sun":["<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","#FBBF24"],"monitor":["<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\"/><path d=\"M10 19v-3.96 3.15\"/><path d=\"M7 19h5\"/><rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\"/>","#94A3B8"],"restore":["<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h2\"/><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\"/><path d=\"m9 15 3-3 3 3\"/><path d=\"M12 12v9\"/>","#60A5FA"],"download":["<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","#22C55E"],"userx":["<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","#EF4444"],"filetext":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","#94A3B8"],"privacy":["<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"erase":["<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","#EF4444"],"sliders":["<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>","#A78BFA"],"income":["<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","#22C55E"],"percent2":["<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","#F59E0B"],"json":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>","#60A5FA"],"refresh":["<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","#22C55E"],"logout":["<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>","#EF4444"],"alarm":["<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>","#FB923C"],"palette2":["<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","#F472B6"],"share2":["<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","#38BDF8"],"cloudok":["<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","#22C55E"],"alert":["<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","#F59E0B"]});
+const ico=(k,s=20)=>`<span class="bico">${glyphSVG(KMAP[k]||k,s)}</span>`;
 
 /* ---------- rendering ---------- */
 function render(){
@@ -2008,7 +2141,7 @@ function vHome(){
   <div class="banner home" style="background:radial-gradient(55% 70% at 95% 0%,rgba(255,170,90,.55),transparent 60%),radial-gradient(60% 80% at 0% 110%,rgba(46,230,166,.45),transparent 60%),radial-gradient(50% 60% at 55% 40%,rgba(255,79,163,.35),transparent 70%),linear-gradient(140deg,${BANNER.home[0]},${BANNER.home[1]})">
     <div class="bn-text"><small>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Kharcha</h1>${proBadge()}<div class="bn-right">${monthSwitch()}</div><button class="scanpill" onclick="A.paySheet()">${PAY_SVG} Pay</button></div>
     <div class="bn-art">${art3d('home',170,128)}</div>
-    <div class="bn-actions"><button class="thbtn bellbtn" onclick="A.inbox()" aria-label="Notifications">🔔<i class="bellbadge" style="${unread()?'':'display:none'}">${unread()>9?'9+':unread()}</i></button><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
+    <div class="bn-actions"><button class="thbtn bellbtn" onclick="A.inbox()" aria-label="Notifications">${kIcon('bell',30)}<i class="bellbadge" style="${unread()?'':'display:none'}">${unread()>9?'9+':unread()}</i></button><button class="thbtn" onclick="A.toggleTheme()" aria-label="Switch light or dark mode">${isDark()?THEME_ICON.light:THEME_ICON.dark}</button><button class="avbtn" onclick="A.settings()" aria-label="Profile and settings">${avatarHTML(40)}</button></div>
   </div>
   ${isCur?dueAlerts()+attentionHTML():''}
   <div class="card herocard"><svg class="hero-deco" viewBox="0 0 200 140" aria-hidden="true"><circle cx="170" cy="20" r="60" fill="currentColor" opacity=".07"/><circle cx="200" cy="120" r="50" fill="currentColor" opacity=".06"/><g opacity=".18"><ellipse cx="160" cy="112" rx="22" ry="7" fill="#f5c84c"/><ellipse cx="160" cy="104" rx="22" ry="7" fill="#ffd43b"/><ellipse cx="160" cy="96" rx="22" ry="7" fill="#ffe066"/></g></svg>
@@ -2025,8 +2158,8 @@ function vHome(){
   <div class="card" style="margin-top:14px"><div class="stats3" style="margin:0;padding:0;border:0"><div>Total budget<b>${inr(st.budget)}</b></div><div>Total spent<b>${inr(st.spent)}</b></div><div>Income<b>${inr(st.income||S.income)}</b></div></div></div>
   <h2>Daily spending</h2>
   <div class="card">${dailyChart(ym,st)}</div>
-  ${S.family?`<button class="anlink" onclick="A.family()"><span>👨‍👩‍👧</span><div class="rt"><b>${esc(S.family.name||'Family')}</b><small>${famCache&&famCache.members?'Together this month: '+inr(famCache.members.reduce((a,m)=>a+((m.months&&m.months[curYM()]&&m.months[curYM()].spent)||0),0)):'See everyone’s spending this month'}</small></div><span class="sub">›</span></button>`:''}
-  <button class="anlink" onclick="A.analytics()"><span>📊</span><div class="rt"><b>Spending analytics</b><small>Charts for any date range · download as PDF</small></div><span class="sub">›</span></button>
+  ${S.family?`<button class="anlink" onclick="A.family()">${kIcon('family',34)}<div class="rt"><b>${esc(S.family.name||'Family')}</b><small>${famCache&&famCache.members?'Together this month: '+inr(famCache.members.reduce((a,m)=>a+((m.months&&m.months[curYM()]&&m.months[curYM()].spent)||0),0)):'See everyone’s spending this month'}</small></div><span class="sub">›</span></button>`:''}
+  <button class="anlink" onclick="A.analytics()">${kIcon('chartcol',34)}<div class="rt"><b>Spending analytics</b><small>Charts for any date range · download as PDF</small></div><span class="sub">›</span></button>
   <h2>Recent <button onclick="A.tab('txns')">See all</button></h2>
   <div class="list">${recent.length?recent.map(txRow).join(''):`<div class="empty">No transactions yet.<br>Tap <b style="color:var(--accent)">+</b> right after you pay.</div>`}</div>`;
 }
@@ -2046,7 +2179,7 @@ function billsSection(ym,st){
     }
     return`<div class="row">${catIco(c)}<span class="rt" onclick="A.editCat('${c.id}')" style="cursor:pointer"><b>${esc(c.name)}</b><small>${status}</small></span>${right}</div>`}).join('');
   const fxd=fx.filter(c=>billDue(c,ym)||st.byCat[c.id]),done=fxd.filter(c=>{const b=budgetFor(c,ym),s=st.byCat[c.id]||0;return b?s>=b*.98:s>0}).length;
-  return`<h2>Monthly bills <span class="sub" style="font-weight:500">${done}/${fxd.length} paid · ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)}</span></h2><div class="list">${rows}</div><button class="addacc" style="margin-top:10px" onclick="A.upcoming()">🗓 Upcoming payments — bills, cards, EMIs</button>`;
+  return`<h2>Monthly bills <span class="sub" style="font-weight:500">${done}/${fxd.length} paid · ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)}</span></h2><div class="list">${rows}</div><button class="addacc" style="margin-top:10px" onclick="A.upcoming()">${ico('cal')} Upcoming payments — bills, cards, EMIs</button>`;
 }
 
 function dailyChart(ym,st){
@@ -2076,7 +2209,7 @@ function txRow(t){
   let icon,title,sub,amt,cls='';
   if(t.type==='expense'){const c=cat(t.catId);icon=catIco(c);title=t.note||catLabel(c.id);sub=(t.note?catLabel(c.id)+' · ':'')+acc(t.accId).name;amt='−'+inr(t.amount)}
   else if(t.type==='income'){icon=accIco(acc(t.accId));title=t.note||'Income';sub='Into '+acc(t.accId).name;amt='+'+inr(t.amount);cls='pos'}
-  else{const to=acc(t.toAccId);icon=accIco(to);title=t.note||(to.type==='card'?'Card bill paid':to.type==='invest'?'Invested':to.type==='savings'?'Moved to savings':'Transfer');sub=acc(t.accId).name+' → '+to.name;amt=inr(t.amount);cls='muted'}
+  else{const to=acc(t.toAccId);icon=['card','invest','savings','loan'].includes(to.type)?accIco(to):kIcon('swap');title=t.note||(to.type==='card'?'Card bill paid':to.type==='invest'?'Invested':to.type==='savings'?'Moved to savings':'Transfer');sub=acc(t.accId).name+' → '+to.name;amt=inr(t.amount);cls='muted'}
   if(t.splits)sub='Split: '+t.splits.map(p=>cat(p.catId).name).join(' + ')+' · '+acc(t.accId).name;
   const badges=(t.recurId?'🔁':'')+(t.receipt?'📎':'')+(t.loc?'📍':'')+((t.tags||[]).length?' #'+t.tags.join(' #'):'');
   return`<button class="row" onclick="A.edit('${t.id}')">${icon}<span class="rt"><b>${esc(title)}</b><small>${esc(sub)}${badges?` <span class="tbadge">${esc(badges)}</span>`:''}</small></span><span class="amt ${cls}">${amt}</span></button>`;
@@ -2112,15 +2245,15 @@ function vBudget(){
   ${fc?`<div class="fcast ${fc.proj>fc.budget&&fc.budget?'bad':''}"><span>📈</span><div><b>Month-end forecast: ${inr(fc.proj)}</b><small>${fc.budget?(fc.proj>fc.budget?`At this pace you'll overshoot by ${inr(fc.proj-fc.budget)} — keep daily spends under ${inr(Math.max(0,(st.varBudget-st.varSpent)/(fc.dim-fc.dn+1)))}/day`:`On pace to finish ${inr(fc.budget-fc.proj)} under budget`):'Based on your spending so far'} · day ${fc.dn} of ${fc.dim}</small></div></div>`:''}
   ${S.income?`<div class="sub" style="margin-top:10px">${unalloc>=0?`${inr(unalloc)} of your ${inr(S.income)} income is not allocated — that's your savings.`:`You've allocated ${inr(-unalloc)} more than your income.`}</div>`:''}</div>
   <div class="mbanner ${monthCustom(ui.ym)?'custom':''}">
-    <div><b>${monthCustom(ui.ym)?'✏️ Customised for '+ymLabel(ui.ym):'📋 Using your default template'}</b><small>${monthCustom(ui.ym)?Object.keys(S.monthBudgets[ui.ym]).length+' categories changed for this month only':'The same budget repeats every month until you change it'}</small></div>
+    <div><b>${monthCustom(ui.ym)?ico('cal')+' Customised for '+ymLabel(ui.ym):ico('sheet')+' Using your default template'}</b><small>${monthCustom(ui.ym)?Object.keys(S.monthBudgets[ui.ym]).length+' categories changed for this month only':'The same budget repeats every month until you change it'}</small></div>
     <button onclick="A.monthSheet()">${monthCustom(ui.ym)?'Edit':'Customise '+ymLabel(ui.ym).split(' ')[0]}</button>
   </div>
-  <div class="btools"><button onclick="A.suggest()">✨ Suggest budgets</button><button onclick="A.periodSheet()">📅 Month starts ${ord(startDay())}</button></div>
+  <div class="btools"><button onclick="A.suggest()">${ico('wand')} Suggest budgets</button><button onclick="A.periodSheet()">${ico('cal')} Month starts ${ord(startDay())}</button></div>
   <h2>Monthly bills <button onclick="A.newCat(true)">+ Add</button></h2>
   <div class="list">${S.categories.filter(c=>c.fixed&&!c.parent).map(c=>catCard(c,st.byCat[c.id]||0)).join('')||'<div class="empty">No fixed bills yet.</div>'}</div>
-  <button class="addacc" style="margin-top:10px" onclick="A.calendar()">🔔 Add bill reminders to iPhone Calendar</button>
+  <button class="addacc" style="margin-top:10px" onclick="A.calendar()">${ico('bell')} Add bill reminders to iPhone Calendar</button>
   <p class="note">Rent, EMIs, bills, insurance. ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)} paid. Not counted in your daily limit.${(()=>{const L=S.categories.filter(c=>c.fixed&&!c.parent&&bStep(c)>1);return L.length?` Set aside ${inr(L.reduce((a,c)=>a+(+c.budget||0)/bStep(c),0))}/month for ${L.length} quarterly/yearly bill${L.length>1?'s':''}.`:''})()}</p>
-  <button class="addacc" style="margin-top:6px" onclick="A.upcoming()">🗓 Upcoming payments</button>
+  <button class="addacc" style="margin-top:6px" onclick="A.upcoming()">${ico('cal')} Upcoming payments</button>
   <h2>Daily spending <button onclick="A.newCat(false)">+ Add</button></h2>
   <div class="list">${S.categories.filter(c=>!c.fixed&&!c.parent).map(c=>catCard(c,st.byCat[c.id]||0)).join('')||'<div class="empty">No daily categories yet.</div>'}</div>
   <p class="note">${inr(st.varBudget)} spread over the month = ${inr(st.varBudget/pDays(ui.ym))}/day. Tap a category to change its limit, turn on rollover, or see its history.</p>
@@ -2395,7 +2528,7 @@ function vProfile(){
     ${avatarHTML(76)}
     <h2 style="justify-content:center;margin:12px 0 2px">${esc(u?(u.displayName||'Your account'):'Not signed in')}</h2>
     <div class="sub">${esc(u?u.email||'':'Sign in to back up and restore your data')}</div>
-    ${u?`<div class="syncpill ${cloudState==='error'?'err':''}">${cloudState==='error'?'⚠️ Last sync failed':cloudState==='syncing'?'⟳ Syncing…':'☁️ '+(S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected')}</div>
+    ${u?`<div class="syncpill ${cloudState==='error'?'err':''}">${cloudState==='error'?ico('alert',16)+' Last sync failed':cloudState==='syncing'?ico('refresh',16)+' Syncing…':ico('cloudok',16)+' '+(S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected')}</div>
       <div class="profbtns"><button class="btn ghost" onclick="A.syncNow()">Sync now</button><button class="btn ghost logout" onclick="A.signOut()">Log out</button></div>`
     :on?`<button class="btn gbtn" onclick="A.signIn()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Log in with Google</button>
       <p class="note" style="text-align:center">Your data is backed up to your Google account and comes back if you delete or reinstall the app.</p>`:''}
@@ -2523,7 +2656,7 @@ function vAnalytics(){
   <div class="anbar"><span class="sub">${fmtD(from)} – ${fmtD(to)}</span><select onchange="A.rangeAcc(this.value)"><option value="">All accounts</option>${S.accounts.map(a=>`<option value="${a.id}" ${ui.range.acc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
   <div id="report">${reportHTML(from,to,isDark()?'dark':'light',false)}</div>
   <button class="btn" style="margin-top:16px" onclick="A.pdf()">⬇︎ Download report as PDF</button>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="flex:1;margin:0" onclick="A.csvRange()">📄 Excel / CSV</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareSummary()">💬 Share summary</button></div>`;
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="flex:1;margin:0" onclick="A.csvRange()">${ico('sheet')} Excel / CSV</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareSummary()">${ico('chat')} Share summary</button></div>`;
 }
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('Could not load the PDF tool — check your internet'));document.head.appendChild(s)})}
 let lastPdf=null;
@@ -2559,7 +2692,7 @@ function vOnboard(){
     <p class="note">Used to show how much you're saving. You can skip this.</p>
     <div style="margin-top:24px"><button class="btn" onclick="A.ob(1)">Next</button></div>
     ${window.FIREBASE_CONFIG?`<div class="lab" style="margin-top:28px;text-align:center">Used Kharcha before?</div><button class="btn ghost" onclick="A.signIn()">${cloudUser?'Signed in as '+esc(cloudUser.email):'Sign in with Google to restore'}</button>`:''}`;
-  if(ui.ob===1)return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Choose your categories</h1><p class="sub">Tick everything you spend on — ${STD_CATS.length}+ Indian expense types. Can't find one? Type it and create your own. You can rename any of them next.</p></div>
+  if(ui.ob===1)return`<div style="padding-top:20px">${st}<h1 style="font-size:26px">Choose your categories</h1><p class="sub">Tick everything you spend on — ${STD_CATS.length}+ expense types for India and everywhere else. Can't find one? Type it and create your own. You can rename any of them next.</p></div>
     <div class="catsearch"><span>🔍</span><input id="obq" placeholder="Search e.g. milk, school, petrol" value="${esc(ui.obq||'')}" oninput="ui.obq=this.value;obRefresh()" autocomplete="off"></div>
     <div class="sub" id="obCount" style="margin:0 4px 8px">${S.categories.length} selected</div>
     <div class="pklist static" id="obList">${catalogRows('toggle',ui.obq||'')}</div>
@@ -2731,49 +2864,54 @@ function accSheet(id){
   <p class="note">"${a.type==='card'?'Outstanding':'Balance'} now" is the starting point; every entry you log adjusts it automatically.</p>`);
 }
 function settingsBody(){
-  const link=location.origin+location.pathname+'?add=1';
-  return`<button class="procard" onclick="A.pro()"><span>${kIcon('sparkle',44)}</span><div class="rt"><b>${prefs.pro||proUntil()>Date.now()||proPending()?'Kharcha Pro — active':'Kharcha Pro · Free vs Pro'}</b><small>${proStatusLine()} · pay by any UPI app</small></div><span class="chev">›</span></button>
-  <div class="lab" style="margin-top:22px">Appearance</div>
-  <div class="seg themeseg">${[['system','📱 System'],['light','☀️ Light'],['dark','🌙 Dark']].map(([k,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${l}</button>`).join('')}</div>
-  <div class="form" style="margin-top:10px"><label><span>🌐 Language</span><select onchange="A.setLang(this.value)">${LANGS.map(([k,l])=>`<option value="${k}" ${(prefs.lang||'en')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <button class="btn ghost" style="margin-top:10px" onclick="A.prefsSheet()">⚙️ Preferences — language, currency, text size, defaults</button>
-  <div class="lab" style="margin-top:22px">Budget</div>
-  <button class="btn ghost" onclick="A.periodSheet()">📅 Budget month starts on the ${ord(startDay())}</button>
-  <div class="form"><label><span>Warn me at</span><select onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <button class="list soundrow" style="margin-top:10px" onclick="A.notifSettings()"><div class="row"><span class="ic">🔔</span><span class="rt"><b>Notifications</b><small>Phone notification when a category hits your warning level</small></span><span class="sw-t ${prefs.notify?'on':''}"><i></i></span></div></button>
-  <div class="lab" style="margin-top:22px">Entries</div>
-  <button class="btn ghost" onclick="A.recurSheet()">🔁 Recurring entries (${(S.recurring||[]).length})</button>
-  <button class="btn ghost" onclick="A.importCSV()">📄 Import bank statement (CSV)</button>
+  const sw=on=>`<span class="sw-t ${on?'on':''}"><i></i></span>`,chev='<span class="schev">›</span>',val=v=>`<span class="sval">${v}</span>`;
+  const row=(ic,t,sub,act,right,cls='')=>`<button class="srow ${cls}" onclick="${act}">${kIcon(ic,30)}<span class="rt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${right||chev}</button>`;
+  const selRow=(ic,t,sub,sel)=>`<label class="srow">${kIcon(ic,30)}<span class="rt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${sel}</label>`;
+  const grp=(t,rows,note)=>`<div class="sglab">${t}</div><div class="sgroup">${rows}</div>${note?`<p class="note">${note}</p>`:''}`;
+  const isProOn=prefs.pro||proUntil()>Date.now()||proPending(),nb=badges().filter(x=>x[3]).length;
+  return`<button class="procard" onclick="A.pro()"><span>${kIcon('gemp',44)}</span><div class="rt"><b>${isProOn?'Kharcha Pro — active':'Kharcha Pro · Free vs Pro'}</b><small>${proStatusLine()} · pay by any UPI app</small></div><span class="chev">›</span></button>
+  ${grp('General',`
+    <div class="srow stheme">${kIcon('palette2',30)}<span class="rt"><b>Theme</b></span><span class="segmini">${[['system','monitor','Auto'],['light','sun','Light'],['dark','moon','Dark']].map(([k,i,l])=>`<button class="${(prefs.theme||'system')===k?'on':''}" onclick="A.setTheme('${k}')">${glyphSVG(i,18)}<span>${l}</span></button>`).join('')}</span></div>
+    ${selRow('globe','Language','',`<select class="ssel" onchange="A.setLang(this.value)">${LANGS.map(([k,l])=>`<option value="${k}" ${(prefs.lang||'en')===k?'selected':''}>${l.split(' (')[0]}</option>`).join('')}</select>`)}
+    ${row('sliders','Preferences','Currency, number style, text size, default account',"A.prefsSheet()")}
+    ${row('sound','Action sounds','Payment, bill, income and alert sounds',"A.toggleSound()",sw(prefs.sound!==false))}`)}
+  ${grp('Budget & alerts',`
+    ${selRow('income','Monthly income','',`<input class="ssel sinput" inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)">`)}
+    ${row('cal','Budget month starts','Match it to your salary day',"A.periodSheet()",val('on the '+ord(startDay()))+chev)}
+    ${selRow('target','Warn me at','Budget alert level',`<select class="ssel" onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select>`)}
+    ${row('bell','Notifications','Payments, bill dues and budget alerts',"A.notifSettings()",val(prefs.notify?'On':'Off')+chev)}`)}
+  ${grp('Entries & reminders',`
+    ${row('repeat','Recurring entries','Added automatically on their dates',"A.recurSheet()",val((S.recurring||[]).length)+chev)}
+    ${row('alarm','Bill reminders','Add bill & EMI due dates to your calendar',"A.calendar()")}
+    ${row('bell','Daily reminder','A calendar alarm to log your spends',"A.dailyReminder()",val(prefs.remindAt||'21:00')+chev)}
+    ${row('sheet','Import bank statement','CSV from your bank',"A.importCSV()")}
+    ${row('pin','Save location with entries','Remember where you spent — stays private',"A.toggleLoc()",sw(prefs.loc))}`)}
   <input type="file" id="csvfile" accept=".csv,text/csv,text/plain" hidden onchange="A.csvFile(this)">
-  <button class="list soundrow" onclick="A.toggleLoc()"><div class="row"><span class="ic">📍</span><span class="rt"><b>Save location with entries</b><small>Remember where you spent (stays private)</small></span><span class="sw-t ${prefs.loc?'on':''}"><i></i></span></div></button>
-  <div class="lab" style="margin-top:22px">Sounds</div>
-  <button class="list soundrow" onclick="A.toggleSound()"><div class="row"><span class="ic">🔊</span><span class="rt"><b>Action sounds</b><small>Payment, bill, income, transfer, save, download and alert sounds — no click sounds</small></span><span class="sw-t ${prefs.sound!==false?'on':''}"><i></i></span></div></button>
-  <p class="note">Tip: sounds follow your iPhone's ring/silent switch.</p>
-  <div class="lab" style="margin-top:22px">Budget</div>
-  <div class="form"><label><span>Monthly income</span><input inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)"></label></div>
-  <div class="lab" style="margin-top:22px">Bill reminders</div>
-  <button class="btn ghost" onclick="A.calendar()">🔔 Add bill reminders to iPhone Calendar</button>
-  <p class="note">Creates a repeating monthly reminder for each bill that has a due day (set it in Budget → tap a bill). Due-soon bills also show at the top of Home.</p>
-  <div class="lab" style="margin-top:22px">Security</div>
-  <button class="btn ghost" onclick="L.sheet()">${S.lock&&S.lock.pinHash?'🔒 App lock: On':'🔓 Turn on app lock (PIN + Face ID)'}</button>
-  <button class="list soundrow" onclick="A.togglePrivacy();render()"><div class="row"><span class="ic">🙈</span><span class="rt"><b>Hide amounts</b><small>Blur money on screen in public — tap any amount to peek</small></span><span class="sw-t ${prefs.hideAmt?'on':''}"><i></i></span></div></button>
-  <p class="note">With app lock on, Kharcha also blurs itself in the app switcher.</p>
-  <div class="lab" style="margin-top:22px">Fun & more</div>
-  <button class="btn ghost" onclick="A.badges()">🏆 Achievements (${badges().filter(x=>x[3]).length}/${badges().length}) · 🔥 ${streak()}-day streak</button>
-  <button class="btn ghost" onclick="A.recap()">📅 Last month’s recap</button>
-  <button class="btn ghost" onclick="A.whatsNew()">✨ What’s new</button>
-  <button class="btn ghost" onclick="A.shareApp()">📣 Share Kharcha with friends</button>
-  ${!isStandalone()&&_installEvt?`<button class="btn ghost" onclick="A.install()">📲 Install Kharcha app</button>`:''}
-  <div class="lab" style="margin-top:22px">Backup</div>
-  <button class="btn ghost" onclick="A.family()">👨‍👩‍👧 Family sharing${S.family?' · '+esc(S.family.name||''):''}</button>
-  <button class="btn ghost" onclick="A.csvAll()">📄 Export all entries (Excel / CSV)</button>
-  <button class="btn ghost" onclick="A.exportData()">Export backup (.json)</button>
-  <button class="btn ghost" onclick="A.exportEnc()">🔐 Export password-protected backup</button>
-  <button class="btn ghost" onclick="$('#importer').click()">Restore from backup</button>
-  <p class="note">${cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.'}</p>
-  <div style="margin-top:22px"><button class="btn red" onclick="A.reset()">Erase all data on this phone</button><button class="btn red" onclick="A.deleteAccount()">Delete my account & all data</button></div>
-  <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--brand-ink)">Privacy policy</a> · <a href="privacy.html#terms" style="color:var(--brand-ink)">Terms</a> · <a href="privacy.html#delete" style="color:var(--brand-ink)">Data deletion</a></p>
-  <p class="note" style="text-align:center;margin-bottom:12px">Kharcha · data stays on your phone${cloudUser?' and your Google account':''}</p>`;
+  ${grp('Security & privacy',`
+    ${row('lock','App lock','PIN and Face ID',"L.sheet()",val(S.lock&&S.lock.pinHash?'On':'Off')+chev)}
+    ${row('eyeoff','Hide amounts','Blur money on screen — tap to peek',"A.togglePrivacy();render()",sw(prefs.hideAmt))}`,'With app lock on, Kharcha also blurs itself in the app switcher.')}
+  ${grp('Family & sharing',`
+    ${row('family','Family sharing','Budget together with your household',"A.family()",S.family?val(esc(S.family.name||'On'))+chev:'')}
+    ${row('mega','Share Kharcha','Invite friends to track their money',"A.shareApp()")}
+    ${!isStandalone()&&_installEvt?row('install','Install Kharcha app','Full-screen and works offline',"A.install()"):''}`)}
+  ${grp('Backup & data',`
+    ${cloudUser?row('cloudok','Cloud backup',S.syncedAt?'Backed up '+new Date(S.syncedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Connected',"A.syncNow()",val('Sync now')):''}
+    ${row('sheet','Export to Excel / CSV','All your entries',"A.csvAll()")}
+    ${row('json','Export backup','.json file you can restore later',"A.exportData()")}
+    ${row('lock','Password-protected backup','Encrypted .json backup',"A.exportEnc()")}
+    ${row('restore','Restore from backup','Replace data on this phone with a backup',"$('#importer').click()")}`,cloudUser?'Your data is also backed up to your Google account automatically.':'Without logging in, your data lives only on this phone. Export a backup now and then.')}
+  ${grp('Rewards & updates',`
+    ${row('trophy','Achievements',`${streak()}-day streak · best ${bestStreak()} days`,"A.badges()",val(nb+'/'+badges().length)+chev)}
+    ${row('cal','Last month’s recap','Your month in numbers',"A.recap()")}
+    ${row('wand','What’s new','Latest features in Kharcha',"A.whatsNew()")}`)}
+  ${grp('About',`
+    ${row('privacy','Privacy policy','',"location.href='privacy.html'")}
+    ${row('filetext','Terms of use','',"location.href='privacy.html#terms'")}
+    ${row('scroll','Data deletion','How to delete your data',"location.href='privacy.html#delete'")}`)}
+  ${grp('Danger zone',`
+    ${row('erase','Erase all data on this phone','Can’t be undone',"A.reset()",'','danger')}
+    ${row('userx','Delete my account & all data','Removes cloud backup and login',"A.deleteAccount()",'','danger')}`)}
+  <p class="note" style="text-align:center;margin:18px 0 12px">Kharcha · data stays on your phone${cloudUser?' and your Google account':''}</p>`;
 }
 function openSheet(html){const was=document.body.classList.contains('sheet-open');if(html!==undefined){$('#sheet').classList.remove('full');$('#sheet').innerHTML=html}$('#sheet').scrollTop=0;document.body.classList.add('sheet-open');if(!was)sfx('open')}
 let toastT;
@@ -3277,7 +3415,7 @@ const L={
   sheet(form){
     const on=lockOn();
     openSheet(`<div class="grab"></div><div class="shead"><button></button><b>App lock</b><button onclick="A.close()">Done</button></div>
-    ${on&&!form?`<div class="list"><div class="row"><span class="ic">🔒</span><span class="rt"><b>App lock is on</b><small>PIN${S.lock.credId?' + Face ID':''} · ${(S.lock.after??60000)===0?'locks as soon as you leave':'locks after '+((S.lock.after??60000)/60000)+' min in background'}</small></span></div></div>
+    ${on&&!form?`<div class="list"><div class="row">${kIcon('lock',30)}<span class="rt"><b>App lock is on</b><small>PIN${S.lock.credId?' + Face ID':''} · ${(S.lock.after??60000)===0?'locks as soon as you leave':'locks after '+((S.lock.after??60000)/60000)+' min in background'}</small></span></div></div>
       <div class="form" style="margin-top:12px"><label><span>Auto-lock</span><select onchange="A.setAutoLock(this.value)">${[[0,'Immediately'],[60000,'After 1 minute'],[300000,'After 5 minutes'],[900000,'After 15 minutes']].map(([v,l])=>`<option value="${v}" ${(S.lock.after??60000)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
       <div style="margin-top:14px">${S.lock.credId?`<button class="btn ghost" onclick="L.bioOff()">Turn off Face ID</button>`:`<button class="btn" onclick="L.enroll()">Also unlock with Face ID</button>`}
       <button class="btn ghost" onclick="L.changePin()">Change PIN</button><button class="btn red" onclick="L.off()">Turn off app lock</button></div>`
