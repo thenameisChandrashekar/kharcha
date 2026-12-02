@@ -811,6 +811,16 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 .ztag.danger{color:var(--z-danger);background:color-mix(in srgb,var(--z-danger) 14%,transparent)}
 .zlegend{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub)}.zlegend i{width:8px;height:8px;border-radius:50%;margin-left:4px}
 .zlegend i.safe{background:var(--z-safe)}.zlegend i.warn{background:var(--z-warn)}.zlegend i.danger{background:var(--z-danger)}
+
+.subr{gap:10px}.subr .rt small{color:var(--sub)}
+.subbtn{flex:none;min-width:36px;height:36px;padding:0 10px;font-size:13.5px;font-weight:600;border-radius:10px;display:grid;place-items:center;color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.subbtn.del{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.subadd{gap:8px}.subadd input{flex:1;min-width:0;border:0;background:var(--chip);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+.subgrp+.subgrp{border-top:1px solid var(--sep)}.subgrp .row{width:100%;text-align:left}
+.subchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px 58px}
+.subchip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 11px;border-radius:99px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--k-lav,#BDB3DA) 30%,var(--card));color:var(--text)}
+.subchip button{width:22px;height:22px;border-radius:50%;font-size:11px;color:var(--sub);display:grid;place-items:center}
+.subchip.add{padding:5px 12px;color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 10%,transparent);border:1px dashed color-mix(in srgb,var(--brand) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -1900,7 +1910,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=47;
+const APP_VER=48;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -1942,7 +1952,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">${ico('chat')} Share</button></div>`);return true}
-const WHATS_NEW=[['🚦','Budget zones','Bars turn green (safe, up to 70%), yellow (warning, 71–90%) and red (danger, 91%+)'],['🌿','A fresh new look','A calm new design in soft blue, purple, lavender & rose'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+const WHATS_NEW=[['🗂','Sub-categories','Add, remove and see sub-categories — Budget → Manage sub-categories, or open any category'],['🚦','Budget zones','Bars turn green (safe, up to 70%), yellow (warning, 71–90%) and red (danger, 91%+)'],['🌿','A fresh new look','A calm new design in soft blue, purple, lavender & rose'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
   <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
@@ -2164,6 +2174,21 @@ Object.assign(GLYPHS,{"pin":["<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799
 Object.assign(GLYPHS,{"sun":["<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","#FBBF24"],"monitor":["<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\"/><path d=\"M10 19v-3.96 3.15\"/><path d=\"M7 19h5\"/><rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\"/>","#94A3B8"],"restore":["<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h2\"/><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\"/><path d=\"m9 15 3-3 3 3\"/><path d=\"M12 12v9\"/>","#60A5FA"],"download":["<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","#22C55E"],"userx":["<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","#EF4444"],"filetext":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","#94A3B8"],"privacy":["<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","#22C55E"],"erase":["<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","#EF4444"],"sliders":["<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>","#A78BFA"],"income":["<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","#22C55E"],"percent2":["<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","#F59E0B"],"json":["<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>","#60A5FA"],"refresh":["<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","#22C55E"],"logout":["<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>","#EF4444"],"alarm":["<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>","#FB923C"],"palette2":["<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","#F472B6"],"share2":["<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","#38BDF8"],"cloudok":["<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","#22C55E"],"alert":["<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","#F59E0B"]});
 const ico=(k,s=20)=>`<span class="bico">${glyphSVG(KMAP[k]||k,s)}</span>`;
 
+
+/* ---------- sub-categories: list, add, remove ---------- */
+const subHint=c=>{try{const h=(CAT_HINT[c.name.toLowerCase()]||'').split(',')[0].trim();if(h)return h}catch(e){}return'Snacks'};
+function subsSectionHTML(c){if(c.parent)return'';const L=subsOf(c.id);
+  return`<div class="lab" style="margin-top:18px">Sub-categories${L.length?' · '+L.length:''}</div>
+  <div class="list subl">${L.map(x=>`<div class="row subr">${catIco(x,32)}<span class="rt"><b>${esc(x.name)}</b><small>${inr(catSpent(x.id,ui.ym))} in ${ymLabel(ui.ym).split(' ')[0]}</small></span><button class="subbtn" onclick="A.editCat('${x.id}')" aria-label="Edit ${esc(x.name)}">Edit</button><button class="subbtn del" onclick="A.removeSub('${x.id}','cat')" aria-label="Remove ${esc(x.name)}">${ico('trash',18)}</button></div>`).join('')}
+  <div class="row subadd"><input id="subNew" maxlength="40" placeholder="${L.length?'Add another sub-category':'e.g. '+esc(subHint(c))}" onkeydown="if(event.key==='Enter')A.addSub('${c.id}','cat')"><button class="addtag" onclick="A.addSub('${c.id}','cat')">+ Add</button></div></div>
+  <p class="note">Sub-categories split ${esc(c.name)} into smaller parts. Their spending counts towards the ${esc(c.name)} budget.</p>`}
+function subCatsSheet(){const groups=[['Daily spending',S.categories.filter(c=>!c.fixed&&!c.parent)],['Monthly bills',S.categories.filter(c=>c.fixed&&!c.parent)]];
+  const total=S.categories.filter(c=>c.parent&&S.categories.some(p=>p.id===c.parent)).length;
+  openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Sub-categories</b><button onclick="A.close();A.render()">Done</button></div>
+  <p class="note" style="margin-top:0">${total?`${total} sub-categor${total>1?'ies':'y'}. `:''}Split a category into smaller parts, like Food delivery › Swiggy. Tap ✕ to remove one; its entries move back to the main category.</p>
+  ${groups.map(([lab,L])=>L.length?`<div class="lab" style="margin-top:14px">${lab}</div><div class="list">${L.map(c=>{const subs=subsOf(c.id);return`<div class="subgrp"><button class="row" onclick="A.editCat('${c.id}')">${catIco(c,34)}<span class="rt"><b>${esc(c.name)}</b><small>${subs.length?subs.length+' sub-categor'+(subs.length>1?'ies':'y'):'No sub-categories'}</small></span><span class="schev">›</span></button>
+    <div class="subchips">${subs.map(x=>`<span class="subchip">${esc(x.name)}<button onclick="A.removeSub('${x.id}','mgr')" aria-label="Remove ${esc(x.name)}">✕</button></span>`).join('')}<button class="subchip add" onclick="A.addSubPrompt('${c.id}')">+ Add</button></div></div>`}).join('')}</div>`:'').join('')}`)}
+
 /* ---------- rendering ---------- */
 function render(){
   _bc.clear();
@@ -2324,6 +2349,7 @@ function vBudget(){
   <button class="addacc" style="margin-top:6px" onclick="A.upcoming()">${ico('cal')} Upcoming payments</button>
   <h2>Daily spending <button onclick="A.newCat(false)">+ Add</button></h2>
   <div class="list">${S.categories.filter(c=>!c.fixed&&!c.parent).map(c=>catCard(c,st.byCat[c.id]||0)).join('')||'<div class="empty">No daily categories yet.</div>'}</div>
+  <button class="btn ghost" style="margin-top:12px" onclick="A.subCats()">${ico('grid')} Manage sub-categories</button>
   <p class="note">${inr(st.varBudget)} spread over the month = ${inr(st.varBudget/pDays(ui.ym))}/day. Tap a category to change its limit, turn on rollover, or see its history.</p>
   <h2>Savings goals <button onclick="A.newGoal()">+ Add</button></h2>
   <div class="list">${(S.goals||[]).map(goalCard).join('')||'<div class="empty">Saving for a phone, a trip or an emergency fund?<br>Add a goal and see how much to save each month.</div>'}</div>
@@ -2909,6 +2935,7 @@ function catSheet(id){
   ${(c.bfreq||'m')!=='m'?`<label><span>Next due month</span><input type="month" value="${nextBillYM(c)}" onchange="if(this.value)A.setBill('${id}','bstart',this.value)"></label>`:''}
   <label><span>Autopay</span><select onchange="A.setBill('${id}','autopay',this.value==='1')"><option value="0">Off — I pay myself</option><option value="1" ${c.autopay?'selected':''}>On — log it on the due date</option></select></label>
   ${c.autopay?`<label><span>Autopay from</span><select onchange="A.setBill('${id}','autoAcc',this.value)">${S.accounts.filter(a=>['bank','card','cash'].includes(a.type)&&!a.hidden).map(a=>`<option value="${a.id}" ${c.autoAcc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`:''}`}`:''}</div>
+  ${subsSectionHTML(c)}
   <div class="lab" style="margin-top:18px">Only for ${ymLabel(ui.ym)}</div>
   <div class="form"><label><span>${ymLabel(ui.ym).split(' ')[0]} budget</span><input inputmode="numeric" placeholder="Same as default (${inr(c.budget||0)})" value="${S.monthBudgets&&S.monthBudgets[ui.ym]&&S.monthBudgets[ui.ym][id]!=null?S.monthBudgets[ui.ym][id]:''}" onchange="A.setMonthBudget('${ui.ym}','${id}',this.value)"></label></div>
   <p class="note">Leave blank to use the default. Changing the default updates every month that isn't customised.</p>
@@ -2947,7 +2974,8 @@ function settingsBody(){
     ${selRow('income','Monthly income','',`<input class="ssel sinput" inputmode="numeric" placeholder="₹0" value="${S.income||''}" onchange="A.setIncome(this.value)">`)}
     ${row('cal','Budget month starts','Match it to your salary day',"A.periodSheet()",val('on the '+ord(startDay()))+chev)}
     ${selRow('target','Warn me at','Budget alert level',`<select class="ssel" onchange="A.setAlert(this.value)">${[[0,'Off'],[70,'70% used'],[80,'80% used'],[90,'90% used'],[100,'Only when over']].map(([v,l])=>`<option value="${v}" ${(prefs.alertAt??80)===v?'selected':''}>${l}</option>`).join('')}</select>`)}
-    ${row('bell','Notifications','Payments, bill dues and budget alerts',"A.notifSettings()",val(prefs.notify?'On':'Off')+chev)}`)}
+    ${row('bell','Notifications','Payments, bill dues and budget alerts',"A.notifSettings()",val(prefs.notify?'On':'Off')+chev)}
+    ${row('grid','Sub-categories','Add, remove or see them by category',"A.subCats()",val(S.categories.filter(c=>c.parent).length)+chev)}`)}
   ${grp('Entries & reminders',`
     ${row('repeat','Recurring entries','Added automatically on their dates',"A.recurSheet()",val((S.recurring||[]).length)+chev)}
     ${row('alarm','Bill reminders','Add bill & EMI due dates to your calendar',"A.calendar()")}
@@ -3379,6 +3407,20 @@ const A={
   saveAsDefault(ym){if(!confirm('Use this month\'s amounts as the default for all future months?'))return;sfx('save');S.categories.forEach(c=>{c.budget=budgetFor(c,ym)});delete S.monthBudgets[ym];save();A.close();render();toast('Default template updated')},
   payBill(id){const c=cat(id),left=Math.max(0,budgetFor(c,curYM())-catSpent(id,curYM()));A.add({catId:id,amt:left?String(left):''})},
   editCat:id=>catSheet(id),
+  subCats:()=>subCatsSheet(),
+  addSub(pid,ctx,given){const p=cat(pid);if(!p||p.parent)return;const el=$('#subNew');const name=String(given!=null?given:(el?el.value:'')).trim().slice(0,40);
+    if(!name)return toast('Type a name for the sub-category','warn');
+    if(subsOf(pid).some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('“'+name+'” is already a sub-category','warn');
+    const c={id:uid(),icon:guessIcon(name)||p.icon,emoji:'',name,budget:0,fixed:!!p.fixed,parent:pid};S.categories.push(c);save();sfx&&sfx('ok');toast('Added '+name+' under '+p.name);
+    if(ctx==='mgr')subCatsSheet();else{catSheet(pid);setTimeout(()=>{const i=$('#subNew');if(i)i.focus()},120)}},
+  addSubPrompt(pid){const p=cat(pid);const n=prompt('New sub-category under '+p.name+':','');if(n!=null)A.addSub(pid,'mgr',n)},
+  removeSub(id,ctx){const c=S.categories.find(x=>x.id===id);if(!c||!c.parent)return;const pid=c.parent,p=cat(pid);
+    const n=S.txns.filter(t=>parts(t).some(q=>q.catId===id)).length;
+    if(!confirm(`Remove the sub-category “${c.name}”?`+(n?`\n\nIts ${n} entr${n>1?'ies':'y'} will move to ${p.name}.`:'')))return;
+    S.txns.forEach(t=>{if(t.catId===id)t.catId=pid;(t.splits||[]).forEach(q=>{if(q.catId===id)q.catId=pid})});
+    (S.recurring||[]).forEach(r=>{if(r.catId===id)r.catId=pid});
+    S.categories=S.categories.filter(x=>x.id!==id);save();toast('Removed '+c.name);
+    if(ctx==='mgr')subCatsSheet();else catSheet(pid)},
   delCat(id,inline){const used=S.txns.some(t=>t.catId===id);
     if(S.categories.length<=1)return toast('Keep at least one category');
     if(!confirm(used?'This category has entries. Delete it anyway? Past entries will show as "Deleted category".':'Delete this category?'))return;
