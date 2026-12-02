@@ -794,6 +794,23 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 .syncpill,.pill.ok{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand-ink)}
 .minihist i{background:linear-gradient(180deg,#6F5F9F,#5468A3)}
 .xb.on{background:color-mix(in srgb,var(--k-lav) 30%,var(--card));box-shadow:inset 0 0 0 1.5px var(--brand);color:var(--brand-ink)}
+
+/* ===== Budget zones: safe (green) <=70%, warning (yellow) 71-90%, danger (red) 91%+ ===== */
+:root{--z-safe:#4E9A78;--z-warn:#D6A03A;--z-danger:#C9505E;--z-safe-g:linear-gradient(90deg,#7CB99B,#4E9A78);--z-warn-g:linear-gradient(90deg,#E6C27A,#D6A03A);--z-danger-g:linear-gradient(90deg,#DC8790,#C9505E)}
+:root[data-theme="dark"]{--z-safe:#7CC4A0;--z-warn:#E8BE5E;--z-danger:#E27C86;--z-safe-g:linear-gradient(90deg,#5E9E80,#7CC4A0);--z-warn-g:linear-gradient(90deg,#C99E45,#E8BE5E);--z-danger-g:linear-gradient(90deg,#C25A66,#E27C86)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--z-safe:#7CC4A0;--z-warn:#E8BE5E;--z-danger:#E27C86;--z-safe-g:linear-gradient(90deg,#5E9E80,#7CC4A0);--z-warn-g:linear-gradient(90deg,#C99E45,#E8BE5E);--z-danger-g:linear-gradient(90deg,#C25A66,#E27C86)}}
+.bar i.safe{background:var(--z-safe-g)}.bar i.warn{background:var(--z-warn-g)}.bar i.danger{background:var(--z-danger-g)}
+.pill.ok{background:color-mix(in srgb,var(--z-safe) 16%,transparent);color:var(--z-safe)}
+.pill.warn{background:color-mix(in srgb,var(--z-warn) 18%,transparent);color:color-mix(in srgb,var(--z-warn) 75%,var(--text))}
+.pill.danger{background:color-mix(in srgb,var(--z-danger) 16%,transparent);color:var(--z-danger)}
+.zrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ztag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}
+.ztag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ztag.safe{color:var(--z-safe);background:color-mix(in srgb,var(--z-safe) 14%,transparent)}
+.ztag.warn{color:color-mix(in srgb,var(--z-warn) 75%,var(--text));background:color-mix(in srgb,var(--z-warn) 18%,transparent)}
+.ztag.danger{color:var(--z-danger);background:color-mix(in srgb,var(--z-danger) 14%,transparent)}
+.zlegend{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub)}.zlegend i{width:8px;height:8px;border-radius:50%;margin-left:4px}
+.zlegend i.safe{background:var(--z-safe)}.zlegend i.warn{background:var(--z-warn)}.zlegend i.danger{background:var(--z-danger)}
 </style>
 </head>
 <body>
@@ -839,7 +856,9 @@ const pIdx=(ds,ym)=>_dd(pRange(ym)[0],ds);
 const shortD=ds=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
 const pLabel=ym=>{if(startDay()===1)return ymLabel(ym);const[a,b]=pRange(ym);return shortD(a)+' – '+shortD(b)};
 const dayLabel=ds=>{if(ds===today())return'Today';if(ds===isoDate(new Date(Date.now()-864e5)))return'Yesterday';const[Y,M,D]=ds.split('-').map(Number);return new Date(Y,M-1,D).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
-const tone=p=>p>=1?'danger':p>=.8?'warn':'';
+const tone=p=>p>.9?'danger':p>.7?'warn':'safe';
+const zoneOf=p=>p>.9?'danger':p>.7?'warn':'safe';
+const zoneTag=p=>{const z=zoneOf(p);return`<span class="ztag ${z}"><i></i>${z==='safe'?'Safe zone':z==='warn'?'Warning zone':'Danger zone'} · ${Math.round(p*100)}%</span>`};
 const ACC_ICON={bank:'🏦',cash:'💵',card:'💳',savings:'🐷',invest:'📈',loan:'🧾'};
 const ACC_TYPE={bank:'Bank / UPI',cash:'Cash',card:'Credit card',savings:'Savings / FD / RD',invest:'Investments',loan:'Loan / EMI'};
 const ACC_NEW={bank:'Bank Account',cash:'Wallet',card:'Credit Card',savings:'Savings',invest:'Investments',loan:'Home Loan'};
@@ -1881,7 +1900,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=46;
+const APP_VER=47;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -1923,7 +1942,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">${ico('chat')} Share</button></div>`);return true}
-const WHATS_NEW=[['🌿','A fresh new look','A calm new design in soft blue, purple, lavender & rose'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+const WHATS_NEW=[['🚦','Budget zones','Bars turn green (safe, up to 70%), yellow (warning, 71–90%) and red (danger, 91%+)'],['🌿','A fresh new look','A calm new design in soft blue, purple, lavender & rose'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
   <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
@@ -2166,7 +2185,7 @@ function vHome(){
   // Daily limit uses ONLY daily-spending categories; monthly bills are tracked separately.
   const left=st.varBudget-st.varSpent;
   const p=st.varBudget?st.varSpent/st.varBudget:0;
-  const col=p>=1?'var(--danger)':p>=.8?'var(--warn)':'var(--accent)';
+  const col='var(--z-'+zoneOf(p)+')';
   let heroMain,heroSub,pill='';
   if(!st.varBudget){
     heroMain=`<div class="lbl">Daily spending this month</div><div class="big">${inr(st.varSpent)}</div>`;
@@ -2180,7 +2199,7 @@ function vHome(){
                     :`<div class="lbl">Over today's limit</div><div class="big" style="color:var(--danger)">${inr(-safe)}</div>`;
     heroSub=`<div class="sub">${left>=0?inr(left)+' left':inr(-left)+' over'} for daily spending · ${daysLeft} day${daysLeft>1?'s':''} to go</div>`;
     const pace=dayNum/dim;
-    pill=p>1?`<span class="pill danger">Over budget</span>`:p>pace+.08?`<span class="pill warn">Spending fast</span>`:`<span class="pill ok">On track</span>`;
+    pill=p>1?`<span class="pill danger">Over budget · danger zone</span>`:p>.9?`<span class="pill danger">Danger zone</span>`:p>.7?`<span class="pill warn">Warning zone</span>`:`<span class="pill ok">Safe zone</span>`;
   }else{
     heroMain=`<div class="lbl">Daily spending in ${ymLabel(ym).split(' ')[0]}</div><div class="big">${inr(st.varSpent)}</div>`;
     heroSub=`<div class="sub">${left>=0?'Saved '+inr(left)+' vs budget':'Overspent by '+inr(-left)}</div>`;
@@ -2290,7 +2309,7 @@ function vBudget(){
   const st=stats(ui.ym),tb=st.budget,unalloc=(+S.income||0)-tb,fc=forecast(ui.ym);
   return`${banner('budget','Budget','Plan every rupee',monthSwitch())}
   <div class="card"><div class="stats3" style="margin:0;padding:0;border:0"><div>Budget<b>${inr(tb)}</b></div><div>Spent<b>${inr(st.spent)}</b></div><div>${tb-st.spent>=0?'Left':'Over'}<b style="${tb-st.spent<0?'color:var(--danger)':''}">${inr(Math.abs(tb-st.spent))}</b></div></div>
-  <div class="bar"><i class="${tone(tb?st.spent/tb:0)}" style="width:${tb?Math.min(st.spent/tb,1)*100:0}%"></i></div>
+  <div class="bar"><i class="${tone(tb?st.spent/tb:0)}" style="width:${tb?Math.min(st.spent/tb,1)*100:0}%"></i></div>${tb?`<div class="zrow">${zoneTag(st.spent/tb)}<span class="zlegend"><i class="safe"></i>&lt;70% <i class="warn"></i>71–90% <i class="danger"></i>91%+</span></div>`:''}
   ${fc?`<div class="fcast ${fc.proj>fc.budget&&fc.budget?'bad':''}"><span>📈</span><div><b>Month-end forecast: ${inr(fc.proj)}</b><small>${fc.budget?(fc.proj>fc.budget?`At this pace you'll overshoot by ${inr(fc.proj-fc.budget)} — keep daily spends under ${inr(Math.max(0,(st.varBudget-st.varSpent)/(fc.dim-fc.dn+1)))}/day`:`On pace to finish ${inr(fc.budget-fc.proj)} under budget`):'Based on your spending so far'} · day ${fc.dn} of ${fc.dim}</small></div></div>`:''}
   ${S.income?`<div class="sub" style="margin-top:10px">${unalloc>=0?`${inr(unalloc)} of your ${inr(S.income)} income is not allocated — that's your savings.`:`You've allocated ${inr(-unalloc)} more than your income.`}</div>`:''}</div>
   <div class="mbanner ${monthCustom(ui.ym)?'custom':''}">
@@ -2349,7 +2368,7 @@ function cardVisual(a){
     <div class="vc-num">•••• •••• •••• ${esc(a.last4||'····')}</div>
     <div class="vc-bot"><div><small>OUTSTANDING</small><b>${inr(b)}</b></div><div style="text-align:right"><small>DUE</small><b>${due.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</b></div></div>
   </button>
-  ${lim?`<div class="vc-under"><div class="bar"><i class="${tone(p/.9)}" style="width:${Math.min(Math.max(p,0),1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% of ${inr(lim)} limit used</span><span>${inr(lim-b)} available</span></div>${b>0||a.stmtDay?`<div class="catmeta"><span>${b>0?'Min. due ≈ '+inr(Math.min(b,Math.max(200,b*.05))):''}</span><span>${a.stmtDay?'Statement on the '+ord(+a.stmtDay):''}</span></div>`:''}</div>`:''}
+  ${lim?`<div class="vc-under"><div class="bar"><i class="${tone(p)}" style="width:${Math.min(Math.max(p,0),1)*100}%"></i></div><div class="catmeta"><span>${Math.round(p*100)}% of ${inr(lim)} limit used</span><span>${inr(lim-b)} available</span></div>${b>0||a.stmtDay?`<div class="catmeta"><span>${b>0?'Min. due ≈ '+inr(Math.min(b,Math.max(200,b*.05))):''}</span><span>${a.stmtDay?'Statement on the '+ord(+a.stmtDay):''}</span></div>`:''}</div>`:''}
   ${b>0?`<button class="paybtn" onclick="A.payCard('${a.id}')">Pay bill ${inr(b)}</button>`:''}`;
 }
 /* ---------- bank passbook (clean, printed-page style) ---------- */
