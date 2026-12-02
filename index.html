@@ -821,6 +821,9 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 .subchip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 11px;border-radius:99px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--k-lav,#BDB3DA) 30%,var(--card));color:var(--text)}
 .subchip button{width:22px;height:22px;border-radius:50%;font-size:11px;color:var(--sub);display:grid;place-items:center}
 .subchip.add{padding:5px 12px;color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 10%,transparent);border:1px dashed color-mix(in srgb,var(--brand) 40%,transparent)}
+
+.billsub{padding-left:18px;min-height:52px}.billsub .rt b{font-size:15px;font-weight:600}.billsub .subln{color:var(--sub);margin-right:-2px}
+.billsub.done .rt b{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1910,7 +1913,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=48;
+const APP_VER=49;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -2262,17 +2265,24 @@ function billsSection(ym,st){
   const isCur=ym===curYM(),td=+today().slice(8);
   const rows=fx.map(c=>{
     if(!billDue(c,ym)&&!(st.byCat[c.id]))return`<div class="row notdue">${catIco(c)}<span class="rt" onclick="A.editCat('${c.id}')" style="cursor:pointer"><b>${esc(c.name)}</b><small>${BFREQ.find(x=>x[0]===c.bfreq)[1]} · next due ${ymLabel(nextBillYM(c,ym))}</small></span><span class="sub">${inr(+c.budget||0)}</span></div>`;
-    const b=budgetFor(c,ym),s=st.byCat[c.id]||0,paid=b?s>=b*.98:s>0;
+    const subs=subsOf(c.id),b=budgetFor(c,ym)||subs.reduce((a,x)=>a+budgetFor(x,ym),0),s=st.byCat[c.id]||0,paid=b?s>=b*.98:s>0;
     let status,right;
     if(paid){status=`Paid ${inr(s)}`;right=`<span class="paid">✓ Paid</span>`}
     else{
       const overdue=isCur&&c.dueDay&&td>c.dueDay||(!isCur&&ym<curYM());
       status=(c.dueDay?(overdue?`<span class="over">Overdue · was due ${ord(c.dueDay)}</span>`:`Due on ${ord(c.dueDay)}`):'Not paid yet')+(s?` · ${inr(s)} paid`:'');
-      right=b||!s?`<button class="paybtn" style="margin:0" onclick="A.payBill('${c.id}')">Pay${b?' '+inr(b-s):''}</button>`:'';
+      right=subs.length?`<span class="sub" style="white-space:nowrap">${inr(Math.max(0,b-s))} left</span>`:b||!s?`<button class="paybtn" style="margin:0" onclick="A.payBill('${c.id}')">Pay${b?' '+inr(b-s):''}</button>`:'';
     }
-    return`<div class="row">${catIco(c)}<span class="rt" onclick="A.editCat('${c.id}')" style="cursor:pointer"><b>${esc(c.name)}</b><small>${status}</small></span>${right}</div>`}).join('');
-  const fxd=fx.filter(c=>billDue(c,ym)||st.byCat[c.id]),done=fxd.filter(c=>{const b=budgetFor(c,ym),s=st.byCat[c.id]||0;return b?s>=b*.98:s>0}).length;
-  return`<h2>Monthly bills <span class="sub" style="font-weight:500">${done}/${fxd.length} paid · ${inr(st.fixedSpent)} of ${inr(st.fixedBudget)}</span></h2><div class="list">${rows}</div><button class="addacc" style="margin-top:10px" onclick="A.upcoming()">${ico('cal')} Upcoming payments — bills, cards, EMIs</button>`;
+    const subRows=subs.map(x=>{const xb=budgetFor(x,ym),xs=catSpent(x.id,ym),xp=xb?xs>=xb*.98:xs>0;
+      const xst=xp?`Paid ${inr(xs)}${xb&&xs!==xb?' of '+inr(xb):''}`:(xb?`${inr(xb)}${xs?' · '+inr(xs)+' paid':' · not paid yet'}`:(xs?inr(xs)+' paid':'No amount set'));
+      const xr=xp?`<span class="paid">✓ Paid</span>`:`<button class="paybtn" style="margin:0" onclick="A.payBill('${x.id}')">Pay${xb?' '+inr(xb-xs):''}</button>`;
+      return`<div class="row billsub ${xp?'done':''}"><span class="subln">└</span>${catIco(x,30)}<span class="rt" onclick="A.editCat('${x.id}')" style="cursor:pointer"><b>${esc(x.name)}</b><small>${xst}</small></span>${xr}</div>`}).join('');
+    const subDone=subs.filter(x=>{const xb=budgetFor(x,ym),xs=catSpent(x.id,ym);return xb?xs>=xb*.98:xs>0}).length;
+    if(subs.length&&!paid)status=`${subDone}/${subs.length} paid · ${inr(s)} of ${inr(b)}`;
+    return`<div class="row">${catIco(c)}<span class="rt" onclick="A.editCat('${c.id}')" style="cursor:pointer"><b>${esc(c.name)}</b><small>${status}</small></span>${right}</div>${subRows}`}).join('');
+  const fxd=fx.filter(c=>billDue(c,ym)||st.byCat[c.id]),done=fxd.filter(c=>{const b=budgetFor(c,ym)||subsOf(c.id).reduce((a,x)=>a+budgetFor(x,ym),0),s=st.byCat[c.id]||0;return b?s>=b*.98:s>0}).length;
+  const fxB=fxd.reduce((a,c)=>a+(budgetFor(c,ym)||subsOf(c.id).reduce((q,x)=>q+budgetFor(x,ym),0)),0);
+  return`<h2>Monthly bills <span class="sub" style="font-weight:500">${done}/${fxd.length} paid · ${inr(st.fixedSpent)} of ${inr(Math.max(fxB,st.fixedBudget))}</span></h2><div class="list">${rows}</div><button class="addacc" style="margin-top:10px" onclick="A.upcoming()">${ico('cal')} Upcoming payments — bills, cards, EMIs</button>`;
 }
 
 function dailyChart(ym,st){
