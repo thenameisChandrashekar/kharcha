@@ -725,6 +725,9 @@ body.shield #app,body.shield #sheet{filter:blur(22px)}
 .gly{display:inline-grid;place-items:center;flex:none;line-height:0}.gly svg{display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.04))}
 .icgrid .gly{margin:auto}
 .pklab{position:static}
+.accico{display:inline-grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.6px currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}
+.accico b{font-weight:800;letter-spacing:.02em;line-height:1}
+.accglyphs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.accglyphs button{display:grid;place-items:center;padding:6px 0;border-radius:12px}.accglyphs button.on{box-shadow:inset 0 0 0 2px var(--brand)}
 </style>
 </head>
 <body>
@@ -1238,7 +1241,7 @@ function favsView(d){
 
 /* ---------- full-screen add entry ---------- */
 const ACC_KICON={bank:'bank',cash:'wallet',card:'card',savings:'piggy',invest:'chart',loan:'doc'};
-const accIco=(a,s=38)=>kIcon(ACC_KICON[a.type]||'grid',s);
+let accIco=(a,s=38)=>kIcon(ACC_KICON[a.type]||'grid',s);
 function fieldAllowed(field,a){const t=draft.type;if(a.hidden&&draft[field]!==a.id)return false;
   if(field==='toAccId')return a.id!==draft.accId;
   if(t==='income')return['bank','cash','savings','invest'].includes(a.type);
@@ -1936,6 +1939,29 @@ function glyphSVG(g,size=36){const G=GLYPHS[g]||GLYPHS.grid,s=Math.round(size*(s
   return`<span class="gly" style="width:${size}px;height:${size}px;color:${col}"><svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[0]}</svg></span>`}
 catIco=function(c,size=36){if(c&&!c.icon&&c.emoji&&!c.glyph)return`<span class="ic" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.53)}px">${esc(c.emoji)}</span>`;return glyphSVG(glyphFor(c),size)};
 
+/* ---------- account icons: monogram or line icon, each account in its own colour ---------- */
+Object.assign(GLYPHS,{"coins":["<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/><path d=\"M7 6h1v4\"/><path d=\"m16.71 13.88.7.71-2.82 2.82\"/>","#94A3B8"],"vault":["<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 7.9 2.7 2.7\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 10.6 2.7-2.7\"/><circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 16.1 2.7-2.7\"/><circle cx=\"16.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 13.4 2.7 2.7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","#94A3B8"],"rupee":["<path d=\"M6 3h12\"/><path d=\"M6 8h12\"/><path d=\"m6 13 8.5 8\"/><path d=\"M6 13h3\"/><path d=\"M9 13c6.667 0 6.667-10 0-10\"/>","#94A3B8"],"pie":["<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","#94A3B8"],"walletcards":["<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2\"/><path d=\"M3 11h3c.8 0 1.6.3 2.1.9l1.1.9c1.6 1.6 4.1 1.6 5.7 0l1.1-.9c.5-.5 1.3-.9 2.1-.9H21\"/>","#94A3B8"],"dollar":["<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 18V6\"/>","#94A3B8"]});
+const ACC_COLORS=['#3B82F6','#EF4444','#10B981','#F59E0B','#8B5CF6','#EC4899','#14B8A6','#F97316','#6366F1','#84CC16','#0EA5E9','#E11D48'];
+const ACC_GLYPH={bank:'loan',card:'card',cash:'wallet',savings:'piggy',invest:'trend',loan:'lent'};
+const ACC_GLYPH_CHOICES=['mono','loan','society','vault','card','walletcards','wallet','cash','coins','rupee','piggy','trend','pie','gem','briefcase','phone','lent','insure','house','grad','car','gift'];
+const MONO_SKIP=/^(bank|of|the|ltd|limited|credit|card|account|a\/c|savings?|salary|india|indian|co|op|cooperative|and|&)$/i;
+function accMono(name){const w=String(name||'?').replace(/[()]/g,' ').split(/[\s\-_/.]+/).filter(Boolean),k=w.filter(x=>!MONO_SKIP.test(x));const u=(k.length?k:w);
+  if(!u.length)return'?';if(/^[A-Z]{2,}$/.test(u[0]))return u[0].slice(0,2);if(u.length===1){const x=u[0];return /^[A-Z0-9]{2,}$/.test(x)?x.slice(0,2):x.slice(0,1).toUpperCase()}return(u[0][0]+u[1][0]).toUpperCase()}
+function accColor(a){if(a.icol)return a.icol;const L=S.accounts||[],i=Math.max(0,L.findIndex(x=>x.id===a.id));return ACC_COLORS[(i*5+3)%ACC_COLORS.length]}
+function accStyle(a){return a.glyph||((a.type==='bank'||a.type==='card')?'mono':ACC_GLYPH[a.type]||'wallet')}
+function accIcoHTML(a,size=38){if(!a)return glyphSVG('grid',size);let col=accColor(a);try{if(!isDark()){const n=parseInt(col.slice(1),16),m=(v,b)=>Math.round(v*.82+b*.18);col='#'+[m(n>>16&255,11),m(n>>8&255,31),m(n&255,23)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  const st=accStyle(a),r=Math.round(size*.3);
+  if(st==='mono'){const t=accMono(a.name),fs=Math.round(size*(t.length>1?.36:.44));
+    return`<span class="accico" style="width:${size}px;height:${size}px;border-radius:${r}px;color:${col}"><b style="font-size:${fs}px">${esc(t)}</b></span>`}
+  const G=GLYPHS[st]||GLYPHS.wallet,s=Math.round(size*.56);
+  return`<span class="accico" style="width:${size}px;height:${size}px;border-radius:${r}px;color:${col}"><svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[0]}</svg></span>`}
+accIco=accIcoHTML;
+function accIconPicker(a){const cur=accStyle(a),col=a.icol||accColor(a);
+  return`<div class="lab" style="margin-top:16px">Icon</div><div class="card accpick"><div style="display:flex;justify-content:center;margin-bottom:10px">${accIcoHTML(a,64)}</div>
+   <div class="accglyphs">${ACC_GLYPH_CHOICES.map(k=>`<button class="${cur===k?'on':''}" onclick="A.setAccIco('${a.id}','glyph','${k}')" aria-label="${k}">${k==='mono'?`<span class="accico" style="width:36px;height:36px;border-radius:11px;color:${col}"><b style="font-size:13px">${esc(accMono(a.name))}</b></span>`:accIcoHTML({...a,glyph:k},36)}</button>`).join('')}</div>
+   <div class="swatches" style="justify-content:center;margin-top:10px">${ACC_COLORS.map(c=>`<button class="sw ${col===c?'on':''}" style="background:${c}" onclick="A.setAccIco('${a.id}','icol','${c}')" aria-label="Colour"></button>`).join('')}</div>
+   <div class="sub" style="text-align:center;margin-top:6px">Initials come from the account name — e.g. “HDFC Bank” → HD</div></div>`}
+
 /* ---------- rendering ---------- */
 function render(){
   _bc.clear();
@@ -2049,8 +2075,8 @@ const sortTx=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0);
 function txRow(t){
   let icon,title,sub,amt,cls='';
   if(t.type==='expense'){const c=cat(t.catId);icon=catIco(c);title=t.note||catLabel(c.id);sub=(t.note?catLabel(c.id)+' · ':'')+acc(t.accId).name;amt='−'+inr(t.amount)}
-  else if(t.type==='income'){icon=kIcon('wallet');title=t.note||'Income';sub='Into '+acc(t.accId).name;amt='+'+inr(t.amount);cls='pos'}
-  else{const to=acc(t.toAccId);icon=kIcon(to.type==='card'?'card':to.type==='invest'?'chart':to.type==='savings'?'piggy':'swap');title=t.note||(to.type==='card'?'Card bill paid':to.type==='invest'?'Invested':to.type==='savings'?'Moved to savings':'Transfer');sub=acc(t.accId).name+' → '+to.name;amt=inr(t.amount);cls='muted'}
+  else if(t.type==='income'){icon=accIco(acc(t.accId));title=t.note||'Income';sub='Into '+acc(t.accId).name;amt='+'+inr(t.amount);cls='pos'}
+  else{const to=acc(t.toAccId);icon=accIco(to);title=t.note||(to.type==='card'?'Card bill paid':to.type==='invest'?'Invested':to.type==='savings'?'Moved to savings':'Transfer');sub=acc(t.accId).name+' → '+to.name;amt=inr(t.amount);cls='muted'}
   if(t.splits)sub='Split: '+t.splits.map(p=>cat(p.catId).name).join(' + ')+' · '+acc(t.accId).name;
   const badges=(t.recurId?'🔁':'')+(t.receipt?'📎':'')+(t.loc?'📍':'')+((t.tags||[]).length?' #'+t.tags.join(' #'):'');
   return`<button class="row" onclick="A.edit('${t.id}')">${icon}<span class="rt"><b>${esc(title)}</b><small>${esc(sub)}${badges?` <span class="tbadge">${esc(badges)}</span>`:''}</small></span><span class="amt ${cls}">${amt}</span></button>`;
@@ -2699,6 +2725,7 @@ function accSheet(id){
   <div class="lab">Correct the balance</div>
   <div class="form"><label><span>${isLiab(a)?'Actual outstanding':a.type==='invest'?'Total invested':'Actual balance'}</span><input inputmode="decimal" placeholder="${Math.round(balance(a))}" onchange="A.setActual('${id}',this.value)"></label></div>
   <p class="note">Check your bank app and type the real figure; Kharcha adjusts itself. Now showing ${inr(balance(a))}.</p>
+  ${accIconPicker(a)}
   <div class="lab" style="margin-top:18px">Account details</div>
   <div id="accSheetBody">${accEdCard(a)}</div>
   <p class="note">"${a.type==='card'?'Outstanding':'Balance'} now" is the starting point; every entry you log adjusts it automatically.</p>`);
@@ -2844,6 +2871,7 @@ const A={
   addCatRow(fixed){const c={id:uid(),emoji:fixed?'📅':'🏷️',name:'',budget:0,fixed:!!fixed};S.categories.push(c);save();$('#catEd').innerHTML=catEdLists();$('#ce-'+c.id+' .nm').focus()},
   newCat(fixed){A.library(fixed,'main')},
   monthSheet:()=>monthSheet(),
+  setAccIco(id,k,v){const a=S.accounts.find(x=>x.id===id);if(!a)return;if(k==='glyph')a.glyph=v;else a.icol=v;save();sfx('select');const y=$('#sheet')&&$('#sheet').scrollTop;accSheet(id);if(y!=null)setTimeout(()=>{const sh=$('#sheet');if(sh)sh.scrollTop=y},0)},
   inbox:()=>inboxSheet(),
   notifSettings:()=>notifSettingsSheet(),
   openNotif(id){const n=inbox.find(x=>x.id===id);if(!n)return;n.read=true;saveInbox();updateBell();A.close();const f=NACT[n.act];if(f)setTimeout(f,250)},
