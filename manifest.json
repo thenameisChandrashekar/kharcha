@@ -4,8 +4,8 @@
   "start_url": "/kharcha/?source=app",
   "scope": "/kharcha/",
   "display": "standalone",
-  "background_color": "#C38EB4",
-  "theme_color": "#FBF7FA",
+  "background_color": "#0B5D4B",
+  "theme_color": "#0B5D4B",
   "icons": [
     {
       "src": "icon-192.png",
