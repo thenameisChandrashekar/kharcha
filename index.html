@@ -856,6 +856,11 @@ h2 button,h2 a,.backbtn,.shead button,.duebtn,.locknote button,#tabbar button.on
 
 .billsub{padding-left:18px;min-height:52px}.billsub .rt b{font-size:15px;font-weight:600}.billsub .subln{color:var(--sub);margin-right:-2px}
 .billsub.done .rt b{color:var(--sub)}
+
+.gdir{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--chip);margin-bottom:2px}
+.gdir button{flex:1;padding:9px 6px;border-radius:11px;font-weight:600;font-size:14px;color:var(--sub)}
+.gdir button.on{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.addwrap .seg{grid-template-columns:repeat(4,1fr)}.addwrap .seg button{font-size:14.5px;padding-left:2px;padding-right:2px}
 </style>
 </head>
 <body>
@@ -1489,6 +1494,7 @@ function renderAdd(){
   const sh=$('#sheet');sh.classList.add('full');
   if(d.view==='cat'){sh.innerHTML=catPickerView();return}
   if(d.view.startsWith('acc:')){sh.innerHTML=accPickerView(d.view.slice(4));return}
+  if(d.view==='goal'){sh.innerHTML=goalPickerView();return}
   const SV={repeat:repeatView,split:splitView,tags:tagsView,receipt:receiptView,favs:favsView};if(SV[d.view]){sh.innerHTML=SV[d.view](d);return}
   const ym=(d.date||today()).slice(0,7),sel=d.catId&&S.categories.find(c=>c.id===d.catId);
   const accRow=(field,label)=>{const a=S.accounts.find(x=>x.id===d[field]);
@@ -1497,11 +1503,15 @@ function renderAdd(){
   if(d.type==='expense'){
     let meta='';if(sel){const b=budgetFor(sel,ym),l=b-catSpent(sel.id,ym,d.id);meta=b?(sel.fixed?(l<=b*.02?'paid':inr(l)+' due'):`<span class="${l<0?'over':''}">${inr(l)} left</span>`):''}
     rows=(d.splits&&d.splits.length?selRow('Category',`${kIcon('grid',38)}<span class="rt"><small>Category · split</small><b>${d.splits.map(x=>esc(cat(x.catId).name)).join(' + ')}</b></span>`,`A.view('split')`,'',''):selRow('Category',`${sel?catIco(sel,38):'<span class="selph">?</span>'}<span class="rt"><small>Category</small><b>${sel?esc(catLabel(sel.id)):'Choose category'}</b></span>`,`A.view('cat')`,'',meta))+accRow('accId','Paid from');
+  }else if(d.type==='goal'){const g=goalOf(d.goalId),out=d.dir==='out',gx=g&&goalInfo(g);
+    rows=`<div class="gdir"><button class="${out?'':'on'}" onclick="A.goalDir('in')">＋ Save to goal</button><button class="${out?'on':''}" onclick="A.goalDir('out')">− Withdraw</button></div>`
+     +selRow('Goal',`${g?kIcon(g.icon||'piggy',38):'<span class="selph">?</span>'}<span class="rt"><small>Savings goal${g&&g.accId?' · in '+esc(acc(g.accId).name):''}</small><b>${g?esc(g.name):'Choose goal'}</b></span>`,`A.view('goal')`,'',g?`${inr(gx.saved)} of ${inr(gx.t)}`:'')
+     +accRow('accId',out?'Back to':'From');
   }else if(d.type==='income')rows=accRow('accId','Received in');
   else rows=accRow('accId','From')+accRow('toAccId','To');
   sh.innerHTML=`<div class="addwrap">
   <div class="shead compact"><button onclick="A.close()">Cancel</button><b>${d.id?'Edit entry':'New entry'}</b>${d.id?`<button class="delx" onclick="A.delTx()">Delete</button>`:'<button></button>'}</div>
-  <div class="seg">${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<button class="${d.type===k?'on':''}" onclick="A.type('${k}')">${l}</button>`).join('')}</div>
+  <div class="seg">${[['expense','Expense'],['income','Income'],['transfer','Transfer'],['goal','Savings']].map(([k,l])=>`<button class="${d.type===k?'on':''}" onclick="A.type('${k}')">${l}</button>`).join('')}</div>
   ${upiBarHTML(d)}${d.viaName?`<div class="viabar">✓ Paid with <b>${esc(d.viaName)}</b> — enter the amount and category</div>`:''}
   ${d.fromSms?`<div class="smsbanner mini">📩 From bank SMS${d.fromSms.bal!=null?` · balance syncs to ${inr(d.fromSms.bal)}`:''}</div>`:''}
   <div class="amtd ${d.amt?'':'zero'}" id="amtd">${amtHTML()}</div>
@@ -1509,8 +1519,12 @@ function renderAdd(){
   <div class="fields compact"><div class="field"><input id="note" list="payeelist" placeholder="Note / paid to" value="${esc(d.note)}" oninput="A.note(this.value)" onchange="A.notePicked(this.value)" maxlength="60" autocomplete="off"><datalist id="payeelist">${payeeOptions().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div><div class="field datef"><input type="date" value="${d.date}" max="${today()}" onchange="A.date(this.value)"></div></div>
   ${xtrasHTML(d)}
   <div class="keys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button onclick="A.key('${k}')">${k}</button>`).join('')}</div>
-  ${d.upi&&d.type==='expense'?`<button class="btn savebtn" onclick="A.saveAndPay()">${d.payApp==='none'?'Save expense':'Save & open '+esc((UPI_APPS.find(a=>a[0]===d.payApp)||UPI_APPS[0])[1])+' to pay'}</button>`:`<button class="btn savebtn" onclick="A.saveTx()">Save ${d.type==='expense'?'expense':d.type}</button>`}</div>`;
+  ${d.upi&&d.type==='expense'?`<button class="btn savebtn" onclick="A.saveAndPay()">${d.payApp==='none'?'Save expense':'Save & open '+esc((UPI_APPS.find(a=>a[0]===d.payApp)||UPI_APPS[0])[1])+' to pay'}</button>`:`<button class="btn savebtn" onclick="A.saveTx()">${d.type==='goal'?(d.dir==='out'?'Withdraw from goal':'Save to goal'):'Save '+(d.type==='expense'?'expense':d.type)}</button>`}</div>`;
 }
+
+function goalPickerView(){const L=S.goals||[];
+  return`${pickHead('Savings goal')}<div class="pklist">${L.map(g=>{const x=goalInfo(g);return`<button class="pkrow ${draft.goalId===g.id?'on':''}" onclick="A.pickGoal('${g.id}')">${kIcon(g.icon||'piggy',40)}<span class="rt"><b>${esc(g.name)}</b><small>${inr(x.saved)} of ${inr(x.t)} · ${g.accId?'tracks '+esc(acc(g.accId).name):'money added here'}</small></span>${draft.goalId===g.id?'<span class="tick">✓</span>':''}</button>`}).join('')||'<div class="empty">No savings goals yet.</div>'}
+  <button class="pkrow create" onclick="A.newGoalFromAdd()"><span class="plus">＋</span><span class="rt"><b>New savings goal</b><small>Phone, trip, emergency fund…</small></span></button></div>`}
 function pickHead(title){return`<div class="shead compact"><button onclick="A.view('main')">‹ Back</button><b>${title}</b><button></button></div>`}
 function catRowHTML(c,ym,isSub){if(isSub)return`<button class="pkrow sub ${draft.catId===c.id?'on':''}" onclick="A.pick('catId','${c.id}')"><span class="subln">└</span>${catIco(c,32)}<span class="rt"><b>${esc(c.name)}</b><small>Sub-category of ${esc(cat(c.parent).name)}</small></span>${draft.catId===c.id?'<span class="tick">✓</span>':''}</button>`;const d=draft,b=budgetFor(c,ym),l=b-catSpent(c.id,ym,d.id),on=d.catId===c.id;
   const sub=c.fixed?(b?(l<=b*.02?'Monthly bill · paid':`Monthly bill · ${inr(l)} due`):'Monthly bill'):(b?`${inr(l)} left of ${inr(b)}`:'No budget set');
@@ -1648,7 +1662,7 @@ function balance(a,excl,upto){
   if(!card)for(const g of S.groups||[]){for(const e of g.exps||[])if(e.paidBy==='me'&&e.accId===a.id&&(!upto||e.date<=upto))b-=e.amount-(e.split.me||0);for(const q of g.settles||[])if(q.accId===a.id&&(!upto||q.d<=upto)){if(q.from==='me')b-=q.a;if(q.to==='me')b+=q.a}}
   for(const t of S.txns){if(t.id===excl||t.noBal||(upto&&t.date>upto))continue;
     if(t.accId===a.id){
-      if(t.type==='income')b+=card?-t.amount:t.amount;
+      if(t.type==='income'||(t.type==='goal'&&t.dir==='out'))b+=card?-t.amount:t.amount;
       else b+=card?t.amount:-t.amount; // expense or transfer out
     }
     if(t.type==='transfer'&&t.toAccId===a.id)b+=card?-t.amount:t.amount;
@@ -1684,13 +1698,17 @@ function attentionHTML(){const ym=curYM(),at=(prefs.alertAt??80)/100;if(!at)retu
   return`<div class="attn"><b>⚠️ Watch your budget</b><div class="chips">${L.map(x=>`<button class="chip ${x.p>1?'bad':'warnc'}" onclick="A.editCat('${x.c.id}')">${esc(x.c.name)} · ${x.p>1?inr(x.s-x.b)+' over':Math.round(x.p*100)+'%'}</button>`).join('')}</div></div>`}
 /* savings goals */
 const GOAL_ICONS=['piggy','plane','home','car','gift','rings','laptop','cap','heart','shield','coins','sparkle'];
-function goalSaved(g){const a=g.accId&&S.accounts.find(x=>x.id===g.accId);if(a)return a.type==='invest'&&a.value!=null&&a.value!==''?+a.value:balance(a);return +g.saved||0}
+function goalSaved(g){const a=g.accId&&S.accounts.find(x=>x.id===g.accId);if(a)return a.type==='invest'&&a.value!=null&&a.value!==''?+a.value:balance(a);let v=+g.saved||0;for(const t of S.txns)if(t.type==='goal'&&t.goalId===g.id)v+=t.dir==='out'?-t.amount:t.amount;return Math.max(0,Math.round(v*100)/100)}
+const goalOf=id=>(S.goals||[]).find(x=>x.id===id);
 function goalInfo(g){const saved=goalSaved(g),t=+g.target||0,p=t?Math.min(saved/t,1):0;let per=null,ml=null;
   if(g.date&&t>saved){const d=new Date(g.date),n=new Date();ml=Math.max(1,(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth());per=(t-saved)/ml}
   return{saved,t,p,per,ml,done:t&&saved>=t,late:g.date&&g.date<today()&&saved<t}}
 function goalCard(g){const x=goalInfo(g);
   return`<button class="catcard" onclick="A.goalSheet('${g.id}')"><div class="catline">${kIcon(g.icon||'piggy',44)}<span class="rt"><b>${esc(g.name)}</b><small>${x.done?'🎉 Goal reached!':x.late?'Target date passed':g.date?'By '+fmtD(g.date):'No target date'}${g.accId?' · '+esc(acc(g.accId).name):''}</small></span><span class="amt">${inr(x.saved)}<span class="sub" style="font-weight:400"> / ${inr(x.t)}</span></span></div>
   <div class="bar"><i class="${x.done?'':'goalbar'}" style="width:${x.p*100}%"></i></div><div class="catmeta"><span>${Math.round(x.p*100)}% saved</span><span>${x.done?'Done':x.per?inr(x.per)+'/month needed':inr(x.t-x.saved)+' to go'}</span></div></button>`}
+
+function goalHistHTML(g){const L=S.txns.filter(t=>t.goalId===g.id).sort(sortTx).slice(0,20);if(!L.length)return'';
+  return`<div class="lab" style="margin-top:16px">History</div><div class="list">${L.map(txRow).join('')}</div>`}
 function goalSheet(id){const g=(S.goals||[]).find(x=>x.id===id);if(!g)return;const x=goalInfo(g),sv=S.accounts.filter(a=>a.type==='savings'||a.type==='invest');
   openSheet(`<div class="grab"></div><div class="shead"><button></button><b>Savings goal</b><button onclick="A.close();A.render()">Done</button></div>
   <div class="card" style="text-align:center;margin-bottom:12px">${kIcon(g.icon||'piggy',64)}<div class="big" style="margin-top:8px">${inr(x.saved)}</div><div class="sub">of ${inr(x.t)} · ${Math.round(x.p*100)}%</div>
@@ -1702,7 +1720,9 @@ function goalSheet(id){const g=(S.goals||[]).find(x=>x.id===id);if(!g)return;con
    <label><span>Target date</span><input type="date" value="${g.date||''}" min="${today()}" onchange="A.setGoal('${id}','date',this.value)"></label>
    <label><span>Track using</span><select onchange="A.setGoal('${id}','accId',this.value)"><option value="">Money I add here</option>${sv.map(a=>`<option value="${a.id}" ${g.accId===a.id?'selected':''}>${esc(a.name)} balance</option>`).join('')}</select></label>
   </div>
-  ${g.accId?`<p class="note">Progress follows the balance of ${esc(acc(g.accId).name)}. Move money there with a Transfer.</p>`:`<div style="display:flex;gap:10px;margin-top:12px"><button class="btn" style="flex:1" onclick="A.goalMoney('${id}',1)">＋ Add money</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.goalMoney('${id}',-1)">− Withdraw</button></div>`}
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" style="flex:1" onclick="A.close();A.add({type:'goal',goalId:'${id}',dir:'in'})">＋ Add money</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.close();A.add({type:'goal',goalId:'${id}',dir:'out'})">− Withdraw</button></div>
+  <p class="note">${g.accId?`This goal counts your ${esc(acc(g.accId).name)} balance as savings. Adding money moves it from another account into ${esc(acc(g.accId).name)}.`:`Money you add is taken out of the account you choose and kept aside for this goal. Withdrawing puts it back.`} It is not counted as spending in your daily budget or monthly bills.</p>
+  ${goalHistHTML(g)}
   <div style="margin-top:20px"><button class="btn red" onclick="A.goalDel('${id}')">Delete goal</button></div>`)}
 /* event / trip budgets (by tag) */
 const slugTag=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
@@ -1945,7 +1965,7 @@ function familySheet(prefill){
   if(!f||Date.now()-(f.at||0)>60000)famLoad().then(()=>{if(document.body.classList.contains('sheet-open')&&$('#sheet')&&/Invite code/.test($('#sheet').textContent))familySheet()})}
 
 /* ---------- security, settings, engagement ---------- */
-const APP_VER=54;
+const APP_VER=55;
 const PRIV_SEL='.hero .sub,.big,.amt,.vi-big,.nw-top b,.nw-stats b,.stats3 b,.kpi b,.hv,.vc-bot b,.catmeta span,.debtsum b,.gbal span,.amtd';
 const CURS={INR:['₹','en-IN','Indian rupee'],USD:['$','en-US','US dollar'],EUR:['€','de-DE','Euro'],GBP:['£','en-GB','British pound'],AED:['AED ','en-AE','UAE dirham'],SAR:['SAR ','en-SA','Saudi riyal'],SGD:['S$','en-SG','Singapore dollar'],AUD:['A$','en-AU','Australian dollar'],CAD:['C$','en-CA','Canadian dollar'],NPR:['रु ','en-IN','Nepali rupee'],LKR:['Rs ','en-IN','Sri Lankan rupee'],BDT:['৳','en-IN','Bangladeshi taka']};
 const TEXT_SIZES=[['s','Small',.92],['m','Default',1],['l','Large',1.08],['xl','Extra large',1.16]];
@@ -1987,7 +2007,7 @@ function recapSheet(ym){const st=stats(ym);if(!st.spent&&!st.income)return false
   ${top.length?`<div class="lab" style="margin-top:14px">Top categories</div><div class="list">${top.map(([id,v],i)=>`<div class="row">${catIco(cat(id),36)}<span class="rt"><b>${i+1}. ${esc(cat(id).name)}</b><small>${Math.round(v/st.spent*100)}% of spending</small></span><span class="amt">${inr(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="note">Biggest payment: ${inr(big.amount)} · ${esc(big.note||cat(big.catId).name)} on ${fmtD(big.date)}</p>`:''}
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1;margin:0" onclick="A.close();A.tab('budget')">Plan ${ymLabel(shiftYM(ym,1)).split(' ')[0]}</button><button class="btn ghost" style="flex:1;margin:0" onclick="A.shareRecap('${ym}')">${ico('chat')} Share</button></div>`);return true}
-const WHATS_NEW=[['💚','A fresh look','Emerald green & white across the app, with clean backgrounds and a new Get Started screen'],['🗂','Sub-categories','Add, remove and see sub-categories — Budget → Manage sub-categories, or open any category'],['🚦','Budget zones','Bars turn green (safe, up to 70%), yellow (warning, 71–90%) and red (danger, 91%+)'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
+const WHATS_NEW=[['🐷','Savings in entries','New “Savings” tab when adding an entry: put money into a goal or withdraw it — your account balance updates, and it isn’t counted as spending'],['💚','A fresh look','Emerald green & white across the app, with clean backgrounds and a new Get Started screen'],['🗂','Sub-categories','Add, remove and see sub-categories — Budget → Manage sub-categories, or open any category'],['🚦','Budget zones','Bars turn green (safe, up to 70%), yellow (warning, 71–90%) and red (danger, 91%+)'],['🔔','Notifications','Payment approvals, bill dues, budget alerts and more — tap the bell on Home'],['🌐','9 languages','Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati — Profile → Language'],['💎','Pro by UPI','Pay ₹49/month or ₹399/year with GPay, PhonePe, Paytm, CRED, MobiKwik or any UPI ID'],['➕','Faster adding','Repeat, split, tags, receipt photos, voice, quick entries, CSV import'],['🎯','Smarter budgets','Rollover, forecast, suggestions, goals, trip budgets, salary-day month'],['🏦','Loans & IOUs','EMIs, lent & borrowed, net-worth trend, archive accounts'],['🗓','Bills','Quarterly/yearly bills, autopay, upcoming payments'],['📊','Reports','Insights, comparisons, calendar heatmap, CSV export'],['🤝','Together','Split with friends and family sharing'],['🔐','Privacy & settings','Hide amounts, auto-lock timer, encrypted backups, currency, text size, streaks']];
 function whatsNewSheet(){openSheet(`<div class="grab"></div><div class="shead"><button></button><b>What’s new</b><button onclick="A.close()">Done</button></div>
   <div class="list">${WHATS_NEW.map(([e,t,d])=>`<div class="row"><span class="ic" style="font-size:24px">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
   <button class="btn" style="margin-top:14px" onclick="A.close()">Let’s go</button>`)}
@@ -2366,6 +2386,7 @@ function txRow(t){
   let icon,title,sub,amt,cls='';
   if(t.type==='expense'){const c=cat(t.catId);icon=catIco(c);title=t.note||catLabel(c.id);sub=(t.note?catLabel(c.id)+' · ':'')+acc(t.accId).name;amt='−'+inr(t.amount)}
   else if(t.type==='income'){icon=accIco(acc(t.accId));title=t.note||'Income';sub='Into '+acc(t.accId).name;amt='+'+inr(t.amount);cls='pos'}
+  else if(t.type==='goal'||t.goalId){const g=goalOf(t.goalId),out=(t.dir||t.goalDir)==='out',gn=g?g.name:'Savings goal';icon=kIcon((g&&g.icon)||'piggy');title=t.note||(out?'Withdrew from '+gn:'Saved to '+gn);sub=out?'Goal → '+acc(t.type==='transfer'?t.toAccId:t.accId).name:acc(t.accId).name+' → '+gn;amt=(out?'+':'')+inr(t.amount);cls=out?'pos':'muted'}
   else{const to=acc(t.toAccId);icon=['card','invest','savings','loan'].includes(to.type)?accIco(to):kIcon('swap');title=t.note||(to.type==='card'?'Card bill paid':to.type==='invest'?'Invested':to.type==='savings'?'Moved to savings':'Transfer');sub=acc(t.accId).name+' → '+to.name;amt=inr(t.amount);cls='muted'}
   if(t.splits)sub='Split: '+t.splits.map(p=>cat(p.catId).name).join(' + ')+' · '+acc(t.accId).name;
   const badges=(t.recurId?'🔁':'')+(t.receipt?'📎':'')+(t.loc?'📍':'')+((t.tags||[]).length?' #'+t.tags.join(' #'):'');
@@ -2470,8 +2491,8 @@ function passbookEntries(a){
   const list=S.txns.filter(t=>t.accId===a.id||t.toAccId===a.id).slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.ts||0)-(y.ts||0));
   let bal=+a.opening||0;
   return list.map(t=>{
-    const inn=t.type==='income'||(t.type==='transfer'&&t.toAccId===a.id);
-    const part=(t.type==='expense'?`UPI/${t.note||cat(t.catId).name}`:t.type==='income'?`BY ${t.note||'DEPOSIT'}`:inn?`TRF FROM ${acc(t.accId).name}`:`TRF TO ${acc(t.toAccId).name}${t.note?' / '+t.note:''}`).toUpperCase();
+    const inn=t.type==='income'||(t.type==='goal'&&t.dir==='out')||(t.type==='transfer'&&t.toAccId===a.id);
+    const part=(t.type==='goal'?`${t.dir==='out'?'FROM':'TO'} GOAL ${(goalOf(t.goalId)||{name:''}).name}`:t.type==='expense'?`UPI/${t.note||cat(t.catId).name}`:t.type==='income'?`BY ${t.note||'DEPOSIT'}`:inn?`TRF FROM ${acc(t.accId).name}`:`TRF TO ${acc(t.toAccId).name}${t.note?' / '+t.note:''}`).toUpperCase();
     bal+=inn?t.amount:-t.amount;
     return{t,date:t.date,part,dr:inn?0:t.amount,cr:inn?t.amount:0,bal};
   });
@@ -3101,9 +3122,9 @@ const A={
     ui.catq='';draft={id:null,type:'expense',amt:'',catId:null,accId:first&&first.id,toAccId:null,note:'',date:today(),...opts};
     renderAdd();openSheet();
   },
-  edit(id){const t=S.txns.find(x=>x.id===id);if(!t)return;ui.catq='';draft={...t,amt:String(t.amount),note:t.note||'',tags:(t.tags||[]).slice(),splits:t.splits?t.splits.map(x=>({...x})):null};renderAdd();openSheet();if(t.receipt)RDB.get(t.id).then(v=>{if(draft&&draft.id===t.id&&v){draft.receiptData=v;renderAdd()}})},
+  edit(id){const t=S.txns.find(x=>x.id===id);if(!t)return;ui.catq='';draft={...t,amt:String(t.amount),note:t.note||'',tags:(t.tags||[]).slice(),splits:t.splits?t.splits.map(x=>({...x})):null};if(t.goalId&&t.type==='transfer'){draft.type='goal';draft.dir=t.goalDir||'in';if(draft.dir==='out')draft.accId=t.toAccId;draft.toAccId=null}renderAdd();openSheet();if(t.receipt)RDB.get(t.id).then(v=>{if(draft&&draft.id===t.id&&v){draft.receiptData=v;renderAdd()}})},
   payCard(id){const from=S.accounts.find(a=>a.type==='bank');A.add({type:'transfer',toAccId:id,accId:from?from.id:null,amt:String(Math.round(balance(acc(id))))})},
-  type(k){sfx('select');draft.view='main';draft.type=k;if(k==='transfer'&&draft.toAccId===draft.accId)draft.toAccId=null;renderAdd()},
+  type(k){sfx('select');draft.view='main';draft.type=k;if(k==='goal'){draft.dir=draft.dir||'in';if(!draft.goalId&&(S.goals||[]).length)draft.goalId=S.goals[0].id}if(k==='transfer'&&draft.toAccId===draft.accId)draft.toAccId=null;renderAdd()},
   pick(f,id){sfx('select');if(f==='catId'){ui.catq='';draft.view='main'}draft[f]=id;if(f==='accId'&&draft.toAccId===id)draft.toAccId=null;renderAdd()},
   note(v){draft.note=v},
   date(v){draft.date=v||today();renderAdd()},
@@ -3117,15 +3138,20 @@ const A={
     if(!(amount>0))return toast('Enter an amount','warn');
     if(d.type==='expense'&&d.splits&&d.splits.length){const sum=d.splits.reduce((a,x)=>a+(+x.amount||0),0);if(d.splits.some(x=>!x.catId||!(+x.amount>0)))return toast('Each split needs a category and amount','warn');if(Math.abs(sum-amount)>.01)return toast(`Splits add up to ${inr(sum)}, not ${inr(amount)}`,'warn');d.catId=d.splits[0].catId}
     if(d.type==='expense'&&!d.catId)return toast('Pick a category','warn');
+    if(d.type==='goal'){const g=goalOf(d.goalId);if(!g)return toast('Pick a savings goal','warn');if(!d.accId)return toast('Pick an account','warn');
+      if(d.dir==='out'){const have=goalSaved(g)+(d.id?(S.txns.find(x=>x.id===d.id)||{}).amount||0:0);if(amount>have+.001)return toast(`Only ${inr(goalSaved(g))} saved in ${g.name}`,'warn')}
+      if(g.accId&&g.accId===d.accId)return toast(`Choose a different account — ${acc(g.accId).name} is the goal's own account`,'warn')}
     if(!d.accId)return toast('Pick an account','warn');
     if(d.type==='transfer'&&(!d.toAccId||d.toAccId===d.accId))return toast('Pick where the money went','warn');
-    if(d.type!=='income'){const sa=S.accounts.find(x=>x.id===d.accId),orig=d.id&&S.txns.find(x=>x.id===d.id);
+    const gOut=d.type==='goal'&&d.dir==='out',gAcc=d.type==='goal'&&(goalOf(d.goalId)||{}).accId;
+    if(d.type!=='income'&&!gOut){const sa=S.accounts.find(x=>x.id===d.accId),orig=d.id&&S.txns.find(x=>x.id===d.id);
       if(sa&&isLockedSav(sa)&&!(orig&&orig.accId===sa.id&&orig.amount>=amount))return toast(`${sa.name} is locked savings. Unlock it first to spend or move money out.`,'danger')}
-    if(d.type!=='income'&&!d.fromSms){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
+    if(d.type!=='income'&&!gOut&&!d.fromSms){const a=acc(d.accId),v=S.accounts.includes(a)?avail(a,d.id):null;
       if(v!==null&&amount>v)return toast(`Insufficient balance in ${a.name}: only ${inr(v)} available`,'danger');}
     const t={id:d.id||uid(),type:d.type,amount,accId:d.accId,date:d.date||today(),note:(d.note||'').trim(),ts:d.ts||Date.now()};
     if(t.type==='expense'){t.catId=d.catId;if(d.splits&&d.splits.length>1)t.splits=d.splits.map(x=>({catId:x.catId,amount:Math.round(+x.amount*100)/100}))}
     if(t.type==='transfer')t.toAccId=d.toAccId;
+    if(t.type==='goal'){t.goalId=d.goalId;if(gAcc){t.type='transfer';t.goalDir=gOut?'out':'in';if(gOut){t.accId=gAcc;t.toAccId=d.accId}else t.toAccId=gAcc}else t.dir=gOut?'out':'in'}
     if(d.tags&&d.tags.length)t.tags=d.tags.slice();
     if(t.type==='expense'&&!d.id)(S.events||[]).forEach(e=>{if(e.auto&&e.tag&&eventActive(e,t.date)){t.tags=t.tags||[];if(!t.tags.includes(e.tag))t.tags.push(e.tag)}});
     if(d.receiptData)t.receipt=true;
@@ -3144,7 +3170,8 @@ const A={
       if(a&&a.type!=='card'&&d.fromSms.bal!=null){a.opening=Math.round(((+a.opening||0)+d.fromSms.bal-balance(a))*100)/100;synced=' · balance synced'}
       if(a&&a.type==='card'&&d.fromSms.lim!=null&&+a.limit){a.opening=Math.round(((+a.opening||0)+(+a.limit-d.fromSms.lim)-balance(a))*100)/100;synced=' · card synced'}}
     S.lastAccId=t.accId;window._lastSaved=t;if(d.viaApp){prefs.payAcc=prefs.payAcc||{};prefs.payAcc[d.viaApp]=t.accId;savePrefs();if(!t.note){t.note='via '+d.viaName}}save();document.body.classList.remove('sheet-open');draft=null;render();
-    sfx(t.type==='income'?'income':t.type==='transfer'?'transfer':cat(t.catId).fixed?'bill':'pay');
+    sfx(t.type==='income'?'income':t.type==='transfer'||t.type==='goal'?'transfer':cat(t.catId).fixed?'bill':'pay');
+    if(t.goalId){const g=goalOf(t.goalId);if(g&&goalInfo(g).done&&(t.dir||t.goalDir)!=='out')toast('🎉 Goal reached: '+g.name)}
     if(synced){toast(`Saved${synced}`);return}
     if(t.type==='expense'&&t.freq)toast('Saved');
     if(t.type==='expense'){const c=cat(rootCat(t.catId)),b=c.fixed?budgetFor(c,pym(t.date)):effBudget(c,pym(t.date)),after=before+(t.splits?parts(t).filter(p=>rootCat(p.catId)===c.id).reduce((a,p)=>a+p.amount,0):amount);
@@ -3290,6 +3317,10 @@ const A={
   setStart(d){S.startDay=d;ui.ym=curYM();save();_bc.clear();A.periodSheet();render()},
   newGoal(){if((S.goals||[]).length>=1&&!needPro('Unlimited savings goals'))return;const g={id:uid(),name:'New goal',icon:'piggy',target:0,date:'',saved:0,accId:''};S.goals=(S.goals||[]).concat(g);save();render();goalSheet(g.id);setTimeout(()=>{const i=document.querySelector('#sheet input');if(i){i.focus();i.select()}},350)},
   goalSheet:id=>goalSheet(id),
+  pickGoal(id){sfx('select');draft.goalId=id;draft.view='main';renderAdd()},
+  goalDir(v){sfx('select');draft.dir=v;renderAdd()},
+  newGoalFromAdd(){if((S.goals||[]).length>=1&&!needPro('Unlimited savings goals'))return;const n=prompt('Name your savings goal','');if(!n||!n.trim())return;const tg=+String(prompt('Target amount (₹)','')||'').replace(/[^\d.]/g,'')||0;
+    const g={id:uid(),name:n.trim().slice(0,40),icon:'piggy',target:Math.round(tg),date:'',saved:0,accId:''};S.goals=(S.goals||[]).concat(g);save();draft.goalId=g.id;draft.view='main';renderAdd()},
   setGoal(id,k,v){const g=(S.goals||[]).find(x=>x.id===id);if(!g)return;g[k]=k==='target'?Math.max(0,Math.round(+String(v).replace(/[^\d.]/g,''))||0):k==='name'?(String(v).trim()||'Goal'):v;save();goalSheet(id)},
   goalMoney(id,sign){const g=(S.goals||[]).find(x=>x.id===id);if(!g)return;const v=+String(prompt(sign>0?'Add how much to '+g.name+'?':'Withdraw how much?','')||'').replace(/[^\d.]/g,'');if(!(v>0))return;
     const was=goalInfo(g).done;g.saved=Math.max(0,(+g.saved||0)+sign*v);g.log=(g.log||[]).concat({d:today(),a:sign*v});save();sfx(sign>0?'income':'pay');goalSheet(id);if(!was&&goalInfo(g).done)toast('🎉 Goal reached: '+g.name);else toast(sign>0?`Added ${inr(v)}`:`Withdrew ${inr(v)}`)},
